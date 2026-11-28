@@ -31,6 +31,7 @@
 #include "joystick.h"
 #include "sensors.h"
 #include "menu_bitmaps.h"
+#include "menu_items.h"
 #include "settings.h"
 
 z80_int *screen_special_effects_functions(z80_int *origen,int ancho,int alto);
@@ -794,6 +795,45 @@ void screen_rainbow_effect_flip_horizontal(z80_int *origen,z80_int *destino,int 
 
 }
 
+int screen_rainbow_effect_get_mouse_x(void)
+{
+    int cx=mouse_x;
+
+    //Si esta ventana de emulated display, ajustar coordenadas
+    if (ventana_video_output_esta_abierta()) {
+        //printf("Compensar pos. antes:   %d,%d. pos ventana: %d,%d\n",*x,*y,ventana_video_output_x,ventana_video_output_y);
+        cx -=(ventana_video_output_x+1)*menu_char_width*menu_gui_zoom;
+
+        int ancho_imagen,alto_imagen;
+        ventana_video_output_get_image_size(&ancho_imagen,&alto_imagen);
+        if (ancho_imagen>0) {
+            cx=cx*get_total_ancho_rainbow()/ancho_imagen;
+        }
+
+    }
+
+    return cx;
+}
+
+int screen_rainbow_effect_get_mouse_y(void)
+{
+    int cy=mouse_y;
+
+    //Si esta ventana de emulated display, ajustar coordenadas
+    if (ventana_video_output_esta_abierta()) {
+        //printf("Compensar pos. antes:   %d,%d. pos ventana: %d,%d\n",*x,*y,ventana_video_output_x,ventana_video_output_y);
+
+        cy -=(ventana_video_output_y+1)*menu_char_height*menu_gui_zoom;
+        int ancho_imagen,alto_imagen;
+        ventana_video_output_get_image_size(&ancho_imagen,&alto_imagen);
+        if (alto_imagen>0) {
+            cy=cy*get_total_alto_rainbow()/alto_imagen;
+        }
+
+    }
+
+    return cy;
+}
 
 
 void screen_rainbow_effect_rotate(z80_int *origen,z80_int *destino,int ancho,int alto)
@@ -1626,7 +1666,7 @@ void screen_rainbow_effect_zoom_mouse(z80_int *origen,z80_int *destino,int ancho
     int tamanyo=ancho*alto*2;
     memcpy(destino,origen,tamanyo);
 
-    int orig_y=mouse_y/zoom_y;
+    int orig_y=screen_rainbow_effect_get_mouse_y()/zoom_y;
     int dest_y=orig_y;
 
     orig_y -=SCREEN_EFFECT_ZOOM_MOUSE_SIZE/2;
@@ -1636,7 +1676,7 @@ void screen_rainbow_effect_zoom_mouse(z80_int *origen,z80_int *destino,int ancho
 
     for (inc_y=0;inc_y<SCREEN_EFFECT_ZOOM_MOUSE_SIZE;inc_y++,orig_y++) {
 
-        int orig_x=mouse_x/zoom_x;
+        int orig_x=screen_rainbow_effect_get_mouse_x()/zoom_x;
         int dest_x=orig_x;
 
         orig_x -=SCREEN_EFFECT_ZOOM_MOUSE_SIZE/2;
