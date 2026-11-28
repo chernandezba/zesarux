@@ -797,7 +797,7 @@ void screen_rainbow_effect_flip_horizontal(z80_int *origen,z80_int *destino,int 
 
 int screen_rainbow_effect_get_mouse_x(void)
 {
-    int cx=mouse_x;
+    int cx=mouse_x/zoom_x;
 
     //Si esta ventana de emulated display, ajustar coordenadas
     if (ventana_video_output_esta_abierta()) {
@@ -817,7 +817,7 @@ int screen_rainbow_effect_get_mouse_x(void)
 
 int screen_rainbow_effect_get_mouse_y(void)
 {
-    int cy=mouse_y;
+    int cy=mouse_y/zoom_y;
 
     //Si esta ventana de emulated display, ajustar coordenadas
     if (ventana_video_output_esta_abierta()) {
@@ -843,8 +843,8 @@ void screen_rainbow_effect_rotate(z80_int *origen,z80_int *destino,int ancho,int
     int centro_y=alto/2;
 
     if (screen_rainbow_effect_rotate_follow_mouse.v) {
-        centro_x=mouse_x/zoom_x;
-        centro_y=mouse_y/zoom_y;
+        centro_x=screen_rainbow_effect_get_mouse_x();
+        centro_y=screen_rainbow_effect_get_mouse_y();
     }
 
     for (y=0;y<alto;y++) {
@@ -884,8 +884,8 @@ void screen_rainbow_effect_remolino(z80_int *origen,z80_int *destino,int ancho,i
     int centro_y=alto/2;
 
     if (screen_rainbow_effect_remolino_follow_mouse.v) {
-        centro_x=mouse_x/zoom_x;
-        centro_y=mouse_y/zoom_y;
+        centro_x=screen_rainbow_effect_get_mouse_x();
+        centro_y=screen_rainbow_effect_get_mouse_y();
     }
 
     for (y=0;y<alto;y++) {
@@ -1666,7 +1666,8 @@ void screen_rainbow_effect_zoom_mouse(z80_int *origen,z80_int *destino,int ancho
     int tamanyo=ancho*alto*2;
     memcpy(destino,origen,tamanyo);
 
-    int orig_y=screen_rainbow_effect_get_mouse_y()/zoom_y;
+    int mouse_x_efecto=screen_rainbow_effect_get_mouse_x();
+    int orig_y=screen_rainbow_effect_get_mouse_y();
     int dest_y=orig_y;
 
     orig_y -=SCREEN_EFFECT_ZOOM_MOUSE_SIZE/2;
@@ -1676,7 +1677,7 @@ void screen_rainbow_effect_zoom_mouse(z80_int *origen,z80_int *destino,int ancho
 
     for (inc_y=0;inc_y<SCREEN_EFFECT_ZOOM_MOUSE_SIZE;inc_y++,orig_y++) {
 
-        int orig_x=screen_rainbow_effect_get_mouse_x()/zoom_x;
+        int orig_x=mouse_x_efecto;
         int dest_x=orig_x;
 
         orig_x -=SCREEN_EFFECT_ZOOM_MOUSE_SIZE/2;
@@ -1969,8 +1970,8 @@ void screen_rainbow_effect_attraction(z80_int *origen,z80_int *destino,int ancho
     //int radio=alto/2; // radio de efecto (ej: 100)
 
 
-    int mx=mouse_x/zoom_x;
-    int my=mouse_y/zoom_y;
+    int mx=screen_rainbow_effect_get_mouse_x();
+    int my=screen_rainbow_effect_get_mouse_y();
 
 
     //int radio2 = radio * radio;
@@ -2081,8 +2082,8 @@ void screen_rainbow_effect_pixelate(z80_int *origen,z80_int *destino,int ancho,i
 
     int x,y;
 
-    int cx=mouse_x/zoom_x;
-    int cy=mouse_y/zoom_y;
+    int cx=screen_rainbow_effect_get_mouse_x();
+    int cy=screen_rainbow_effect_get_mouse_y();
 
     for (y=0;y<alto;y++) {
         for (x=0;x<ancho;x++) {
@@ -2144,8 +2145,8 @@ void screen_rainbow_effect_improved_waves(z80_int *origen,z80_int *destino,int a
 
     int x,y;
 
-    int cx=mouse_x/zoom_x;
-    int cy=mouse_y/zoom_y;
+    int cx=screen_rainbow_effect_get_mouse_x();
+    int cy=screen_rainbow_effect_get_mouse_y();
 
     for (y=0;y<alto;y++) {
         for (x=0;x<ancho;x++) {
@@ -2206,8 +2207,8 @@ void screen_rainbow_effect_shear(z80_int *origen,z80_int *destino,int ancho,int 
 
     int x,y;
 
-    int cx=mouse_x/zoom_x;
-    int cy=mouse_y/zoom_y;
+    int cx=screen_rainbow_effect_get_mouse_x();
+    int cy=screen_rainbow_effect_get_mouse_y();
 
     for (y=0;y<alto;y++) {
         for (x=0;x<ancho;x++) {
@@ -2362,6 +2363,12 @@ void screen_rainbow_effect_sepia(z80_int *origen,z80_int *destino,int ancho,int 
 {
 
     int x,y;
+    int mx=0,my=0;
+
+    if (screen_rainbow_effect_sepia_follow_mouse.v) {
+        mx=screen_rainbow_effect_get_mouse_x();
+        my=screen_rainbow_effect_get_mouse_y();
+    }
 
     for (y=0;y<alto;y++) {
         for (x=0;x<ancho;x++) {
@@ -2389,9 +2396,6 @@ void screen_rainbow_effect_sepia(z80_int *origen,z80_int *destino,int ancho,int 
 
 
             if (screen_rainbow_effect_sepia_follow_mouse.v) {
-                int mx=mouse_x/zoom_x;
-                int my=mouse_y/zoom_y;
-
                 int dx=mx-x;
                 int dy=my-y;
 
@@ -2436,8 +2440,8 @@ void screen_rainbow_effect_decolorize(z80_int *origen,z80_int *destino,int ancho
 
     int x,y;
 
-    int cx=mouse_x/zoom_x;
-    int cy=mouse_y/zoom_y;
+    int cx=screen_rainbow_effect_get_mouse_x();
+    int cy=screen_rainbow_effect_get_mouse_y();
 
     for (y=0;y<alto;y++) {
         for (x=0;x<ancho;x++) {
@@ -2618,8 +2622,8 @@ void screen_rainbow_effect_blur_zone(z80_int *origen,z80_int *destino,int orig_x
 
     int x,y;
 
-    int cx=mouse_x/zoom_x;
-    int cy=mouse_y/zoom_y;
+    int cx=screen_rainbow_effect_get_mouse_x();
+    int cy=screen_rainbow_effect_get_mouse_y();
 
     for (y=orig_y;y<orig_y+alto;y++) {
         for (x=orig_x;x<orig_x+ancho;x++) {
@@ -2802,8 +2806,8 @@ void screen_rainbow_effect_contrast(z80_int *origen,z80_int *destino,int ancho,i
 
     int x,y;
 
-    int cx=mouse_x/zoom_x;
-    int cy=mouse_y/zoom_y;
+    int cx=screen_rainbow_effect_get_mouse_x();
+    int cy=screen_rainbow_effect_get_mouse_y();
 
     for (y=0;y<alto;y++) {
         for (x=0;x<ancho;x++) {
@@ -2891,8 +2895,8 @@ void screen_rainbow_effect_brightness(z80_int *origen,z80_int *destino,int ancho
 
     int x,y;
 
-    int cx=mouse_x/zoom_x;
-    int cy=mouse_y/zoom_y;
+    int cx=screen_rainbow_effect_get_mouse_x();
+    int cy=screen_rainbow_effect_get_mouse_y();
 
     for (y=0;y<alto;y++) {
         for (x=0;x<ancho;x++) {
@@ -3223,8 +3227,8 @@ void screen_rainbow_effect_scroll_horizontal(z80_int *origen,z80_int *destino,in
 
     int x,y;
 
-    int cx=mouse_x/zoom_x;
-    int cy=mouse_y/zoom_y;
+    int cx=screen_rainbow_effect_get_mouse_x();
+    int cy=screen_rainbow_effect_get_mouse_y();
 
     for (y=0;y<alto;y++) {
         for (x=0;x<ancho;x++) {
@@ -3293,8 +3297,8 @@ void screen_rainbow_effect_scroll_vertical(z80_int *origen,z80_int *destino,int 
 
     int x,y;
 
-    int cx=mouse_x/zoom_x;
-    int cy=mouse_y/zoom_y;
+    int cx=screen_rainbow_effect_get_mouse_x();
+    int cy=screen_rainbow_effect_get_mouse_y();
 
     for (y=0;y<alto;y++) {
         for (x=0;x<ancho;x++) {
@@ -3389,8 +3393,8 @@ void screen_rainbow_effect_fisheye(z80_int *origen,z80_int *destino,int ancho,in
 
     if (screen_special_effects_fisheye_follow_mouse.v) {
 
-        cx=mouse_x/zoom_x;
-        cy=mouse_y/zoom_y;
+        cx=screen_rainbow_effect_get_mouse_x();
+        cy=screen_rainbow_effect_get_mouse_y();
         //printf("- %d\n",cy);
     }
 
