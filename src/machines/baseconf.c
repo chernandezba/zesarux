@@ -72,36 +72,36 @@ z80_byte baseconf_memory_segments_type[4]; //OK NO ZSF
  * #7FFD; el bit 6 selecciona RAM. Los números de página se guardan sin invertir.
  */
 // Números de página programados en los dos bancos de registros MMU.
-z80_byte baseconf_mmu_pages[8];   //OK ZSF
+z80_byte baseconf_mmu_pages[8];
 // Banderas de tipo y sustitución de página de cada registro MMU.
-z80_byte baseconf_mmu_flags[8];  //OK ZSF
+z80_byte baseconf_mmu_flags[8];
 // Fuente de 2 KiB escribible por la CPU para los modos de texto.
 z80_byte baseconf_text_font[BASECONF_TEXT_FONT_SIZE];
 // Señal que activa la ROM TR-DOS y sus puertos shadow.
-int baseconf_dos_signal;  //OK ZSF
+int baseconf_dos_signal;
 /* Estado del Beta Disk virtual de PentEvo. El firmware guarda el servicio
    de RAM-disk en la página RAM FE y lo selecciona en lugar del FDC físico. */
 // Máscara de unidades Beta Disk cuyo medio procede del RAM-disk.
-z80_byte baseconf_beta_drive_virtual; //OK ZSF
+z80_byte baseconf_beta_drive_virtual;
 // Número de unidad Beta Disk seleccionado actualmente.
-z80_byte baseconf_beta_drive_selected; //OK ZSF
+z80_byte baseconf_beta_drive_selected;
 // Indica que la ventana ROM está sustituida por el servicio TR-DOS en RAM.
-int baseconf_trdos_emulation_active; //OK ZSF
+int baseconf_trdos_emulation_active;
 // Últimos valores de los cuatro puertos de DOS extendido.
-z80_byte baseconf_extended_dos_ports[4]; //OK ZSF
+z80_byte baseconf_extended_dos_ports[4];
 // Entradas RGB de la paleta programable de dieciséis colores.
 
 
 // Último valor escrito en el puerto 77 de vídeo y turbo.
-z80_byte baseconf_last_port_77; //OK ZSF
+z80_byte baseconf_last_port_77;
 // Último valor escrito en el puerto 77 de la interfaz SD.
 z80_byte baseconf_last_port_sd_77;
 // Bits de control shadow del puerto 77, separados de los de vídeo.
-z80_byte baseconf_shadow_mode_port_77; //OK ZSF
+z80_byte baseconf_shadow_mode_port_77;
 // Último valor escrito en el puerto BF de configuración.
-z80_byte baseconf_last_port_bf; //OK ZSF
+z80_byte baseconf_last_port_bf;
 // Último valor escrito en EFF7 de vídeo, memoria y velocidad.
-z80_byte baseconf_last_port_eff7; //OK ZSF
+z80_byte baseconf_last_port_eff7;
 // Último valor escrito en el puerto BD de breakpoint NMI.
 z80_byte baseconf_last_port_bd;
 // Último valor escrito en el puerto BE de control NMI.
@@ -122,14 +122,14 @@ z80_byte baseconf_last_port_7ffd;
 z80_byte baseconf_last_port_extended_dos[4];
 
 // Último valor escrito en el puerto FF7 del gestor de memoria.
-z80_byte baseconf_last_port_ff7; //OK ZSF
+z80_byte baseconf_last_port_ff7;
 // Último valor escrito en el puerto 7F7 del gestor de memoria.
-z80_byte baseconf_last_port_7f7; //OK ZSF
+z80_byte baseconf_last_port_7f7;
 // Último valor escrito en el puerto BF7 del gestor de memoria.
-z80_byte baseconf_last_port_bf7; //OK ZSF
+z80_byte baseconf_last_port_bf7;
 
 
-z80_int baseconf_palette[BASECONF_PALETTE_ENTRIES]; //OK ZSF
+z80_int baseconf_palette[BASECONF_PALETTE_ENTRIES];
 /* Paleta inicial tras un hard reset: copia las primeras 16 entradas de
    initial_prism_palette_zero (prism.c). Cada valor es RGB444 (0xRGB).
    Orden Spectrum en cada fila: negro, azul, rojo, magenta, verde, cian,
