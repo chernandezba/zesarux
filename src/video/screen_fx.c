@@ -2034,15 +2034,15 @@ void screen_rainbow_effect_attraction(z80_int *origen,z80_int *destino,int ancho
 
 int screen_pixelate_array_list[SCREEN_PIXELATE_ARRAY_LIST_LENGTH];
 
-int screen_rainbow_effect_pixelate_get_color(z80_int *origen,int ancho,int x,int y,int pixelate_size)
+int screen_rainbow_effect_pixelate_get_color(z80_int *origen,int ancho,int alto,int x,int y,int pixelate_size)
 {
 
     int zx,zy;
 
     int offset_array=0;
 
-    for (zy=0;zy<pixelate_size;zy++) {
-        for (zx=0;zx<pixelate_size;zx++) {
+    for (zy=0;zy<pixelate_size && y+zy<alto;zy++) {
+        for (zx=0;zx<pixelate_size && x+zx<ancho;zx++) {
             int offset_origen=(y+zy)*ancho+x+zx;
             screen_pixelate_array_list[offset_array++]=origen[offset_origen];
         }
@@ -2054,14 +2054,14 @@ int screen_rainbow_effect_pixelate_get_color(z80_int *origen,int ancho,int x,int
 
     int i,j;
 
-    for (i=0;i<pixelate_size;i++) {
+    for (i=0;i<offset_array && i<pixelate_size;i++) {
 
         int color_buscar=screen_pixelate_array_list[i];
 
         int veces_leido=0;
 
         //Cuantas veces aparece ese color
-        for (j=0;j<pixelate_size;j++) {
+        for (j=0;j<offset_array && j<pixelate_size;j++) {
             if (screen_pixelate_array_list[j]==color_buscar) veces_leido++;
         }
 
@@ -2127,7 +2127,7 @@ void screen_rainbow_effect_pixelate(z80_int *origen,z80_int *destino,int ancho,i
 
             //Nota: aunque nuestros buffers no son rgb, vamos a obtener el color que mas se repite
             //Lo ideal seria tener un buffer rgb y sacar un promedio de color de todo el recuadro a pixelar
-            color=screen_rainbow_effect_pixelate_get_color(origen,ancho,xorigen,yorigen,pixelate_size);
+            color=screen_rainbow_effect_pixelate_get_color(origen,ancho,alto,xorigen,yorigen,pixelate_size);
 
             destino[offset_destino]=color;
 
