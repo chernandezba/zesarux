@@ -1962,69 +1962,110 @@ void screen_rainbow_effect_vsync(z80_int *origen,z80_int *destino,int ancho,int 
 
 
 
-void screen_rainbow_effect_attraction(z80_int *origen,z80_int *destino,int ancho,int alto)
+// Calcula la posición desplazada de un píxel por el imán. El segmento que va de
+// inicio a inicio+(vx,vy) representa el recorrido del ratón en este fotograma.
+// direccion positiva aleja la coordenada del imán; negativa la acerca.
+static void screen_rainbow_effect_attraction_map(int x,int y,int inicio_x,int inicio_y,int vx,int vy,
+    int intensidad,int direccion,int ancho,int alto,int *resultado_x,int *resultado_y)
 {
-
-    int x,y;
-
-    //int radio=alto/2; // radio de efecto (ej: 100)
-
-
-    int mx=screen_rainbow_effect_get_mouse_x();
-    int my=screen_rainbow_effect_get_mouse_y();
-
-
-    //int radio2 = radio * radio;
-
-    for (y = 0; y < alto; y++) {
-        for (x = 0; x < ancho; x++) {
-
-            int dx = x - mx;
-            int dy = y - my;
-
-            int signo_dx=(dx<0 ? -1 : +1 );
-            int signo_dy=(dy<0 ? -1 : +1 );
-
-            int dx2=dx*dx;
-            int dy2=dy*dy;
-
-            int dist2 = dx2 + dy2;
-
-            int atraccion=screen_rainbow_effect_attraction_atrac_repulse;
-
-            if (1/*dist2 < radio2*/) {
-
-                int factor=20000*screen_rainbow_effect_attraction_intensity;
-
-                int srcX;
-                int srcY;
-                if (dist2==0) {
-                    srcX=x+atraccion*signo_dx*factor*100;
-                    srcY=y+atraccion*signo_dy*factor*100;
-                }
-
-                else {
-                    srcX = x+atraccion*signo_dx*factor/dist2;
-                    srcY = y+atraccion*signo_dy*factor/dist2;
-                }
-
-                // clamp
-                if (srcX < 0) srcX = 0;
-                if (srcX >= ancho) srcX = ancho - 1;
-                if (srcY < 0) srcY = 0;
-                if (srcY >= alto) srcY = alto - 1;
-
-                destino[y*ancho + x] = origen[srcY*ancho + srcX];
-
-
-            }
-            else {
-                destino[y*ancho + x] = origen[y*ancho + x];
-            }
+    int centro_x=inicio_x+vx;
+    int centro_y=inicio_y+vy;
+    int longitud2=vx*vx+vy*vy;
+    if (longitud2) {
+        // Proyectar el píxel sobre el recorrido y usar su punto más próximo.
+        // Así se deforma también la zona que el ratón cruzó entre fotogramas.
+        int proyeccion=(x-inicio_x)*vx+(y-inicio_y)*vy;
+        if (proyeccion<=0) {
+            centro_x=inicio_x;
+            centro_y=inicio_y;
+        }
+        else if (proyeccion<longitud2) {
+            centro_x=inicio_x+vx*proyeccion/longitud2;
+            centro_y=inicio_y+vy*proyeccion/longitud2;
         }
     }
 
+    int dx=x-centro_x;
+    int dy=y-centro_y;
+    int distancia2=dx*dx+dy*dy;
+    int radio2=120*120;
+    int resultado_horizontal=x;
+    int resultado_vertical=y;
+    if (distancia2<radio2) {
+        // La fuerza cae hasta cero en el borde del radio. El divisor limita
+        // el desplazamiento cerca del centro y evita saltos al cruzar el imán.
+        int fuerza=direccion*intensidad*(radio2-distancia2);
+        int divisor=(intensidad+4)*radio2;
+        resultado_horizontal+=dx*fuerza/divisor;
+        resultado_vertical+=dy*fuerza/divisor;
+    }
 
+    // El origen o destino calculado siempre debe quedar dentro de la imagen.
+    if (resultado_horizontal<0) resultado_horizontal=0;
+    if (resultado_horizontal>=ancho) resultado_horizontal=ancho-1;
+    if (resultado_vertical<0) resultado_vertical=0;
+    if (resultado_vertical>=alto) resultado_vertical=alto-1;
+    *resultado_x=resultado_horizontal;
+    *resultado_y=resultado_vertical;
+}
+
+void screen_rainbow_effect_attraction(z80_int *origen,z80_int *destino,int ancho,int alto)
+{
+    // Se recuerda la posición anterior para cubrir el tramo recorrido, pero
+    // un salto grande se trata como una nueva posición del imán.
+    static int anterior_x,anterior_y;
+    static int anterior_valido=0;
+    int x,y;
+    int mx=screen_rainbow_effect_get_mouse_x();
+    int my=screen_rainbow_effect_get_mouse_y();
+    int intensidad=screen_rainbow_effect_attraction_intensity;
+    int direccion=screen_rainbow_effect_attraction_atrac_repulse;
+
+    // Cubrir el recorrido entre fotogramas, sin arrastrar saltos grandes del ratón.
+    int vx=0,vy=0;
+    if (anterior_valido && abs(mx-anterior_x)<240 && abs(my-anterior_y)<240) {
+        vx=mx-anterior_x;
+        vy=my-anterior_y;
+    }
+    int inicio_x=mx-vx;
+    int inicio_y=my-vy;
+    anterior_x=mx;
+    anterior_y=my;
+    anterior_valido=1;
+
+    unsigned char *ocupado=calloc((size_t)ancho*alto,1);
+    if (ocupado==NULL) {
+        memcpy(destino,origen,(size_t)ancho*alto*sizeof(*destino));
+        return;
+    }
+
+    // Primera pasada: mover todos los píxeles de origen. En atracción se usa
+    // el signo contrario al mapeo inverso; en repulsión ocurre lo opuesto.
+    // Esto conserva detalles pequeños que el muestreo inverso podría saltar.
+    for (y=0;y<alto;y++) {
+        for (x=0;x<ancho;x++) {
+            int dest_x,dest_y;
+            screen_rainbow_effect_attraction_map(x,y,inicio_x,inicio_y,vx,vy,
+                intensidad,-direccion,ancho,alto,&dest_x,&dest_y);
+            int indice=dest_y*ancho+dest_x;
+            destino[indice]=origen[y*ancho+x];
+            ocupado[indice]=1;
+        }
+    }
+
+    // Segunda pasada: estimar el píxel de origen de cada hueco no ocupado.
+    // Solo se rellenan huecos; los píxeles desplazados tienen prioridad.
+    for (y=0;y<alto;y++) {
+        for (x=0;x<ancho;x++) {
+            int indice=y*ancho+x;
+            if (ocupado[indice]) continue;
+            int src_x,src_y;
+            screen_rainbow_effect_attraction_map(x,y,inicio_x,inicio_y,vx,vy,
+                intensidad,direccion,ancho,alto,&src_x,&src_y);
+            destino[indice]=origen[src_y*ancho+src_x];
+        }
+    }
+    free(ocupado);
 }
 
 
