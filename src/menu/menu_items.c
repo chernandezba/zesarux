@@ -47536,6 +47536,10 @@ void menu_toys(MENU_ITEM_PARAMETERS)
         menu_add_item_menu_genera_ventana(array_menu_toys);
 
 
+        menu_add_item_menu_en_es_ca(array_menu_toys,MENU_OPCION_NORMAL,menu_extra_apps,NULL,
+            "Extra Apps","Extra Apps","Extra Apps");
+        menu_add_item_menu_se_cerrara(array_menu_toys);
+        menu_add_item_menu_genera_ventana(array_menu_toys);
 
 
         menu_add_item_menu_separator(array_menu_toys);
@@ -49954,6 +49958,157 @@ int menu_inicio_mostrar_main_menu(int salir_menu)
     return salir_menu;
 
 }
+
+
+
+zxvision_window *menu_extra_apps_window;
+
+
+void menu_extra_apps_overlay(void)
+{
+
+    menu_speech_set_tecla_pulsada(); //Si no, envia continuamente todo ese texto a speech
+
+    //si ventana minimizada, no ejecutar todo el codigo de overlay
+    if (menu_extra_apps_window->is_minimized) return;
+
+
+    //Print....
+    //Tambien contar si se escribe siempre o se tiene en cuenta contador_segundo...
+
+
+    //Mostrar contenido
+    zxvision_draw_window_contents(menu_extra_apps_window);
+
+}
+
+
+
+
+//Almacenar la estructura de ventana aqui para que se pueda referenciar desde otros sitios
+zxvision_window zxvision_window_extra_apps;
+
+
+void menu_extra_apps(MENU_ITEM_PARAMETERS)
+{
+    menu_espera_no_tecla();
+
+    if (!menu_multitarea) {
+        menu_warn_message("This window needs multitask enabled");
+        return;
+    }
+
+    zxvision_window *ventana;
+    ventana=&zxvision_window_extra_apps;
+
+
+    //Crear ventana si no existe
+    if (!zxvision_if_window_already_exists(ventana)) {
+        int xventana,yventana,ancho_ventana,alto_ventana,is_minimized,is_maximized,ancho_antes_minimize,alto_antes_minimize;
+
+        if (!util_find_window_geometry("extraapps",&xventana,&yventana,&ancho_ventana,&alto_ventana,&is_minimized,&is_maximized,&ancho_antes_minimize,&alto_antes_minimize)) {
+            ancho_ventana=30;
+            alto_ventana=20;
+
+            xventana=menu_center_x()-ancho_ventana/2;
+            yventana=menu_center_y()-alto_ventana/2;
+        }
+
+
+        zxvision_new_window_gn_cim(ventana,xventana,yventana,ancho_ventana,alto_ventana,ancho_ventana-1,alto_ventana-2,"Extra Apps",
+            "extraapps",is_minimized,is_maximized,ancho_antes_minimize,alto_antes_minimize);
+
+        ventana->can_be_backgrounded=1;
+
+        //Si se quiere definir funcion de cierre de ventana
+        //ventana->close_window_function=menu_extra_apps_close_window_function;
+
+    }
+
+    //Si ya existe, activar esta ventana
+    else {
+        zxvision_activate_this_window(ventana);
+    }
+
+    zxvision_draw_window(ventana);
+
+    z80_byte tecla;
+
+
+    int salir=0;
+
+
+    menu_extra_apps_window=ventana; //Decimos que el overlay lo hace sobre la ventana que tenemos aqui
+
+
+    //cambio overlay
+    zxvision_set_window_overlay(ventana,menu_extra_apps_overlay);
+
+
+    //Toda ventana que este listada en zxvision_known_window_names_array debe permitir poder salir desde aqui
+    //Se sale despues de haber inicializado overlay y de cualquier otra variable que necesite el overlay
+    if (zxvision_currently_restoring_windows_on_start) {
+        //printf ("Saliendo de ventana ya que la estamos restaurando en startup\n");
+        return;
+    }
+
+    do {
+
+
+        tecla=zxvision_common_getkey_refresh();
+
+
+        switch (tecla) {
+
+            case 11:
+                //arriba
+                //blablabla
+            break;
+
+
+
+            //Salir con ESC
+            case 2:
+                salir=1;
+            break;
+
+            //O tecla background
+            case 3:
+                salir=1;
+            break;
+
+            default:
+                //Nota: considerar que en el bloque switch no se gestionan teclas OPQAWSKL o cursores o pgup/pgdn, porque si se gestiona alguna de esas (con mayusculas).
+                //aqui no entrará alguna
+                zxvision_handle_cursors_pgupdn_opqa_wskl(ventana,tecla);
+
+                //O tambien se puede llamar a la gestion de OPQAWSKL (sin cursores ni pgup/dn)
+                //zxvision_handle_opqa_wskl(ventana,tecla);
+            break;
+        }
+
+
+    } while (salir==0);
+
+
+    util_add_window_geometry_compact(ventana);
+
+    if (tecla==3) {
+        zxvision_message_put_window_background();
+    }
+
+    else {
+        if (ventana->close_window_function!=NULL) {
+            ventana->close_window_function();
+        }
+        zxvision_destroy_window(ventana);
+    }
+
+
+}
+
+
+
 
 void set_f_functions_depending_on_driver(void)
 {

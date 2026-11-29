@@ -10779,6 +10779,7 @@ zxvision_known_window_names zxvision_known_window_names_array[]={
     {"displaypalettes",     "dis palett",menu_display_total_palette,bitmap_button_ext_desktop_colour_palettes},
     {"emulateddisplay",     "emul disp",   menu_video_output,bitmap_button_ext_desktop_videooutput},
     {"externalaudiosource", "ext audio",    menu_realtape_record_input,bitmap_button_ext_desktop_record_input},
+    {"extraapps",           "extra apps",   menu_extra_apps,bitmap_button_ext_desktop_userdefined},
     {"audiogensound",       "gen sound",    menu_audio_general_sound,bitmap_button_ext_desktop_geneneralsoundregisters},
     {"helpshowkeyboard",    "helpkeybrd",   menu_help_show_keyboard,bitmap_button_ext_desktop_helpkeyboard},
     {"hexeditor",           "hex editor",   menu_debug_hexdump,bitmap_button_ext_desktop_hexeditor},
