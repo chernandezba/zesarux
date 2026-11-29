@@ -2204,23 +2204,25 @@ void screen_rainbow_effect_fire(z80_int *origen,z80_int *destino,int ancho,int a
             int perdida=perdida_centesimas/100;
             if ((azar>>16)%100<(unsigned int)(perdida_centesimas%100)) perdida++;
             calor-=perdida;
+            // La base es continua; al subir se enfrían más los espacios entre
+            // los focos y aparecen llamas separadas de forma gradual.
+            int separacion=abs(x%48-24)-16;
+            if (separacion>0) calor-=separacion*(alto-1-y)/8;
             if (calor<0) calor=0;
             screen_fire_next[y*ancho+x]=calor;
         }
     }
 
-    // Alimentar focos separados: cada grupo crea una llama casi vertical,
-    // con un hueco oscuro antes del siguiente foco.
-    int ancho_foco=0;
+    // Alimentar un mar de fuego continuo con zonas más calientes que darán
+    // origen a las llamas verticales durante la subida.
     int calor_foco=0;
     for (int x=0;x<ancho;x++) {
         if (x%48==0) {
             unsigned int azar=screen_rainbow_effect_fire_random();
-            ancho_foco=28+azar%9;
             calor_foco=210+(azar>>8)%46;
         }
         int distancia=abs(x%48-24);
-        int calor=(distancia<=ancho_foco/2 ? calor_foco-distancia*2 : 0);
+        int calor=calor_foco-distancia*2;
         screen_fire_next[(alto-1)*ancho+x]=calor;
     }
 
