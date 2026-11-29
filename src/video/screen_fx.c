@@ -75,6 +75,7 @@ z80_bit screen_rainbow_effect_scroll_vertical_follow_mouse={0};
 
 int screen_rainbow_effect_attraction_intensity=SCREEN_FX_ATTRACTION_DEFAULT_INTENSITY;
 int screen_rainbow_effect_attraction_atrac_repulse=+1;
+int screen_rainbow_effect_sphere_intensity=SCREEN_FX_SPHERE_DEFAULT_INTENSITY;
 
 int screen_rainbow_effect_interferences_intensity=SCREEN_FX_INTERFERENCES_DEFAULT_INTENSITY;
 
@@ -127,6 +128,7 @@ screen_effect_type_name screen_effect_type_list[MAX_SCREEN_EFFECTS]={
     {SCREEN_EFFECT_TYPE_MAGNETIC_FIELD,"Magnetic Field","Campo Magnético","Camp Magnètic",NULL,&screen_rainbow_effect_attraction_intensity,SCREEN_FX_ATTRACTION_DEFAULT_INTENSITY,1,20},
     {SCREEN_EFFECT_TYPE_SHEAR,"Shear","Cizalla","Cisalla",&screen_rainbow_effect_shear_intensity_follow_mouse,&screen_rainbow_effect_shear_intensity,SCREEN_FX_SHEAR_DEFAULT_INTENSITY,1,49},
     {SCREEN_EFFECT_TYPE_LENS,"Lens","Lente","Lent",&screen_special_effects_fisheye_follow_mouse,&screen_rainbow_effect_fisheye_factor_k,SCREEN_FX_LENS_DEFAULT_INTENSITY,-600,600},
+    {SCREEN_EFFECT_TYPE_SPHERE,"Sphere","Esfera","Esfera",NULL,&screen_rainbow_effect_sphere_intensity,SCREEN_FX_SPHERE_DEFAULT_INTENSITY,1,20},
     {SCREEN_EFFECT_TYPE_RADAR,"Radar","Radar","Radar",NULL,NULL,0,0,0},
     {SCREEN_EFFECT_TYPE_ZOOM_MOUSE,"Zoom Mouse","Zoom Mouse","Zoom Mouse",NULL,NULL,0,0,0},
     {SCREEN_EFFECT_TYPE_ZOOM,"Zoom","Zoom","Zoom",NULL,&screen_rainbow_effect_zoom_factor,SCREEN_FX_ZOOM_DEFAULT_FACTOR,SCREEN_FX_ZOOM_DEFAULT_FACTOR,SCREEN_FX_ZOOM_MAX_FACTOR},
@@ -2039,9 +2041,13 @@ void screen_rainbow_effect_attraction(z80_int *origen,z80_int *destino,int ancho
         return;
     }
 
-    // Primera pasada: mover todos los píxeles de origen. En atracción se usa
-    // el signo contrario al mapeo inverso; en repulsión ocurre lo opuesto.
-    // Esto conserva detalles pequeños que el muestreo inverso podría saltar.
+    // Primera pasada: recorrer el origen y calcular adónde va cada píxel.
+    // En atracción, un píxel a la derecha del imán debe ir hacia la izquierda;
+    // por eso el desplazamiento usa -direccion. Con solo muestreo inverso,
+    // algunos píxeles de origen no serían leídos al comprimir la imagen y
+    // detalles aislados podrían desaparecer. Si dos píxeles llegan al mismo
+    // destino, el último prevalece. ocupado marca los destinos que recibieron
+    // al menos un píxel.
     for (y=0;y<alto;y++) {
         for (x=0;x<ancho;x++) {
             int dest_x,dest_y;
@@ -2053,8 +2059,11 @@ void screen_rainbow_effect_attraction(z80_int *origen,z80_int *destino,int ancho
         }
     }
 
-    // Segunda pasada: estimar el píxel de origen de cada hueco no ocupado.
-    // Solo se rellenan huecos; los píxeles desplazados tienen prioridad.
+    // Segunda pasada: mover píxeles deja destinos sin escribir, sobre todo
+    // donde la imagen se estira. Para cada hueco se estima qué posición del
+    // origen lo cubriría: se aplica el desplazamiento con signo contrario al
+    // de la primera pasada y se toma allí el color. Es una aproximación del
+    // mapeo inverso, no una segunda deformación de los píxeles ya colocados.
     for (y=0;y<alto;y++) {
         for (x=0;x<ancho;x++) {
             int indice=y*ancho+x;
@@ -2066,6 +2075,49 @@ void screen_rainbow_effect_attraction(z80_int *origen,z80_int *destino,int ancho
         }
     }
     free(ocupado);
+}
+
+void screen_rainbow_effect_sphere(z80_int *origen,z80_int *destino,int ancho,int alto)
+{
+    int lado_menor=(ancho<alto ? ancho : alto);
+    int radio=lado_menor*screen_rainbow_effect_sphere_intensity/40;
+    if (radio<1) radio=1;
+    int radio2=radio*radio;
+    z80_64bit divisor=(z80_64bit)8*radio*radio2;
+    int centro_x=ancho/2;
+    int centro_y=alto/2;
+
+    for (int y=0;y<alto;y++) {
+        for (int x=0;x<ancho;x++) {
+            int dx=x-centro_x;
+            int dy=y-centro_y;
+            int distancia2=dx*dx+dy*dy;
+            int indice=y*ancho+x;
+            if (distancia2>radio2) {
+                destino[indice]=0;
+                continue;
+            }
+
+            // Muestrear menos imagen cerca del centro agranda sus píxeles;
+            // el término cúbico comprime más la imagen al llegar al borde.
+            z80_64bit escala=(z80_64bit)radio2+3*(z80_64bit)distancia2;
+            int src_x=centro_x+(z80_64bit)dx*ancho*escala/divisor;
+            int src_y=centro_y+(z80_64bit)dy*alto*escala/divisor;
+            if (src_x<0) src_x=0;
+            if (src_x>=ancho) src_x=ancho-1;
+            if (src_y<0) src_y=0;
+            if (src_y>=alto) src_y=alto-1;
+
+            int color=origen[src_y*ancho+src_x];
+            unsigned int rgb=spectrum_colortable[color];
+            int profundidad=util_sqrt(radio2-distancia2,NULL);
+            int brillo=55+45*profundidad/radio;
+            int rojo=((rgb>>16)&255)*brillo/100;
+            int verde=((rgb>>8)&255)*brillo/100;
+            int azul=(rgb&255)*brillo/100;
+            destino[indice]=TSCONF_INDEX_FIRST_COLOR+((rojo>>3)<<10)+((verde>>3)<<5)+(azul>>3);
+        }
+    }
 }
 
 
@@ -3752,6 +3804,10 @@ z80_int *screen_special_effects_functions(z80_int *origen,int ancho,int alto)
 
                 case SCREEN_EFFECT_TYPE_MAGNETIC_FIELD:
                     screen_rainbow_effect_attraction(origen,destino,ancho,alto);
+                break;
+
+                case SCREEN_EFFECT_TYPE_SPHERE:
+                    screen_rainbow_effect_sphere(origen,destino,ancho,alto);
                 break;
 
                 case SCREEN_EFFECT_TYPE_PIXELATE:
