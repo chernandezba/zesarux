@@ -47537,10 +47537,13 @@ void menu_toys(MENU_ITEM_PARAMETERS)
         menu_add_item_menu_genera_ventana(array_menu_toys);
 
 
+        /*
+        //Testeo extra apps
         menu_add_item_menu_en_es_ca(array_menu_toys,MENU_OPCION_NORMAL,menu_extra_apps,NULL,
             "Extra Apps","Extra Apps","Extra Apps");
         menu_add_item_menu_se_cerrara(array_menu_toys);
         menu_add_item_menu_genera_ventana(array_menu_toys);
+        */
 
 
         menu_add_item_menu_separator(array_menu_toys);
