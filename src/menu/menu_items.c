@@ -49961,9 +49961,18 @@ int menu_inicio_mostrar_main_menu(int salir_menu)
 
 }
 
+//Almacenar la estructura de ventana aqui para que se pueda referenciar desde otros sitios
+zxvision_window zxvision_window_extra_apps;
+
+//Prueba dos ventanas adicionales para extra apps
+
+zxvision_window zxvision_window_extra_apps_one;
+zxvision_window zxvision_window_extra_apps_two;
 
 
 zxvision_window *menu_extra_apps_window;
+zxvision_window *menu_extra_apps_window_one;
+zxvision_window *menu_extra_apps_window_two;
 
 
 void menu_extra_apps_overlay(void)
@@ -49975,8 +49984,8 @@ void menu_extra_apps_overlay(void)
     if (menu_extra_apps_window->is_minimized) return;
 
 
-    //Print....
-    //Tambien contar si se escribe siempre o se tiene en cuenta contador_segundo...
+    printf("Overlay desde extra app RAIZ\n");
+    zxvision_print_string_defaults_fillspc_format(menu_extra_apps_window,1,0,"App Raiz %d",contador_segundo);
 
 
     //Mostrar contenido
@@ -49984,16 +49993,44 @@ void menu_extra_apps_overlay(void)
 
 }
 
+void menu_extra_apps_overlay_one(void)
+{
+
+    menu_speech_set_tecla_pulsada(); //Si no, envia continuamente todo ese texto a speech
+
+    //si ventana minimizada, no ejecutar todo el codigo de overlay
+    if (menu_extra_apps_window_one->is_minimized) return;
+
+
+    printf("Overlay desde extra app ONE\n");
+    zxvision_print_string_defaults_fillspc_format(menu_extra_apps_window_one,1,0,"App One %d",contador_segundo);
+
+
+    //Mostrar contenido
+    zxvision_draw_window_contents(menu_extra_apps_window_one);
+
+}
+
+void menu_extra_apps_overlay_two(void)
+{
+
+    menu_speech_set_tecla_pulsada(); //Si no, envia continuamente todo ese texto a speech
+
+    //si ventana minimizada, no ejecutar todo el codigo de overlay
+    if (menu_extra_apps_window_two->is_minimized) return;
+
+
+    printf("Overlay desde extra app TWO\n");
+    zxvision_print_string_defaults_fillspc_format(menu_extra_apps_window_two,1,0,"App Two %d",contador_segundo);
+
+
+    //Mostrar contenido
+    zxvision_draw_window_contents(menu_extra_apps_window_two);
+
+}
 
 
 
-//Almacenar la estructura de ventana aqui para que se pueda referenciar desde otros sitios
-zxvision_window zxvision_window_extra_apps;
-
-//Prueba dos ventanas adicionales para extra apps
-
-zxvision_window zxvision_window_extra_apps_one;
-zxvision_window zxvision_window_extra_apps_two;
 
 //1 o 2 , para probar
 int menu_extra_app_active_app=1;
@@ -50094,20 +50131,31 @@ void menu_extra_apps(MENU_ITEM_PARAMETERS)
 
     zxvision_draw_window(ventana);
 
+    //quien tiene el foco y por tanto gestionara el main loop
+    zxvision_window *ventana_foco=ventana;
+
     //TODO: ver en que ventana ha pulsado el usuario
     if (which_window_pointer_clicked_on_background==&zxvision_window_extra_apps_one) menu_extra_app_active_app=1;
     else if (which_window_pointer_clicked_on_background==&zxvision_window_extra_apps_two) menu_extra_app_active_app=2;
     else menu_extra_app_active_app=0; //A la ventana raiz, que quiza esta luego la podemos eliminar, de momento solo testeo
 
+    menu_extra_apps_window_one=&zxvision_window_extra_apps_one;
+    menu_extra_apps_window_two=&zxvision_window_extra_apps_two;
+
 
     //Activar la ventana extra app correspondiente
     if (menu_extra_app_active_app==1) {
         zxvision_activate_this_window(&zxvision_window_extra_apps_one);
+        ventana_foco=&zxvision_window_extra_apps_one;
     }
 
     if (menu_extra_app_active_app==2) {
         zxvision_activate_this_window(&zxvision_window_extra_apps_two);
+        ventana_foco=&zxvision_window_extra_apps_two;
     }
+
+    zxvision_set_window_overlay(menu_extra_apps_window_one,menu_extra_apps_overlay_one);
+    zxvision_set_window_overlay(menu_extra_apps_window_two,menu_extra_apps_overlay_two);
 
 
     z80_byte tecla;
@@ -50122,7 +50170,6 @@ void menu_extra_apps(MENU_ITEM_PARAMETERS)
     //cambio overlay
     zxvision_set_window_overlay(ventana,menu_extra_apps_overlay);
 
-    //TODO: poner overlay de la extra app
 
 
     //Toda ventana que este listada en zxvision_known_window_names_array debe permitir poder salir desde aqui
@@ -50132,6 +50179,7 @@ void menu_extra_apps(MENU_ITEM_PARAMETERS)
         return;
     }
 
+    //Main loop
     do {
 
 
@@ -50140,9 +50188,8 @@ void menu_extra_apps(MENU_ITEM_PARAMETERS)
 
         switch (tecla) {
 
-            case 11:
-                //arriba
-                //blablabla
+            case 13:
+                zxvision_print_string_defaults_fillspc_format(ventana_foco,1,1,"Pulsado enter %d",contador_segundo);
             break;
 
 
@@ -50160,7 +50207,7 @@ void menu_extra_apps(MENU_ITEM_PARAMETERS)
             default:
                 //Nota: considerar que en el bloque switch no se gestionan teclas OPQAWSKL o cursores o pgup/pgdn, porque si se gestiona alguna de esas (con mayusculas).
                 //aqui no entrará alguna
-                zxvision_handle_cursors_pgupdn_opqa_wskl(ventana,tecla);
+                zxvision_handle_cursors_pgupdn_opqa_wskl(ventana_foco,tecla);
 
                 //O tambien se puede llamar a la gestion de OPQAWSKL (sin cursores ni pgup/dn)
                 //zxvision_handle_opqa_wskl(ventana,tecla);
@@ -50172,6 +50219,19 @@ void menu_extra_apps(MENU_ITEM_PARAMETERS)
 
 
     util_add_window_geometry_compact(ventana);
+
+    //Agregar geometria de las extra apps
+
+    util_add_window_geometry("extraapps-one",menu_extra_apps_window_one->x,menu_extra_apps_window_one->y,
+        menu_extra_apps_window_one->visible_width,menu_extra_apps_window_one->visible_height,
+        menu_extra_apps_window_one->is_minimized,menu_extra_apps_window_one->is_maximized,
+        menu_extra_apps_window_one->width_before_max_min_imize,menu_extra_apps_window_one->height_before_max_min_imize);
+
+    util_add_window_geometry("extraapps-two",menu_extra_apps_window_two->x,menu_extra_apps_window_two->y,
+        menu_extra_apps_window_two->visible_width,menu_extra_apps_window_two->visible_height,
+        menu_extra_apps_window_two->is_minimized,menu_extra_apps_window_two->is_maximized,
+        menu_extra_apps_window_two->width_before_max_min_imize,menu_extra_apps_window_two->height_before_max_min_imize);
+
 
     if (tecla==3) {
         zxvision_message_put_window_background();
@@ -50186,6 +50246,8 @@ void menu_extra_apps(MENU_ITEM_PARAMETERS)
 
         zxvision_destroy_window(ventana);
     }
+
+    //TODO: parametro --restorewin deberia guardar nombre ventana de las extra apps en vez de todas como "extraapps"
 
 
 }
