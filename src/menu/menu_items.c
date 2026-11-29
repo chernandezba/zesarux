@@ -18673,8 +18673,9 @@ void menu_display_window_list_item(MENU_ITEM_PARAMETERS)
 
                 //TODO: esto funciona aunque no estoy del todo seguro que vaya a ir bien siempre...
                 clicked_on_background_windows=1;
-                //which_window_clicked_on_background=ventana;
-                strcpy(which_window_name_clicked_on_background,ventana->geometry_name);
+
+                //strcpy(which_window_name_clicked_on_background,ventana->geometry_name);
+                zxvision_set_which_window_name_clicked_on_background(ventana);
 
                 //Decir que hay que salir de aqui yendo a background, pero sin tener que dejar flag de background para la siguiente ventana
                 menu_display_window_conmutar_ventana=1;
@@ -47772,8 +47773,9 @@ void menu_process_switcher_handle_click(zxvision_window *ventana)
 
             //TODO: esto funciona aunque no estoy del todo seguro que vaya a ir bien siempre...
             clicked_on_background_windows=1;
-            //which_window_clicked_on_background=ventana_pulsada;
-            strcpy(which_window_name_clicked_on_background,ventana_pulsada->geometry_name);
+
+            //strcpy(which_window_name_clicked_on_background,ventana_pulsada->geometry_name);
+            zxvision_set_which_window_name_clicked_on_background(ventana_pulsada);
 
             //Decir que hay que salir de aqui yendo a background, pero sin tener que dejar flag de background para la siguiente ventana
             menu_process_switcher_conmutar_ventana=1;
@@ -49988,6 +49990,14 @@ void menu_extra_apps_overlay(void)
 //Almacenar la estructura de ventana aqui para que se pueda referenciar desde otros sitios
 zxvision_window zxvision_window_extra_apps;
 
+//Prueba dos ventanas adicionales para extra apps
+
+zxvision_window zxvision_window_extra_apps_one;
+zxvision_window zxvision_window_extra_apps_two;
+
+//1 o 2 , para probar
+int menu_extra_app_active_app=1;
+
 
 void menu_extra_apps(MENU_ITEM_PARAMETERS)
 {
@@ -49997,6 +50007,58 @@ void menu_extra_apps(MENU_ITEM_PARAMETERS)
         menu_warn_message("This window needs multitask enabled");
         return;
     }
+
+
+    //Gestion de las dos extra apps de ejemplo
+
+    zxvision_window *ventana_extra_app;
+    ventana_extra_app=&zxvision_window_extra_apps_one;
+
+
+    //Crear ventana si no existe
+    if (!zxvision_if_window_already_exists(ventana_extra_app)) {
+        int xventana,yventana,ancho_ventana,alto_ventana,is_minimized,is_maximized,ancho_antes_minimize,alto_antes_minimize;
+
+        if (!util_find_window_geometry("extraapps-one",&xventana,&yventana,&ancho_ventana,&alto_ventana,&is_minimized,&is_maximized,&ancho_antes_minimize,&alto_antes_minimize)) {
+            ancho_ventana=20;
+            alto_ventana=15;
+
+            xventana=menu_center_x()-ancho_ventana/2;
+            yventana=menu_center_y()-alto_ventana/2;
+        }
+
+        //nombre de geometria en la ventana le indicamos el de la ventana padre para que al conmutar hacia esta extra app, entre aqui
+        zxvision_new_window_gn_cim(ventana_extra_app,xventana,yventana,ancho_ventana,alto_ventana,ancho_ventana-1,alto_ventana-2,"Extra App One",
+            "extraapps",is_minimized,is_maximized,ancho_antes_minimize,alto_antes_minimize);
+
+        ventana_extra_app->can_be_backgrounded=1;
+
+    }
+
+
+    ventana_extra_app=&zxvision_window_extra_apps_two;
+
+
+    //Crear ventana si no existe
+    if (!zxvision_if_window_already_exists(ventana_extra_app)) {
+        int xventana,yventana,ancho_ventana,alto_ventana,is_minimized,is_maximized,ancho_antes_minimize,alto_antes_minimize;
+
+        if (!util_find_window_geometry("extraapps-two",&xventana,&yventana,&ancho_ventana,&alto_ventana,&is_minimized,&is_maximized,&ancho_antes_minimize,&alto_antes_minimize)) {
+            ancho_ventana=20;
+            alto_ventana=15;
+
+            xventana=menu_center_x()+5-ancho_ventana/2;
+            yventana=menu_center_y()-alto_ventana/2;
+        }
+
+        //nombre de geometria en la ventana le indicamos el de la ventana padre para que al conmutar hacia esta extra app, entre aqui
+        zxvision_new_window_gn_cim(ventana_extra_app,xventana,yventana,ancho_ventana,alto_ventana,ancho_ventana-1,alto_ventana-2,"Extra App Two",
+            "extraapps",is_minimized,is_maximized,ancho_antes_minimize,alto_antes_minimize);
+
+        ventana_extra_app->can_be_backgrounded=1;
+
+    }
+
 
     zxvision_window *ventana;
     ventana=&zxvision_window_extra_apps;
@@ -50032,6 +50094,22 @@ void menu_extra_apps(MENU_ITEM_PARAMETERS)
 
     zxvision_draw_window(ventana);
 
+    //TODO: ver en que ventana ha pulsado el usuario
+    if (which_window_pointer_clicked_on_background==&zxvision_window_extra_apps_one) menu_extra_app_active_app=1;
+    else if (which_window_pointer_clicked_on_background==&zxvision_window_extra_apps_two) menu_extra_app_active_app=2;
+    else menu_extra_app_active_app=0; //A la ventana raiz, que quiza esta luego la podemos eliminar, de momento solo testeo
+
+
+    //Activar la ventana extra app correspondiente
+    if (menu_extra_app_active_app==1) {
+        zxvision_activate_this_window(&zxvision_window_extra_apps_one);
+    }
+
+    if (menu_extra_app_active_app==2) {
+        zxvision_activate_this_window(&zxvision_window_extra_apps_two);
+    }
+
+
     z80_byte tecla;
 
 
@@ -50043,6 +50121,8 @@ void menu_extra_apps(MENU_ITEM_PARAMETERS)
 
     //cambio overlay
     zxvision_set_window_overlay(ventana,menu_extra_apps_overlay);
+
+    //TODO: poner overlay de la extra app
 
 
     //Toda ventana que este listada en zxvision_known_window_names_array debe permitir poder salir desde aqui
@@ -50101,6 +50181,9 @@ void menu_extra_apps(MENU_ITEM_PARAMETERS)
         if (ventana->close_window_function!=NULL) {
             ventana->close_window_function();
         }
+
+        //TODO: habria que cerrar solo la ventana de extra app correspondiente
+
         zxvision_destroy_window(ventana);
     }
 
