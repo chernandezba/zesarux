@@ -48,6 +48,7 @@ extern enum SCREEN_REDUCTIONS screen_reduction_factor;
 #define SCREEN_FX_BRIGHTNESS_DEFAULT_INTENSITY 50
 #define SCREEN_FX_ATTRACTION_DEFAULT_INTENSITY 4
 #define SCREEN_FX_SPHERE_DEFAULT_INTENSITY 16
+#define SCREEN_FX_FIRE_DEFAULT_INTENSITY 10
 #define SCREEN_FX_PIXELATE_DEFAULT_INTENSITY 2
 #define SCREEN_FX_LENS_DEFAULT_INTENSITY 100
 #define SCREEN_FX_ROTATE_DEFAULT_ANGLE 45
@@ -91,6 +92,7 @@ extern z80_bit screen_rainbow_effect_shear_intensity_follow_mouse;
 
 extern int screen_rainbow_effect_attraction_intensity;
 extern int screen_rainbow_effect_sphere_intensity;
+extern int screen_rainbow_effect_fire_intensity;
 extern int screen_rainbow_effect_attraction_atrac_repulse;
 
 extern z80_bit screen_rainbow_effect_sepia_follow_mouse;
@@ -192,7 +194,7 @@ extern int screen_rainbow_effect_load_bmp_transparent_rectangle_height;
 #define MAX_SCREEN_LIST_EFFECTS 60
 
 //Cantidad de efectos diferentes
-#define MAX_SCREEN_EFFECTS 47
+#define MAX_SCREEN_EFFECTS 48
 
 enum enum_screen_effect_types {
     SCREEN_EFFECT_TYPE_NONE, //Este siempre el primero en este enum
@@ -214,6 +216,7 @@ enum enum_screen_effect_types {
     SCREEN_EFFECT_TYPE_SHEAR,
     SCREEN_EFFECT_TYPE_LENS,
     SCREEN_EFFECT_TYPE_SPHERE,
+    SCREEN_EFFECT_TYPE_FIRE,
     SCREEN_EFFECT_TYPE_RADAR,
     SCREEN_EFFECT_TYPE_ZOOM,
     SCREEN_EFFECT_TYPE_ZOOM_MOUSE,

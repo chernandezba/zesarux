@@ -2039,6 +2039,11 @@ void menu_interface_special_effects_sphere_intensity(MENU_ITEM_PARAMETERS)
     menu_ventana_scanf_numero_enhanced_default_dynamic("Intensity",&screen_rainbow_effect_sphere_intensity,3,+1,1,20,0,SCREEN_FX_SPHERE_DEFAULT_INTENSITY);
 }
 
+void menu_interface_special_effects_fire_intensity(MENU_ITEM_PARAMETERS)
+{
+    menu_ventana_scanf_numero_enhanced_default_dynamic("Intensity",&screen_rainbow_effect_fire_intensity,3,+1,1,40,0,SCREEN_FX_FIRE_DEFAULT_INTENSITY);
+}
+
 void menu_interface_special_effects_attraction_atrac_repulse(MENU_ITEM_PARAMETERS)
 {
     screen_rainbow_effect_attraction_atrac_repulse *=-1;
@@ -2404,6 +2409,12 @@ void menu_main_window_special_effects(MENU_ITEM_PARAMETERS)
                     menu_add_item_menu_en_es_ca(array_menu_common,MENU_OPCION_NORMAL,menu_interface_special_effects_sphere_intensity,NULL,
                         "Intensity","Intensidad","Intensitat");
                     menu_add_item_menu_prefijo_format(array_menu_common," [%d] ",screen_rainbow_effect_sphere_intensity);
+                }
+
+                if (type==SCREEN_EFFECT_TYPE_FIRE && enabled) {
+                    menu_add_item_menu_en_es_ca(array_menu_common,MENU_OPCION_NORMAL,menu_interface_special_effects_fire_intensity,NULL,
+                        "Intensity","Intensidad","Intensitat");
+                    menu_add_item_menu_prefijo_format(array_menu_common," [%d] ",screen_rainbow_effect_fire_intensity);
                 }
 
                 if (type==SCREEN_EFFECT_TYPE_ZOOM && enabled) {

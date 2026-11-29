@@ -76,6 +76,7 @@ z80_bit screen_rainbow_effect_scroll_vertical_follow_mouse={0};
 int screen_rainbow_effect_attraction_intensity=SCREEN_FX_ATTRACTION_DEFAULT_INTENSITY;
 int screen_rainbow_effect_attraction_atrac_repulse=+1;
 int screen_rainbow_effect_sphere_intensity=SCREEN_FX_SPHERE_DEFAULT_INTENSITY;
+int screen_rainbow_effect_fire_intensity=SCREEN_FX_FIRE_DEFAULT_INTENSITY;
 
 int screen_rainbow_effect_interferences_intensity=SCREEN_FX_INTERFERENCES_DEFAULT_INTENSITY;
 
@@ -129,6 +130,7 @@ screen_effect_type_name screen_effect_type_list[MAX_SCREEN_EFFECTS]={
     {SCREEN_EFFECT_TYPE_SHEAR,"Shear","Cizalla","Cisalla",&screen_rainbow_effect_shear_intensity_follow_mouse,&screen_rainbow_effect_shear_intensity,SCREEN_FX_SHEAR_DEFAULT_INTENSITY,1,49},
     {SCREEN_EFFECT_TYPE_LENS,"Lens","Lente","Lent",&screen_special_effects_fisheye_follow_mouse,&screen_rainbow_effect_fisheye_factor_k,SCREEN_FX_LENS_DEFAULT_INTENSITY,-600,600},
     {SCREEN_EFFECT_TYPE_SPHERE,"Sphere","Esfera","Esfera",NULL,&screen_rainbow_effect_sphere_intensity,SCREEN_FX_SPHERE_DEFAULT_INTENSITY,1,20},
+    {SCREEN_EFFECT_TYPE_FIRE,"Fire","Fuego","Foc",NULL,&screen_rainbow_effect_fire_intensity,SCREEN_FX_FIRE_DEFAULT_INTENSITY,1,40},
     {SCREEN_EFFECT_TYPE_RADAR,"Radar","Radar","Radar",NULL,NULL,0,0,0},
     {SCREEN_EFFECT_TYPE_ZOOM_MOUSE,"Zoom Mouse","Zoom Mouse","Zoom Mouse",NULL,NULL,0,0,0},
     {SCREEN_EFFECT_TYPE_ZOOM,"Zoom","Zoom","Zoom",NULL,&screen_rainbow_effect_zoom_factor,SCREEN_FX_ZOOM_DEFAULT_FACTOR,SCREEN_FX_ZOOM_DEFAULT_FACTOR,SCREEN_FX_ZOOM_MAX_FACTOR},
@@ -168,6 +170,28 @@ char *screen_effect_name_unknown="Unknown";
 
 
 z80_int *new_fx_rainbow_buffer=NULL;
+static z80_byte *screen_fire_previous=NULL;
+static z80_byte *screen_fire_next=NULL;
+static z80_byte *screen_fire_haze_previous=NULL;
+static z80_byte *screen_fire_haze_next=NULL;
+static int screen_fire_width=0;
+static int screen_fire_height=0;
+static int screen_fire_frame=0;
+static unsigned int screen_fire_random_state=0x6D2B79F5U;
+
+static void screen_rainbow_effect_fire_free(void)
+{
+    if (screen_fire_previous!=NULL) free(screen_fire_previous);
+    if (screen_fire_next!=NULL) free(screen_fire_next);
+    if (screen_fire_haze_previous!=NULL) free(screen_fire_haze_previous);
+    if (screen_fire_haze_next!=NULL) free(screen_fire_haze_next);
+    screen_fire_previous=NULL;
+    screen_fire_next=NULL;
+    screen_fire_haze_previous=NULL;
+    screen_fire_haze_next=NULL;
+    screen_fire_width=0;
+    screen_fire_height=0;
+}
 
 
 void screen_special_effects_free_buffers(void)
@@ -2120,6 +2144,143 @@ void screen_rainbow_effect_sphere(z80_int *origen,z80_int *destino,int ancho,int
     }
 }
 
+static unsigned int screen_rainbow_effect_fire_random(void)
+{
+    screen_fire_random_state^=screen_fire_random_state<<13;
+    screen_fire_random_state^=screen_fire_random_state>>17;
+    screen_fire_random_state^=screen_fire_random_state<<5;
+    return screen_fire_random_state;
+}
+
+void screen_rainbow_effect_fire(z80_int *origen,z80_int *destino,int ancho,int alto)
+{
+    if (ancho<=0 || alto<=0) return;
+    size_t total=(size_t)ancho*alto;
+    if (screen_fire_width!=ancho || screen_fire_height!=alto || screen_fire_previous==NULL) {
+        screen_rainbow_effect_fire_free();
+        screen_fire_previous=calloc(total,1);
+        screen_fire_next=calloc(total,1);
+        screen_fire_haze_previous=calloc(ancho,1);
+        screen_fire_haze_next=calloc(ancho,1);
+        if (screen_fire_previous==NULL || screen_fire_next==NULL ||
+            screen_fire_haze_previous==NULL || screen_fire_haze_next==NULL) {
+            screen_rainbow_effect_fire_free();
+            memcpy(destino,origen,total*sizeof(*destino));
+            return;
+        }
+        screen_fire_width=ancho;
+        screen_fire_height=alto;
+    }
+
+    // La altura se expresa como proporción del alto emulado. Por encima de 20
+    // se reserva más margen para que la llama alcance el borde superior.
+    int intensidad=screen_rainbow_effect_fire_intensity;
+    if (intensidad<1) intensidad=1;
+    if (intensidad>40) intensidad=40;
+    int porcentaje_altura=12+4*(intensidad-1);
+    if (intensidad>20) {
+        int extra=intensidad-20;
+        porcentaje_altura+=7*extra*extra/10;
+    }
+    // 6600000 = 220 unidades de calor * 3 filas por fotograma * 100
+    // (porcentaje) * 100 (centésimas de pérdida).
+    int perdida_centesimas=6600000/(alto*porcentaje_altura);
+    for (int y=0;y<alto-1;y++) {
+        for (int x=0;x<ancho;x++) {
+            unsigned int azar=screen_rainbow_effect_fire_random();
+            int desplazamiento=((azar&15)==0 ? ((azar>>8)&1 ? 1 : -1) : 0);
+            int centro=x+desplazamiento;
+            if (centro<0) centro=0;
+            if (centro>=ancho) centro=ancho-1;
+            int izquierda=(centro>0 ? centro-1 : centro);
+            int derecha=(centro+1<ancho ? centro+1 : centro);
+            int fila_origen=y+3;
+            if (fila_origen>=alto) fila_origen=alto-1;
+            int fila=fila_origen*ancho;
+            int calor=(screen_fire_previous[fila+izquierda]+
+                6*screen_fire_previous[fila+centro]+screen_fire_previous[fila+derecha])/8;
+            // Repartir la fracción entre píxeles evita escalones al variar
+            // la intensidad sin recurrir a números de coma flotante.
+            int perdida=perdida_centesimas/100;
+            if ((azar>>16)%100<(unsigned int)(perdida_centesimas%100)) perdida++;
+            calor-=perdida;
+            if (calor<0) calor=0;
+            screen_fire_next[y*ancho+x]=calor;
+        }
+    }
+
+    // Alimentar focos separados: cada grupo crea una llama casi vertical,
+    // con un hueco oscuro antes del siguiente foco.
+    int ancho_foco=0;
+    int calor_foco=0;
+    for (int x=0;x<ancho;x++) {
+        if (x%48==0) {
+            unsigned int azar=screen_rainbow_effect_fire_random();
+            ancho_foco=28+azar%9;
+            calor_foco=210+(azar>>8)%46;
+        }
+        int distancia=abs(x%48-24);
+        int calor=(distancia<=ancho_foco/2 ? calor_foco-distancia*2 : 0);
+        screen_fire_next[(alto-1)*ancho+x]=calor;
+    }
+
+    // La superficie bajo las llamas calienta todo el ancho de la pantalla.
+    // Los focos añaden calor local, pero el aire entre ellos también ondula.
+    memset(screen_fire_haze_previous,170+intensidad*2,ancho);
+    for (int y=alto-1;y>=0;y--) {
+        // El aire caliente continúa subiendo y se ensancha aun donde la llama
+        // ya no tiene color. Así ondula también la imagen sobre el fuego.
+        for (int x=0;x<ancho;x++) {
+            int izquierda=(x>0 ? x-1 : x);
+            int derecha=(x+1<ancho ? x+1 : x);
+            int calor_aire=(screen_fire_haze_previous[izquierda]+
+                2*screen_fire_haze_previous[x]+screen_fire_haze_previous[derecha])/4-2;
+            if (calor_aire<screen_fire_next[y*ancho+x]) calor_aire=screen_fire_next[y*ancho+x];
+            if (calor_aire<0) calor_aire=0;
+            screen_fire_haze_next[x]=calor_aire;
+        }
+        for (int x=0;x<ancho;x++) {
+            int indice=y*ancho+x;
+            int calor=screen_fire_next[indice];
+            int calor_aire=screen_fire_haze_next[x];
+
+            // Ondas coherentes que cambian en cada fotograma, también arriba
+            // y a los lados de la llama visible.
+            int src_x=x+util_get_sine(x*3+y*7+screen_fire_frame*11)*calor_aire/(10000*24);
+            int src_y=y+util_get_cosine(x*5+y*9+screen_fire_frame*7)*calor_aire/(10000*48);
+            if (src_x<0) src_x=0;
+            if (src_x>=ancho) src_x=ancho-1;
+            if (src_y<0) src_y=0;
+            if (src_y>=alto) src_y=alto-1;
+            int color=origen[src_y*ancho+src_x];
+            if (calor<35) {
+                destino[indice]=color;
+                continue;
+            }
+
+            unsigned int rgb=spectrum_colortable[color];
+            int alpha=calor-25;
+            if (alpha>215) alpha=215;
+            int rojo_fuego=255;
+            int verde_fuego=(calor>90 ? (calor-90)*2 : 0);
+            if (verde_fuego>255) verde_fuego=255;
+            int azul_fuego=(calor>220 ? (calor-220)*3 : 0);
+            int rojo=(((rgb>>16)&255)*(255-alpha)+rojo_fuego*alpha)/255;
+            int verde=(((rgb>>8)&255)*(255-alpha)+verde_fuego*alpha)/255;
+            int azul=((rgb&255)*(255-alpha)+azul_fuego*alpha)/255;
+            destino[indice]=TSCONF_INDEX_FIRST_COLOR+((rojo>>3)<<10)+((verde>>3)<<5)+(azul>>3);
+        }
+        z80_byte *temporal_aire=screen_fire_haze_previous;
+        screen_fire_haze_previous=screen_fire_haze_next;
+        screen_fire_haze_next=temporal_aire;
+    }
+
+    screen_fire_frame=(screen_fire_frame+1)%360;
+    z80_byte *temporal=screen_fire_previous;
+    screen_fire_previous=screen_fire_next;
+    screen_fire_next=temporal;
+}
+
 
 
 
@@ -3810,6 +3971,10 @@ z80_int *screen_special_effects_functions(z80_int *origen,int ancho,int alto)
                     screen_rainbow_effect_sphere(origen,destino,ancho,alto);
                 break;
 
+                case SCREEN_EFFECT_TYPE_FIRE:
+                    screen_rainbow_effect_fire(origen,destino,ancho,alto);
+                break;
+
                 case SCREEN_EFFECT_TYPE_PIXELATE:
                     screen_rainbow_effect_pixelate(origen,destino,ancho,alto);
                 break;
@@ -3916,4 +4081,5 @@ void screen_fx_enable(void)
 void screen_fx_disable(void)
 {
     screen_special_effects_enabled.v=0;
+    screen_rainbow_effect_fire_free();
 }
