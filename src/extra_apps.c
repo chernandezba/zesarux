@@ -61,6 +61,7 @@ typedef struct {
 struct extra_apps_forth {
     forth_token *tokens;
     size_t count;
+    char app_name[EXTRA_APPS_APP_NAME_SIZE];
     long stack[EXTRA_APPS_STACK_SIZE];
     int sp;
     char error[256];
@@ -246,6 +247,29 @@ static int forth_compile(extra_apps_forth *f)
         char *tail;
         long number;
         int target;
+
+        /* Extraer el nombre público una sola vez, fuera de las definiciones. */
+        if (!strcmp(t->text, "APP-NAME")) {
+            const char *value;
+            size_t length;
+
+            if (in_definition || f->app_name[0] || i + 1 == f->count)
+                return forth_error(f, i, "APP-NAME invalido");
+
+            value=f->tokens[i+1].text;
+            if (value[0]!='S' || value[1]!='"')
+                return forth_error(f, i, "APP-NAME necesita una cadena S\"");
+
+            length=strlen(value+2);
+            if (!length || length>=sizeof(f->app_name))
+                return forth_error(f, i, "longitud de APP-NAME invalida");
+
+            memcpy(f->app_name,value+2,length+1);
+            t->opcode=OP_NOP;
+            f->tokens[++i].opcode=OP_NOP;
+            continue;
+        }
+
         if (!strcmp(t->text, "VARIABLE") || !strcmp(t->text, "ARRAY")) {
             int cells = 1;
 
@@ -353,6 +377,7 @@ static int forth_compile(extra_apps_forth *f)
    Formato .zesaruxapp v1, siempre en little endian:
    12 bytes de firma "ZESARUXAPP01", u16 versión de formato, u16 intérprete mínimo,
    u32 número de instrucciones, u16 celdas, u16 reservado y cuatro u32 de entradas.
+   Sigue u8 longitud del nombre público y sus bytes ofuscados.
    Cada instrucción guarda u8 opcode, u8 longitud de declaración, u16 longitud
    de texto y u64 operando. El texto sigue al registro con cada byte ofuscado
    mediante XOR con (A5H XOR posición*17). Los opcodes de este archivo no se
@@ -423,7 +448,7 @@ int extra_apps_forth_save_binary_min_version(const extra_apps_forth *f,
     size_t i,j,length;
     int target,result=0;
 
-    if (!f || !path || f->error[0] || min_parser_version<1 ||
+    if (!f || !path || f->error[0] || !f->app_name[0] || min_parser_version<1 ||
         min_parser_version>EXTRA_APPS_PARSER_VERSION) return -1;
 
     temporary_path=malloc(strlen(path)+5);
@@ -444,6 +469,15 @@ int extra_apps_forth_save_binary_min_version(const extra_apps_forth *f,
     for (i=0;i<4 && !result;i++) {
         target=forth_find((extra_apps_forth *)f,entries[i]);
         if (forth_write_number(file,target<0 ? UINT32_MAX : (uint32_t)target,4)) result=-1;
+    }
+
+    /* Guardar el nombre dentro del archivo para no depender de su ruta. */
+    length=strlen(f->app_name);
+    if (!result && forth_write_number(file,length,1)) result=-1;
+    for (j=0;j<length && !result;j++) {
+        unsigned char encoded=(unsigned char)f->app_name[j] ^
+            (unsigned char)(0xA5U ^ (unsigned int)(j*17U));
+        if (fputc(encoded,file)==EOF) result=-1;
     }
 
     /* Los nombres de palabras se descartan; solo se guardan opcodes y literales. */
@@ -487,7 +521,7 @@ extra_apps_forth *extra_apps_forth_load_binary(const char *path)
     FILE *file;
     unsigned char magic[sizeof(forth_binary_magic)];
     uint64_t format_version,min_parser_version,count,cells,reserved,raw,skip,length,operand;
-    uint64_t entry[4];
+    uint64_t entry[4],name_length;
     extra_apps_forth *f=NULL;
     size_t i,j;
 
@@ -510,8 +544,21 @@ extra_apps_forth *extra_apps_forth_load_binary(const char *path)
             (entry[i]!=UINT32_MAX && entry[i]>=count)) goto invalid;
     }
 
+    /* Leer el nombre antes de los tokens y rechazar nombres vacíos o truncados. */
+    if (forth_read_number(file,&name_length,1) || !name_length ||
+        name_length>=EXTRA_APPS_APP_NAME_SIZE) goto invalid;
+
     f=calloc(1,sizeof(*f));
     if (!f) goto invalid;
+
+    for (j=0;j<name_length;j++) {
+        int c=fgetc(file);
+        if (c==EOF) goto invalid;
+        f->app_name[j]=(char)((unsigned char)c ^
+            (unsigned char)(0xA5U ^ (unsigned int)(j*17U)));
+        if (f->app_name[j]==0) goto invalid;
+    }
+    f->app_name[name_length]=0;
 
     f->tokens=calloc(count ? (size_t)count : 1,sizeof(*f->tokens));
     if (!f->tokens) goto invalid;
@@ -820,6 +867,12 @@ int extra_apps_forth_call(extra_apps_forth *f, const char *word, void *window,
 int extra_apps_forth_has_word(extra_apps_forth *f, const char *word)
 {
     return f && word && forth_find(f, word) >= 0;
+}
+
+/* Devuelve el nombre público almacenado en el fuente o binario. */
+const char *extra_apps_forth_name(const extra_apps_forth *f)
+{
+    return f ? f->app_name : NULL;
 }
 
 /* Expone el último error de carga, compilación o ejecución. */

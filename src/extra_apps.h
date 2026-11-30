@@ -25,6 +25,7 @@
 
 #define EXTRA_APPS_STACK_SIZE 256
 #define EXTRA_APPS_TOKEN_SIZE 256
+#define EXTRA_APPS_APP_NAME_SIZE 128
 #define EXTRA_APPS_BINARY_FORMAT_VERSION 1
 #define EXTRA_APPS_PARSER_VERSION 1
 
@@ -38,6 +39,8 @@ typedef void (*extra_apps_draw_pixel)(void *window, int x, int y, int color);
 extra_apps_forth *extra_apps_forth_load(const char *path);
 /* Formato binario versionado para distribuir aplicaciones compiladas. */
 extra_apps_forth *extra_apps_forth_load_binary(const char *path);
+/* Nombre público definido por APP-NAME dentro de la aplicación. */
+const char *extra_apps_forth_name(const extra_apps_forth *forth);
 unsigned int extra_apps_binary_required_parser_version(const char *path);
 int extra_apps_forth_save_binary(const extra_apps_forth *forth, const char *path);
 int extra_apps_forth_save_binary_min_version(const extra_apps_forth *forth,

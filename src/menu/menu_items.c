@@ -50066,21 +50066,16 @@ static void menu_extra_apps_close(menu_extra_app_instance *instance)
     free(window);
 }
 
-//Convierte el nombre del archivo en una clave estable de geometria.
-static void menu_extra_apps_geometry_name(const char *path,char *name,size_t size)
+//Convierte el nombre interno de la aplicación en una clave estable de geometría.
+static void menu_extra_apps_geometry_name(const char *app_name,char *name,size_t size)
 {
-    const char *base=strrchr(path,'/');
-    const char *backslash=strrchr(path,'\\');
     size_t used;
-
-    if (backslash!=NULL && (base==NULL || backslash>base)) base=backslash;
-    base=base==NULL ? path : base+1;
 
     snprintf(name,size,"extrapps-");
     used=strlen(name);
 
-    while (*base && *base!='.' && used+1<size) {
-        unsigned char c=(unsigned char)*base++;
+    while (*app_name && used+1<size) {
+        unsigned char c=(unsigned char)*app_name++;
         name[used++]=isalnum(c) ? (char)tolower(c) : '-';
     }
 
@@ -50114,6 +50109,7 @@ static void menu_extra_apps_overlay(void)
             zxvision_draw_window_contents(window);
 
             if (window->dirty_user_must_draw_contents) {
+                printf("Dirty extra app %ld\n",i);
                 menu_extra_apps_call(instance,"ON-PIXEL-REDRAW",0);
                 if (instance->forth!=NULL) window->dirty_user_must_draw_contents=0;
             }
@@ -50180,7 +50176,7 @@ static zxvision_window *menu_extra_apps_load(void)
     instance=&menu_extra_apps_instances[menu_extra_apps_count];
     instance->window=window;
     instance->forth=NULL;
-    menu_extra_apps_geometry_name(path,geometry_name,sizeof(geometry_name));
+    menu_extra_apps_geometry_name(extra_apps_forth_name(forth),geometry_name,sizeof(geometry_name));
     snprintf(instance->geometry_name,sizeof(instance->geometry_name),"%s",geometry_name);
 
     if (!util_find_window_geometry(geometry_name,&x,&y,&width,&height,
@@ -50193,7 +50189,7 @@ static zxvision_window *menu_extra_apps_load(void)
         old_height=height;
     }
 
-    snprintf(title,sizeof(title),"Extra App: %s",geometry_name+strlen("extrapps-"));
+    snprintf(title,sizeof(title),"%s",extra_apps_forth_name(forth));
     zxvision_new_window_gn_cim(window,x,y,width,height,width-1,height-2,title,
         "extraapps",is_minimized,is_maximized,old_width,old_height);
     window->can_be_backgrounded=1;
