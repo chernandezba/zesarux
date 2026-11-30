@@ -32,6 +32,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
 #include <unistd.h>
 #include <time.h>
 #include <stdarg.h>
@@ -49965,28 +49966,38 @@ int menu_inicio_mostrar_main_menu(int salir_menu)
 
 }
 
-//Almacenar la estructura de ventana aqui para que se pueda referenciar desde otros sitios
+//La ventana raiz se abre sola; cada app cargada conserva su propia ventana.
 zxvision_window zxvision_window_extra_apps;
+static zxvision_window *menu_extra_apps_window=&zxvision_window_extra_apps;
 
-//Prueba dos ventanas adicionales para extra apps
+typedef struct {
+    zxvision_window *window;
+    extra_apps_forth *forth;
+    char geometry_name[MAX_NAME_WINDOW_GEOMETRY];
+} menu_extra_app_instance;
 
-zxvision_window zxvision_window_extra_apps_one;
-zxvision_window zxvision_window_extra_apps_two;
+static menu_extra_app_instance *menu_extra_apps_instances=NULL;
+static size_t menu_extra_apps_count=0;
 
+//Busca la instancia por la direccion estable de su ventana.
+static menu_extra_app_instance *menu_extra_apps_find(zxvision_window *window)
+{
+    size_t i;
 
-zxvision_window *menu_extra_apps_window;
-zxvision_window *menu_extra_apps_window_one;
-zxvision_window *menu_extra_apps_window_two;
+    for (i=0;i<menu_extra_apps_count;i++) {
+        if (menu_extra_apps_instances[i].window==window) return &menu_extra_apps_instances[i];
+    }
 
-//Cada ventana conserva su propio interprete y sus variables Forth.
-static extra_apps_forth *menu_extra_apps_one_forth=NULL;
-static extra_apps_forth *menu_extra_apps_two_forth=NULL;
+    return NULL;
+}
 
-//Primitivas de dibujo usadas por WINDOW-CHAR y WINDOW-PIXEL.
+//Primitivas de dibujo llamadas desde Forth.
 static void menu_extra_apps_draw_char(void *window,int x,int y,int character)
 {
-    if (x>=0 && y>=0 && x<19 && y<13)
-        zxvision_print_char_defaults((zxvision_window *)window,x,y,(char)character);
+    zxvision_window *w=(zxvision_window *)window;
+
+    if (x>=0 && y>=0 && x<w->visible_width-1 && y<w->visible_height-2)
+        zxvision_print_char_defaults(w,x,y,(char)character);
 }
 
 static void menu_extra_apps_draw_pixel(void *window,int x,int y,int color)
@@ -49994,111 +50005,207 @@ static void menu_extra_apps_draw_pixel(void *window,int x,int y,int color)
     if (x>=0 && y>=0) zxvision_putpixel((zxvision_window *)window,x,y,color);
 }
 
-//Ejecuta una entrada Forth y comunica los errores sin repetirlos cada refresco.
-static void menu_extra_apps_call(extra_apps_forth **app,zxvision_window *window,const char *entry,int key)
+//Ejecuta una entrada y detiene solo la app que falle.
+static void menu_extra_apps_call(menu_extra_app_instance *instance,const char *entry,int key)
 {
-    if (*app==NULL) return;
+    if (instance==NULL || instance->forth==NULL) return;
 
-    if (extra_apps_forth_call(*app,entry,window,key,menu_extra_apps_draw_char,menu_extra_apps_draw_pixel)!=0) {
-        printf("Error Forth: %s\n",extra_apps_forth_error(*app));
-        extra_apps_forth_free(*app);
-        *app=NULL;
+    if (extra_apps_forth_call(instance->forth,entry,instance->window,key,
+        menu_extra_apps_draw_char,menu_extra_apps_draw_pixel)!=0) {
+        printf("Error Forth: %s\n",extra_apps_forth_error(instance->forth));
+        extra_apps_forth_free(instance->forth);
+        instance->forth=NULL;
     }
 }
 
-
-void menu_extra_apps_overlay(void)
+//Guarda la geometria particular, independiente del identificador de zxvision.
+static void menu_extra_apps_save_geometry(menu_extra_app_instance *instance)
 {
+    zxvision_window *w=instance->window;
 
-    menu_speech_set_tecla_pulsada(); //Si no, envia continuamente todo ese texto a speech
-
-    //si ventana minimizada, no ejecutar todo el codigo de overlay
-    if (menu_extra_apps_window->is_minimized) return;
-
-
-    printf("Overlay desde extra app RAIZ\n");
-    zxvision_print_string_defaults_fillspc_format(menu_extra_apps_window,1,0,"App Raiz %d",contador_segundo);
-
-
-    //Mostrar contenido
-    zxvision_draw_window_contents(menu_extra_apps_window);
-
+    util_add_window_geometry(instance->geometry_name,w->x,w->y,w->visible_width,w->visible_height,
+        w->is_minimized,w->is_maximized,w->width_before_max_min_imize,w->height_before_max_min_imize);
 }
 
-void menu_extra_apps_overlay_one(void)
+//Retira las apps cerradas desde otros menus de zxvision.
+static void menu_extra_apps_prune_closed(void)
 {
+    size_t i=0;
 
-    menu_speech_set_tecla_pulsada(); //Si no, envia continuamente todo ese texto a speech
+    while (i<menu_extra_apps_count) {
+        menu_extra_app_instance *instance=&menu_extra_apps_instances[i];
 
-    //si ventana minimizada, no ejecutar todo el codigo de overlay
-    if (menu_extra_apps_window_one->is_minimized) return;
+        if (zxvision_if_window_already_exists(instance->window)) {
+            i++;
+            continue;
+        }
 
-
-    if (extra_apps_forth_has_word(menu_extra_apps_one_forth,"ON-OVERLAY")) {
-        zxvision_clear_window_contents(menu_extra_apps_window_one);
-        menu_extra_apps_call(&menu_extra_apps_one_forth,menu_extra_apps_window_one,"ON-OVERLAY",0);
+        menu_extra_apps_save_geometry(instance);
+        extra_apps_forth_free(instance->forth);
+        free(instance->window);
+        memmove(instance,instance+1,(menu_extra_apps_count-i-1)*sizeof(*instance));
+        menu_extra_apps_count--;
     }
-
-
-    //Mostrar contenido
-    zxvision_draw_window_contents(menu_extra_apps_window_one);
-
 }
 
-void menu_extra_apps_overlay_two(void)
+//Retira la instancia antes de destruir la ventana para que el overlay no la use.
+static void menu_extra_apps_close(menu_extra_app_instance *instance)
 {
+    size_t index=(size_t)(instance-menu_extra_apps_instances);
+    zxvision_window *window=instance->window;
+    extra_apps_forth *forth=instance->forth;
 
-    menu_speech_set_tecla_pulsada(); //Si no, envia continuamente todo ese texto a speech
+    menu_extra_apps_save_geometry(instance);
+    memmove(instance,instance+1,(menu_extra_apps_count-index-1)*sizeof(*instance));
+    menu_extra_apps_count--;
 
-    //si ventana minimizada, no ejecutar todo el codigo de overlay
-    if (menu_extra_apps_window_two->is_minimized) return;
-
-
-    if (extra_apps_forth_has_word(menu_extra_apps_two_forth,"ON-OVERLAY")) {
-        zxvision_clear_window_contents(menu_extra_apps_window_two);
-        menu_extra_apps_call(&menu_extra_apps_two_forth,menu_extra_apps_window_two,"ON-OVERLAY",0);
-    }
-
-
-    //Mostrar contenido
-    zxvision_draw_window_contents(menu_extra_apps_window_two);
-
+    //zxvision_destroy_window presupone que la ventana está arriba del todo.
+    zxvision_activate_this_window(window);
+    zxvision_destroy_window(window);
+    extra_apps_forth_free(forth);
+    free(window);
 }
 
-
-
-
-//1 o 2 , para probar
-int menu_extra_app_active_app=1;
-
-
-void menu_extra_apps_load_example(zxvision_window *window,extra_apps_forth **slot)
+//Convierte el nombre del archivo en una clave estable de geometria.
+static void menu_extra_apps_geometry_name(const char *path,char *name,size_t size)
 {
-    char archivo[PATH_MAX] = "";
-    char *filtros[] = {"fth", NULL};
-    extra_apps_forth *app;
+    const char *base=strrchr(path,'/');
+    const char *backslash=strrchr(path,'\\');
+    size_t used;
 
-    if (menu_filesel("Select Forth Extra App", filtros, archivo) != 1)
-        return;
+    if (backslash!=NULL && (base==NULL || backslash>base)) base=backslash;
+    base=base==NULL ? path : base+1;
 
-    app = extra_apps_forth_load(archivo);
-    if (app == NULL) {
-        printf("No se pudo cargar: %s\n", archivo);
-        return;
+    snprintf(name,size,"extrapps-");
+    used=strlen(name);
+
+    while (*base && *base!='.' && used+1<size) {
+        unsigned char c=(unsigned char)*base++;
+        name[used++]=isalnum(c) ? (char)tolower(c) : '-';
     }
 
-    if (extra_apps_forth_call(app,"INIT",window,0,menu_extra_apps_draw_char,menu_extra_apps_draw_pixel)!=0) {
-        printf("Error Forth: %s\n",extra_apps_forth_error(app));
-        extra_apps_forth_free(app);
-        return;
-    }
-
-    extra_apps_forth_free(*slot);
-    *slot=app;
+    if (used==strlen("extrapps-")) name[used++]='a';
+    name[used]=0;
 }
 
+//El overlay de la raiz actualiza una vez cada app, sin callbacks por ventana.
+static void menu_extra_apps_overlay(void)
+{
+    size_t i;
+
+    menu_speech_set_tecla_pulsada();
+
+    menu_extra_apps_prune_closed();
+
+    if (!menu_extra_apps_window->is_minimized) {
+        zxvision_print_string_defaults_fillspc_format(menu_extra_apps_window,1,0,"L: load Forth app");
+        zxvision_print_string_defaults_fillspc_format(menu_extra_apps_window,1,1,"Open apps: %d",(int)menu_extra_apps_count);
+        zxvision_draw_window_contents(menu_extra_apps_window);
+    }
+
+    for (i=0;i<menu_extra_apps_count;i++) {
+        menu_extra_app_instance *instance=&menu_extra_apps_instances[i];
+        zxvision_window *window=instance->window;
+
+        if (window->is_minimized) continue;
+
+        if (extra_apps_forth_has_word(instance->forth,"ON-OVERLAY")) {
+            zxvision_clear_window_contents(window);
+            menu_extra_apps_call(instance,"ON-OVERLAY",0);
+        }
+
+        zxvision_draw_window_contents(window);
+    }
+}
+
+//Carga una app de disco y crea su ventana con geometria propia.
+static zxvision_window *menu_extra_apps_load(void)
+{
+    char path[PATH_MAX]="";
+    char title[128];
+    char geometry_name[MAX_NAME_WINDOW_GEOMETRY];
+    char *filters[]={"fth",NULL};
+    int x,y,width,height,is_minimized,is_maximized,old_width,old_height;
+    extra_apps_forth *forth;
+    zxvision_window *window;
+    menu_extra_app_instance *resized;
+    menu_extra_app_instance *instance;
+
+    if (menu_filesel("Select Forth Extra App",filters,path)!=1) return NULL;
+
+    forth=extra_apps_forth_load(path);
+    if (forth==NULL) {
+        menu_warn_message("Could not load Forth file");
+        return NULL;
+    }
+
+    //Ejecutar el nivel superior permite seguir cargando scripts Forth sencillos.
+    if (extra_apps_forth_run(forth)!=0) {
+        printf("Error Forth: %s\n",extra_apps_forth_error(forth));
+        extra_apps_forth_free(forth);
+        return NULL;
+    }
+
+    window=calloc(1,sizeof(*window));
+    if (window==NULL) {
+        extra_apps_forth_free(forth);
+        menu_warn_message("Not enough memory for Extra App");
+        return NULL;
+    }
+
+    resized=realloc(menu_extra_apps_instances,(menu_extra_apps_count+1)*sizeof(*resized));
+    if (resized==NULL) {
+        free(window);
+        extra_apps_forth_free(forth);
+        menu_warn_message("Not enough memory for Extra App");
+        return NULL;
+    }
+
+    menu_extra_apps_instances=resized;
+    instance=&menu_extra_apps_instances[menu_extra_apps_count];
+    instance->window=window;
+    instance->forth=NULL;
+    menu_extra_apps_geometry_name(path,geometry_name,sizeof(geometry_name));
+    snprintf(instance->geometry_name,sizeof(instance->geometry_name),"%s",geometry_name);
+
+    if (!util_find_window_geometry(geometry_name,&x,&y,&width,&height,
+        &is_minimized,&is_maximized,&old_width,&old_height)) {
+        width=20;
+        height=15;
+        x=menu_center_x()-width/2;
+        y=menu_center_y()-height/2;
+        old_width=width;
+        old_height=height;
+    }
+
+    snprintf(title,sizeof(title),"Extra App: %s",geometry_name+strlen("extrapps-"));
+    zxvision_new_window_gn_cim(window,x,y,width,height,width-1,height-2,title,
+        "extraapps",is_minimized,is_maximized,old_width,old_height);
+    window->can_be_backgrounded=1;
+    menu_extra_apps_count++;
+    zxvision_activate_this_window(window);
+    zxvision_draw_window(window);
+
+    if (extra_apps_forth_call(forth,"INIT",window,0,
+        menu_extra_apps_draw_char,menu_extra_apps_draw_pixel)!=0) {
+        printf("Error Forth: %s\n",extra_apps_forth_error(forth));
+        extra_apps_forth_free(forth);
+        menu_extra_apps_close(instance);
+        return NULL;
+    }
+
+    instance->forth=forth;
+    return window;
+}
+
+//Abre solo la raiz y enruta el teclado a la ventana que tiene el foco.
 void menu_extra_apps(MENU_ITEM_PARAMETERS)
 {
+    zxvision_window *focus=&zxvision_window_extra_apps;
+    menu_extra_app_instance *instance;
+    z80_byte key;
+    int exit_loop=0;
+
     menu_espera_no_tecla();
 
     if (!menu_multitarea) {
@@ -50106,233 +50213,81 @@ void menu_extra_apps(MENU_ITEM_PARAMETERS)
         return;
     }
 
+    menu_extra_apps_prune_closed();
 
-    //Gestion de las dos extra apps de ejemplo
+    if (!zxvision_if_window_already_exists(menu_extra_apps_window)) {
+        int x,y,width,height,is_minimized,is_maximized,old_width,old_height;
 
-    zxvision_window *ventana_extra_app;
-    ventana_extra_app=&zxvision_window_extra_apps_one;
-
-
-    //Crear ventana si no existe
-    if (!zxvision_if_window_already_exists(ventana_extra_app)) {
-        int xventana,yventana,ancho_ventana,alto_ventana,is_minimized,is_maximized,ancho_antes_minimize,alto_antes_minimize;
-
-        if (!util_find_window_geometry("extraapps-one",&xventana,&yventana,&ancho_ventana,&alto_ventana,&is_minimized,&is_maximized,&ancho_antes_minimize,&alto_antes_minimize)) {
-            ancho_ventana=20;
-            alto_ventana=15;
-
-            xventana=menu_center_x()-ancho_ventana/2;
-            yventana=menu_center_y()-alto_ventana/2;
+        if (!util_find_window_geometry("extraapps",&x,&y,&width,&height,
+            &is_minimized,&is_maximized,&old_width,&old_height)) {
+            width=30;
+            height=20;
+            x=menu_center_x()-width/2;
+            y=menu_center_y()-height/2;
+            old_width=width;
+            old_height=height;
         }
 
-        //nombre de geometria en la ventana le indicamos el de la ventana padre para que al conmutar hacia esta extra app, entre aqui
-        zxvision_new_window_gn_cim(ventana_extra_app,xventana,yventana,ancho_ventana,alto_ventana,ancho_ventana-1,alto_ventana-2,"Extra App One",
-            "extraapps",is_minimized,is_maximized,ancho_antes_minimize,alto_antes_minimize);
-
-        ventana_extra_app->can_be_backgrounded=1;
-
+        zxvision_new_window_gn_cim(menu_extra_apps_window,x,y,width,height,width-1,height-2,
+            "Extra Apps","extraapps",is_minimized,is_maximized,old_width,old_height);
+        menu_extra_apps_window->can_be_backgrounded=1;
     }
 
+    instance=menu_extra_apps_find(which_window_pointer_clicked_on_background);
+    if (instance!=NULL) focus=instance->window;
 
-    ventana_extra_app=&zxvision_window_extra_apps_two;
+    zxvision_activate_this_window(focus);
+    zxvision_draw_window(focus);
+    zxvision_set_window_overlay(menu_extra_apps_window,menu_extra_apps_overlay);
 
+    if (zxvision_currently_restoring_windows_on_start) return;
 
-    //Crear ventana si no existe
-    if (!zxvision_if_window_already_exists(ventana_extra_app)) {
-        int xventana,yventana,ancho_ventana,alto_ventana,is_minimized,is_maximized,ancho_antes_minimize,alto_antes_minimize;
-
-        if (!util_find_window_geometry("extraapps-two",&xventana,&yventana,&ancho_ventana,&alto_ventana,&is_minimized,&is_maximized,&ancho_antes_minimize,&alto_antes_minimize)) {
-            ancho_ventana=20;
-            alto_ventana=15;
-
-            xventana=menu_center_x()+5-ancho_ventana/2;
-            yventana=menu_center_y()-alto_ventana/2;
-        }
-
-        //nombre de geometria en la ventana le indicamos el de la ventana padre para que al conmutar hacia esta extra app, entre aqui
-        zxvision_new_window_gn_cim(ventana_extra_app,xventana,yventana,ancho_ventana,alto_ventana,ancho_ventana-1,alto_ventana-2,"Extra App Two",
-            "extraapps",is_minimized,is_maximized,ancho_antes_minimize,alto_antes_minimize);
-
-        ventana_extra_app->can_be_backgrounded=1;
-
-    }
-
-
-    zxvision_window *ventana;
-    ventana=&zxvision_window_extra_apps;
-
-
-    //Crear ventana si no existe
-    if (!zxvision_if_window_already_exists(ventana)) {
-        int xventana,yventana,ancho_ventana,alto_ventana,is_minimized,is_maximized,ancho_antes_minimize,alto_antes_minimize;
-
-        if (!util_find_window_geometry("extraapps",&xventana,&yventana,&ancho_ventana,&alto_ventana,&is_minimized,&is_maximized,&ancho_antes_minimize,&alto_antes_minimize)) {
-            ancho_ventana=30;
-            alto_ventana=20;
-
-            xventana=menu_center_x()-ancho_ventana/2;
-            yventana=menu_center_y()-alto_ventana/2;
-        }
-
-
-        zxvision_new_window_gn_cim(ventana,xventana,yventana,ancho_ventana,alto_ventana,ancho_ventana-1,alto_ventana-2,"Extra Apps",
-            "extraapps",is_minimized,is_maximized,ancho_antes_minimize,alto_antes_minimize);
-
-        ventana->can_be_backgrounded=1;
-
-        //Si se quiere definir funcion de cierre de ventana
-        //ventana->close_window_function=menu_extra_apps_close_window_function;
-
-    }
-
-    //Si ya existe, activar esta ventana
-    else {
-        zxvision_activate_this_window(ventana);
-    }
-
-    zxvision_draw_window(ventana);
-
-    //quien tiene el foco y por tanto gestionara el main loop
-    zxvision_window *ventana_foco=ventana;
-
-    //ver en que ventana ha pulsado el usuario
-    if (which_window_pointer_clicked_on_background==&zxvision_window_extra_apps_one) menu_extra_app_active_app=1;
-    else if (which_window_pointer_clicked_on_background==&zxvision_window_extra_apps_two) menu_extra_app_active_app=2;
-    else menu_extra_app_active_app=0; //A la ventana raiz, que quiza esta luego la podemos eliminar, de momento solo testeo
-
-    menu_extra_apps_window_one=&zxvision_window_extra_apps_one;
-    menu_extra_apps_window_two=&zxvision_window_extra_apps_two;
-
-
-    //Activar la ventana extra app correspondiente
-    if (menu_extra_app_active_app==1) {
-        zxvision_activate_this_window(&zxvision_window_extra_apps_one);
-        ventana_foco=&zxvision_window_extra_apps_one;
-    }
-
-    if (menu_extra_app_active_app==2) {
-        zxvision_activate_this_window(&zxvision_window_extra_apps_two);
-        ventana_foco=&zxvision_window_extra_apps_two;
-    }
-
-    zxvision_set_window_overlay(menu_extra_apps_window_one,menu_extra_apps_overlay_one);
-    zxvision_set_window_overlay(menu_extra_apps_window_two,menu_extra_apps_overlay_two);
-
-
-    z80_byte tecla;
-
-
-    int salir=0;
-
-
-    menu_extra_apps_window=ventana; //Decimos que el overlay lo hace sobre la ventana que tenemos aqui
-
-
-    //cambio overlay ventana raiz
-    zxvision_set_window_overlay(ventana,menu_extra_apps_overlay);
-
-
-
-    //Toda ventana que este listada en zxvision_known_window_names_array debe permitir poder salir desde aqui
-    //Se sale despues de haber inicializado overlay y de cualquier otra variable que necesite el overlay
-    if (zxvision_currently_restoring_windows_on_start) {
-        //printf ("Saliendo de ventana ya que la estamos restaurando en startup\n");
-        return;
-    }
-
-    //Main loop
     do {
+        key=zxvision_common_getkey_refresh();
+        instance=menu_extra_apps_find(focus);
 
-
-        tecla=zxvision_common_getkey_refresh();
-
-
-        switch (tecla) {
-
-            case 13:
-                zxvision_print_string_defaults_fillspc_format(ventana_foco,1,1,"Pulsado enter %d",contador_segundo);
-            break;
-
-            //probar a cargar una extra app
+        switch (key) {
             case 'l':
-                if (ventana_foco==menu_extra_apps_window_one)
-                    menu_extra_apps_load_example(ventana_foco,&menu_extra_apps_one_forth);
-                else if (ventana_foco==menu_extra_apps_window_two)
-                    menu_extra_apps_load_example(ventana_foco,&menu_extra_apps_two_forth);
-            break;
+            {
+                zxvision_window *loaded=menu_extra_apps_load();
+                if (loaded!=NULL) focus=loaded;
+                break;
+            }
 
-
-
-            //Salir con ESC
             case 2:
-                salir=1;
-            break;
-
-            //O tecla background
             case 3:
-                salir=1;
-            break;
+                exit_loop=1;
+                break;
 
             default:
-                //Los cursores pertenecen al juego activo; no desplazar su ventana.
-                if (ventana_foco==menu_extra_apps_window_one)
-                    menu_extra_apps_call(&menu_extra_apps_one_forth,ventana_foco,"ON-KEY",tecla);
-                else if (ventana_foco==menu_extra_apps_window_two)
-                    menu_extra_apps_call(&menu_extra_apps_two_forth,ventana_foco,"ON-KEY",tecla);
+                if (instance!=NULL) menu_extra_apps_call(instance,"ON-KEY",key);
 
-                if (tecla>=8 && tecla<=11 &&
-                    ((ventana_foco==menu_extra_apps_window_one && menu_extra_apps_one_forth!=NULL) ||
-                     (ventana_foco==menu_extra_apps_window_two && menu_extra_apps_two_forth!=NULL)))
-                    break;
-
-                //Nota: considerar que en el bloque switch no se gestionan teclas OPQAWSKL o cursores o pgup/pgdn, porque si se gestiona alguna de esas (con mayusculas).
-                //aqui no entrará alguna
-                zxvision_handle_cursors_pgupdn_opqa_wskl(ventana_foco,tecla);
-
-                //O tambien se puede llamar a la gestion de OPQAWSKL (sin cursores ni pgup/dn)
-                //zxvision_handle_opqa_wskl(ventana,tecla);
-            break;
+                //Los cursores del juego no deben desplazar la ventana.
+                if (key>=8 && key<=11 && instance!=NULL && instance->forth!=NULL) break;
+                zxvision_handle_cursors_pgupdn_opqa_wskl(focus,key);
+                break;
         }
+    } while (!exit_loop);
 
+    instance=menu_extra_apps_find(focus);
 
-    } while (salir==0);
+    if (key==3) {
+        if (instance!=NULL) menu_extra_apps_save_geometry(instance);
+        else util_add_window_geometry_compact(menu_extra_apps_window);
 
-
-    util_add_window_geometry_compact(ventana);
-
-    //Agregar geometria de las extra apps
-
-    util_add_window_geometry("extraapps-one",menu_extra_apps_window_one->x,menu_extra_apps_window_one->y,
-        menu_extra_apps_window_one->visible_width,menu_extra_apps_window_one->visible_height,
-        menu_extra_apps_window_one->is_minimized,menu_extra_apps_window_one->is_maximized,
-        menu_extra_apps_window_one->width_before_max_min_imize,menu_extra_apps_window_one->height_before_max_min_imize);
-
-    util_add_window_geometry("extraapps-two",menu_extra_apps_window_two->x,menu_extra_apps_window_two->y,
-        menu_extra_apps_window_two->visible_width,menu_extra_apps_window_two->visible_height,
-        menu_extra_apps_window_two->is_minimized,menu_extra_apps_window_two->is_maximized,
-        menu_extra_apps_window_two->width_before_max_min_imize,menu_extra_apps_window_two->height_before_max_min_imize);
-
-
-    if (tecla==3) {
         zxvision_message_put_window_background();
-    }
-
-    else {
-        if (ventana->close_window_function!=NULL) {
-            ventana->close_window_function();
+    } else {
+        if (instance!=NULL) {
+            menu_extra_apps_close(instance);
+        } else {
+            //Al cerrar la raiz se cierran tambien sus apps y sus overlays.
+            while (menu_extra_apps_count>0) menu_extra_apps_close(&menu_extra_apps_instances[0]);
+            util_add_window_geometry_compact(menu_extra_apps_window);
+            zxvision_activate_this_window(menu_extra_apps_window);
+            zxvision_destroy_window(menu_extra_apps_window);
         }
-
-        //TODO: habria que cerrar solo la ventana de extra app correspondiente
-
-        zxvision_destroy_window(ventana);
     }
-
-    //TODO: parametro --restorewin deberia guardar nombre ventana de las extra apps en vez de todas como "extraapps"
-
-
 }
-
-
 
 
 void set_f_functions_depending_on_driver(void)
