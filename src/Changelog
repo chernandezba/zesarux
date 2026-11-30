@@ -31,6 +31,7 @@ Allow to pause CPU
 Allow to find bytes from Hexadecimal Editor
 Added FX display effect Sphere
 Added FX display effect Fire
+Added machine description window for all emulated machines
 
 * Improvements:
 
