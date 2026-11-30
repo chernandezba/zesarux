@@ -50012,7 +50012,7 @@ static void menu_extra_apps_call(menu_extra_app_instance *instance,const char *e
 
     if (extra_apps_forth_call(instance->forth,entry,instance->window,key,
         menu_extra_apps_draw_char,menu_extra_apps_draw_pixel)!=0) {
-        printf("Error Forth: %s\n",extra_apps_forth_error(instance->forth));
+        printf("Extra App error: %s\n",extra_apps_forth_error(instance->forth));
         extra_apps_forth_free(instance->forth);
         instance->forth=NULL;
     }
@@ -50098,7 +50098,7 @@ static void menu_extra_apps_overlay(void)
     menu_extra_apps_prune_closed();
 
     if (!menu_extra_apps_window->is_minimized) {
-        zxvision_print_string_defaults_fillspc_format(menu_extra_apps_window,1,0,"L: load Forth app");
+        zxvision_print_string_defaults_fillspc_format(menu_extra_apps_window,1,0,"L: load Extra App");
         zxvision_print_string_defaults_fillspc_format(menu_extra_apps_window,1,1,"Open apps: %d",(int)menu_extra_apps_count);
         zxvision_draw_window_contents(menu_extra_apps_window);
     }
@@ -50131,17 +50131,17 @@ static zxvision_window *menu_extra_apps_load(void)
     menu_extra_app_instance *resized;
     menu_extra_app_instance *instance;
 
-    if (menu_filesel("Select Forth Extra App",filters,path)!=1) return NULL;
+    if (menu_filesel("Select Extra App",filters,path)!=1) return NULL;
 
     forth=extra_apps_forth_load(path);
     if (forth==NULL) {
-        menu_warn_message("Could not load Forth file");
+        menu_warn_message("Could not load extra app file");
         return NULL;
     }
 
     //Ejecutar el nivel superior permite seguir cargando scripts Forth sencillos.
     if (extra_apps_forth_run(forth)!=0) {
-        printf("Error Forth: %s\n",extra_apps_forth_error(forth));
+        printf("Extra App error: %s\n",extra_apps_forth_error(forth));
         extra_apps_forth_free(forth);
         return NULL;
     }
@@ -50188,7 +50188,7 @@ static zxvision_window *menu_extra_apps_load(void)
 
     if (extra_apps_forth_call(forth,"INIT",window,0,
         menu_extra_apps_draw_char,menu_extra_apps_draw_pixel)!=0) {
-        printf("Error Forth: %s\n",extra_apps_forth_error(forth));
+        printf("Extra App error: %s\n",extra_apps_forth_error(forth));
         extra_apps_forth_free(forth);
         menu_extra_apps_close(instance);
         return NULL;
