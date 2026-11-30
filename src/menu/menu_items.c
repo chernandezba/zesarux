@@ -50109,12 +50109,24 @@ static void menu_extra_apps_overlay(void)
 
         if (window->is_minimized) continue;
 
-        if (extra_apps_forth_has_word(instance->forth,"ON-OVERLAY")) {
-            zxvision_clear_window_contents(window);
-            menu_extra_apps_call(instance,"ON-OVERLAY",0);
-        }
+        if (extra_apps_forth_has_word(instance->forth,"ON-PIXEL-REDRAW")) {
+            //El framebuffer de texto se dibuja antes; sus espacios pueden borrar píxeles.
+            zxvision_draw_window_contents(window);
 
-        zxvision_draw_window_contents(window);
+            if (window->dirty_user_must_draw_contents) {
+                menu_extra_apps_call(instance,"ON-PIXEL-REDRAW",0);
+                if (instance->forth!=NULL) window->dirty_user_must_draw_contents=0;
+            }
+
+            menu_extra_apps_call(instance,"ON-OVERLAY",0);
+        } else {
+            if (extra_apps_forth_has_word(instance->forth,"ON-OVERLAY")) {
+                zxvision_clear_window_contents(window);
+                menu_extra_apps_call(instance,"ON-OVERLAY",0);
+            }
+
+            zxvision_draw_window_contents(window);
+        }
     }
 }
 
@@ -50198,6 +50210,7 @@ static zxvision_window *menu_extra_apps_load(void)
     }
 
     instance->forth=forth;
+    window->dirty_user_must_draw_contents=1;
     return window;
 }
 

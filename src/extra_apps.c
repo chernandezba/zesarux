@@ -45,7 +45,7 @@ typedef enum {
     OP_DIV=19, OP_MOD=20, OP_EQUAL=21, OP_LESS=22, OP_GREATER=23,
     OP_ZERO_EQUAL=24, OP_VARIABLE=25, OP_ADDRESS=26, OP_FETCH=27,
     OP_STORE=28, OP_KEY=29, OP_FRAME=30, OP_CHAR=31, OP_PIXEL=32,
-    OP_TEXT=33, OP_RANDOM=34, OP_COUNT=35
+    OP_TEXT=33, OP_RANDOM=34, OP_LINE=35, OP_RECT=36, OP_COUNT=37
 } forth_opcode;
 
 /* El texto se conserva para los literales de cadena y los diagnósticos. */
@@ -73,7 +73,7 @@ struct extra_apps_forth {
     extra_apps_draw_char draw_char;
     extra_apps_draw_pixel draw_pixel;
     int binary_loaded;
-    int entry[3];
+    int entry[4];
 };
 
 /* Tabla de nombres usada solo durante la compilación del archivo. */
@@ -84,6 +84,7 @@ static const struct { const char *name; forth_opcode opcode; } forth_primitives[
     {"MOD", OP_MOD}, {"=", OP_EQUAL}, {"<", OP_LESS}, {">", OP_GREATER}, {"0=", OP_ZERO_EQUAL},
     {"@", OP_FETCH}, {"!", OP_STORE}, {"KEY", OP_KEY}, {"FRAME", OP_FRAME},
     {"WINDOW-CHAR", OP_CHAR}, {"WINDOW-PIXEL", OP_PIXEL}, {"WINDOW-TEXT", OP_TEXT},
+    {"WINDOW-LINE", OP_LINE}, {"WINDOW-RECT", OP_RECT},
     {"RANDOM", OP_RANDOM}
 };
 
@@ -211,6 +212,7 @@ static int forth_find(extra_apps_forth *f, const char *name)
         if (!strcmp(name,"INIT")) return f->entry[0];
         if (!strcmp(name,"ON-KEY")) return f->entry[1];
         if (!strcmp(name,"ON-OVERLAY")) return f->entry[2];
+        if (!strcmp(name,"ON-PIXEL-REDRAW")) return f->entry[3];
         return -1;
     }
 
@@ -350,7 +352,7 @@ static int forth_compile(extra_apps_forth *f)
 /*
    Formato .zesaruxapp v1, siempre en little endian:
    12 bytes de firma "ZESARUXAPP01", u16 versión de formato, u16 intérprete mínimo,
-   u32 número de instrucciones, u16 celdas, u16 reservado y tres u32 de entradas.
+   u32 número de instrucciones, u16 celdas, u16 reservado y cuatro u32 de entradas.
    Cada instrucción guarda u8 opcode, u8 longitud de declaración, u16 longitud
    de texto y u64 operando. El texto sigue al registro con cada byte ofuscado
    mediante XOR con (A5H XOR posición*17). Los opcodes de este archivo no se
@@ -415,7 +417,7 @@ unsigned int extra_apps_binary_required_parser_version(const char *path)
 int extra_apps_forth_save_binary_min_version(const extra_apps_forth *f,
                                               const char *path,unsigned int min_parser_version)
 {
-    static const char *entries[3]={"INIT","ON-KEY","ON-OVERLAY"};
+    static const char *entries[4]={"INIT","ON-KEY","ON-OVERLAY","ON-PIXEL-REDRAW"};
     FILE *file;
     char *temporary_path;
     size_t i,j,length;
@@ -439,7 +441,7 @@ int extra_apps_forth_save_binary_min_version(const extra_apps_forth *f,
         forth_write_number(file,(unsigned int)f->variable_count,2) ||
         forth_write_number(file,0,2)) result=-1;
 
-    for (i=0;i<3 && !result;i++) {
+    for (i=0;i<4 && !result;i++) {
         target=forth_find((extra_apps_forth *)f,entries[i]);
         if (forth_write_number(file,target<0 ? UINT32_MAX : (uint32_t)target,4)) result=-1;
     }
@@ -485,7 +487,7 @@ extra_apps_forth *extra_apps_forth_load_binary(const char *path)
     FILE *file;
     unsigned char magic[sizeof(forth_binary_magic)];
     uint64_t format_version,min_parser_version,count,cells,reserved,raw,skip,length,operand;
-    uint64_t entry[3];
+    uint64_t entry[4];
     extra_apps_forth *f=NULL;
     size_t i,j;
 
@@ -503,7 +505,7 @@ extra_apps_forth *extra_apps_forth_load_binary(const char *path)
         min_parser_version<1 || min_parser_version>EXTRA_APPS_PARSER_VERSION ||
         count>FORTH_MAX_TOKENS || cells>256 || reserved!=0) goto invalid;
 
-    for (i=0;i<3;i++) {
+    for (i=0;i<4;i++) {
         if (forth_read_number(file,&entry[i],4) ||
             (entry[i]!=UINT32_MAX && entry[i]>=count)) goto invalid;
     }
@@ -517,7 +519,7 @@ extra_apps_forth *extra_apps_forth_load_binary(const char *path)
     f->count=(size_t)count;
     f->variable_count=(int)cells;
     f->random_state=(unsigned long)time(NULL) ^ (unsigned long)(uintptr_t)f;
-    for (i=0;i<3;i++) f->entry[i]=entry[i]==UINT32_MAX ? -1 : (int)entry[i];
+    for (i=0;i<4;i++) f->entry[i]=entry[i]==UINT32_MAX ? -1 : (int)entry[i];
 
     /* Decodificar registros y rechazar instrucciones o saltos fuera de rango. */
     for (i=0;i<f->count;i++) {
@@ -573,7 +575,7 @@ extra_apps_forth *extra_apps_forth_load_binary(const char *path)
              f->tokens[token->operand].opcode!=OP_RETURN)) goto invalid;
     }
 
-    for (i=0;i<3;i++) {
+    for (i=0;i<4;i++) {
         int target=f->entry[i];
 
         if (target>=0 &&
@@ -592,6 +594,40 @@ invalid:
     return NULL;
 }
 
+/* Dibuja una línea usando el callback de píxeles de la ventana activa. */
+static void forth_draw_line(extra_apps_forth *f,int x1,int y1,int x2,int y2,int color)
+{
+    int dx=abs(x2-x1),dy=-abs(y2-y1);
+    int step_x=x1<x2 ? 1 : -1;
+    int step_y=y1<y2 ? 1 : -1;
+    int error=dx+dy;
+
+    while (f->draw_pixel) {
+        int twice;
+
+        f->draw_pixel(f->window,x1,y1,color);
+        if (x1==x2 && y1==y2) break;
+
+        twice=2*error;
+        if (twice>=dy) { error+=dy; x1+=step_x; }
+        if (twice<=dx) { error+=dx; y1+=step_y; }
+    }
+}
+
+/* Rellena un rectángulo pequeño con píxeles del color indicado. */
+static void forth_draw_rect(extra_apps_forth *f,int x,int y,int width,int height,int color)
+{
+    int row,column;
+
+    if (!f->draw_pixel) return;
+
+    for (row=0;row<height;row++) {
+        for (column=0;column<width;column++) {
+            f->draw_pixel(f->window,x+column,y+row,color);
+        }
+    }
+}
+
 /* Ejecuta instrucciones compiladas sin buscar ni comparar nombres Forth. */
 static int forth_execute(extra_apps_forth *f, size_t start, size_t end, int depth, unsigned long *steps)
 {
@@ -602,6 +638,8 @@ static int forth_execute(extra_apps_forth *f, size_t start, size_t end, int dept
     for (pc = start; pc < end; pc++) {
         forth_token *t = &f->tokens[pc];
         long a, b, value;
+        long args[5];
+        int k;
 
         /* El límite de pasos impide que una app bloquee el emulador. */
         if (++*steps > FORTH_MAX_STEPS) return forth_error(f, pc, "limite de instrucciones excedido");
@@ -660,7 +698,11 @@ static int forth_execute(extra_apps_forth *f, size_t start, size_t end, int dept
                 b = f->stack[--f->sp];
                 a = f->stack[--f->sp];
                 if (t->opcode == OP_CHAR && f->draw_char) f->draw_char(f->window, (int)a, (int)b, (int)value);
-                if (t->opcode == OP_PIXEL && f->draw_pixel) f->draw_pixel(f->window, (int)a, (int)b, (int)value);
+                if (t->opcode == OP_PIXEL) {
+                    if (value<0 || value>15 || a<0 || a>4096 || b<0 || b>4096)
+                        return forth_error(f,pc,"pixel o color fuera de rango");
+                    if (f->draw_pixel) f->draw_pixel(f->window,(int)a,(int)b,(int)value);
+                }
                 if (t->opcode == OP_TEXT) {
                     const char *string;
                     int x = (int)a;
@@ -670,6 +712,24 @@ static int forth_execute(extra_apps_forth *f, size_t start, size_t end, int dept
 
                     string = f->tokens[value].text + 2;
                     while (*string && f->draw_char) f->draw_char(f->window, x++, (int)b, (unsigned char)*string++);
+                }
+                break;
+            case OP_LINE:
+            case OP_RECT:
+                if (forth_need(f,pc,5)) return -1;
+
+                for (k=4;k>=0;k--) args[k]=f->stack[--f->sp];
+                if (args[4]<0 || args[4]>15 || args[0]<0 || args[0]>4096 ||
+                    args[1]<0 || args[1]>4096 || args[2]<0 || args[2]>4096 ||
+                    args[3]<0 || args[3]>4096)
+                    return forth_error(f,pc,"píxel o color fuera de rango");
+
+                if (t->opcode==OP_LINE) {
+                    forth_draw_line(f,(int)args[0],(int)args[1],(int)args[2],(int)args[3],(int)args[4]);
+                } else {
+                    if (args[2]<1 || args[2]>256 || args[3]<1 || args[3]>256)
+                        return forth_error(f,pc,"rectángulo fuera de rango");
+                    forth_draw_rect(f,(int)args[0],(int)args[1],(int)args[2],(int)args[3],(int)args[4]);
                 }
                 break;
             case OP_DUP: if (forth_need(f, pc, 1) || forth_push(f, pc, f->stack[f->sp - 1])) return -1; break;
