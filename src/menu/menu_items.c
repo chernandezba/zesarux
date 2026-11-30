@@ -50137,7 +50137,7 @@ void menu_extra_apps(MENU_ITEM_PARAMETERS)
     //quien tiene el foco y por tanto gestionara el main loop
     zxvision_window *ventana_foco=ventana;
 
-    //TODO: ver en que ventana ha pulsado el usuario
+    //ver en que ventana ha pulsado el usuario
     if (which_window_pointer_clicked_on_background==&zxvision_window_extra_apps_one) menu_extra_app_active_app=1;
     else if (which_window_pointer_clicked_on_background==&zxvision_window_extra_apps_two) menu_extra_app_active_app=2;
     else menu_extra_app_active_app=0; //A la ventana raiz, que quiza esta luego la podemos eliminar, de momento solo testeo
@@ -50170,7 +50170,7 @@ void menu_extra_apps(MENU_ITEM_PARAMETERS)
     menu_extra_apps_window=ventana; //Decimos que el overlay lo hace sobre la ventana que tenemos aqui
 
 
-    //cambio overlay
+    //cambio overlay ventana raiz
     zxvision_set_window_overlay(ventana,menu_extra_apps_overlay);
 
 
