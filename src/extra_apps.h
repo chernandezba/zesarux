@@ -25,6 +25,8 @@
 
 #define EXTRA_APPS_STACK_SIZE 256
 #define EXTRA_APPS_TOKEN_SIZE 256
+#define EXTRA_APPS_BINARY_FORMAT_VERSION 1
+#define EXTRA_APPS_PARSER_VERSION 1
 
 typedef struct extra_apps_forth extra_apps_forth;
 
@@ -34,6 +36,12 @@ typedef void (*extra_apps_draw_pixel)(void *window, int x, int y, int color);
 
 /* Devuelve NULL si el archivo no se puede cargar o tokenizar. */
 extra_apps_forth *extra_apps_forth_load(const char *path);
+/* Formato binario versionado para distribuir aplicaciones compiladas. */
+extra_apps_forth *extra_apps_forth_load_binary(const char *path);
+unsigned int extra_apps_binary_required_parser_version(const char *path);
+int extra_apps_forth_save_binary(const extra_apps_forth *forth, const char *path);
+int extra_apps_forth_save_binary_min_version(const extra_apps_forth *forth,
+                                              const char *path, unsigned int min_parser_version);
 /* Devuelve 0 si termina correctamente y -1 ante un error. */
 int extra_apps_forth_run(extra_apps_forth *forth);
 /* Ejecuta una palabra de entrada, si existe, con su ventana y tecla actuales. */

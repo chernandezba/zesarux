@@ -50124,7 +50124,7 @@ static zxvision_window *menu_extra_apps_load(void)
     char path[PATH_MAX]="";
     char title[128];
     char geometry_name[MAX_NAME_WINDOW_GEOMETRY];
-    char *filters[]={"fth",NULL};
+    char *filters[]={"zesaruxapp",NULL};
     int x,y,width,height,is_minimized,is_maximized,old_width,old_height;
     extra_apps_forth *forth;
     zxvision_window *window;
@@ -50133,13 +50133,16 @@ static zxvision_window *menu_extra_apps_load(void)
 
     if (menu_filesel("Select Extra App",filters,path)!=1) return NULL;
 
-    forth=extra_apps_forth_load(path);
+    forth=extra_apps_forth_load_binary(path);
     if (forth==NULL) {
-        menu_warn_message("Could not load extra app file");
+        if (extra_apps_binary_required_parser_version(path)>EXTRA_APPS_PARSER_VERSION)
+            menu_warn_message("Extra app requires a newer ZEsarUX");
+        else
+            menu_warn_message("Could not load extra app file");
         return NULL;
     }
 
-    //Ejecutar el nivel superior permite seguir cargando scripts Forth sencillos.
+    //Ejecutar las instrucciones principales de la aplicación compilada.
     if (extra_apps_forth_run(forth)!=0) {
         printf("Extra App error: %s\n",extra_apps_forth_error(forth));
         extra_apps_forth_free(forth);

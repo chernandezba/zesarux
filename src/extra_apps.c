@@ -36,13 +36,16 @@
 #define FORTH_MAX_STEPS 1000000
 #define FORTH_MAX_DEPTH 64
 
-/* Cada palabra compilada se ejecuta mediante este código numérico. */
+/* Estos números forman parte del formato v1: no renumerar ni reutilizar códigos. */
 typedef enum {
-    OP_NOP, OP_SKIP_DEFINITION, OP_LITERAL, OP_STRING, OP_STRING_REF, OP_CALL, OP_RETURN, OP_JUMP_ZERO, OP_JUMP,
-    OP_PRINT, OP_EMIT, OP_CR, OP_DUP, OP_DROP, OP_SWAP, OP_OVER,
-    OP_ADD, OP_SUB, OP_MUL, OP_DIV, OP_MOD, OP_EQUAL, OP_LESS, OP_GREATER, OP_ZERO_EQUAL,
-    OP_VARIABLE, OP_ADDRESS, OP_FETCH, OP_STORE, OP_KEY, OP_FRAME, OP_CHAR, OP_PIXEL, OP_TEXT,
-    OP_RANDOM
+    OP_NOP=0, OP_SKIP_DEFINITION=1, OP_LITERAL=2, OP_STRING=3,
+    OP_STRING_REF=4, OP_CALL=5, OP_RETURN=6, OP_JUMP_ZERO=7, OP_JUMP=8,
+    OP_PRINT=9, OP_EMIT=10, OP_CR=11, OP_DUP=12, OP_DROP=13,
+    OP_SWAP=14, OP_OVER=15, OP_ADD=16, OP_SUB=17, OP_MUL=18,
+    OP_DIV=19, OP_MOD=20, OP_EQUAL=21, OP_LESS=22, OP_GREATER=23,
+    OP_ZERO_EQUAL=24, OP_VARIABLE=25, OP_ADDRESS=26, OP_FETCH=27,
+    OP_STORE=28, OP_KEY=29, OP_FRAME=30, OP_CHAR=31, OP_PIXEL=32,
+    OP_TEXT=33, OP_RANDOM=34, OP_COUNT=35
 } forth_opcode;
 
 /* El texto se conserva para los literales de cadena y los diagnósticos. */
@@ -51,6 +54,7 @@ typedef struct {
     int line;
     forth_opcode opcode;
     long operand;
+    unsigned char skip;
 } forth_token;
 
 /* Cada aplicación mantiene sus tokens, su pila y su último error. */
@@ -68,6 +72,8 @@ struct extra_apps_forth {
     unsigned long random_state;
     extra_apps_draw_char draw_char;
     extra_apps_draw_pixel draw_pixel;
+    int binary_loaded;
+    int entry[3];
 };
 
 /* Tabla de nombres usada solo durante la compilación del archivo. */
@@ -200,6 +206,14 @@ static int forth_find(extra_apps_forth *f, const char *name)
 {
     size_t i;
 
+    /* Los binarios solo conservan las entradas públicas; las llamadas internas ya están resueltas. */
+    if (f->binary_loaded) {
+        if (!strcmp(name,"INIT")) return f->entry[0];
+        if (!strcmp(name,"ON-KEY")) return f->entry[1];
+        if (!strcmp(name,"ON-OVERLAY")) return f->entry[2];
+        return -1;
+    }
+
     for (i = 0; i + 1 < f->count; i++)
         if (!strcmp(f->tokens[i].text, ":") && !strcmp(f->tokens[i + 1].text, name)) return (int)i + 2;
     return -1;
@@ -252,9 +266,10 @@ static int forth_compile(extra_apps_forth *f)
 
             t->opcode = OP_VARIABLE;
             t->operand = f->variable_count;
+            t->skip = !strcmp(t->text,"ARRAY") ? 2 : 1;
             f->variable_count += cells;
             f->tokens[++i].opcode = OP_NOP;
-            if (cells != 1 || !strcmp(t->text, "ARRAY")) f->tokens[++i].opcode = OP_NOP;
+            if (t->skip==2) f->tokens[++i].opcode = OP_NOP;
             continue;
         }
 
@@ -330,6 +345,251 @@ static int forth_compile(extra_apps_forth *f)
 
     if (in_definition) return forth_error(f, f->count - 1, "definicion incompleta");
     return 0;
+}
+
+/*
+   Formato .zesaruxapp v1, siempre en little endian:
+   12 bytes de firma "ZESARUXAPP01", u16 versión de formato, u16 intérprete mínimo,
+   u32 número de instrucciones, u16 celdas, u16 reservado y tres u32 de entradas.
+   Cada instrucción guarda u8 opcode, u8 longitud de declaración, u16 longitud
+   de texto y u64 operando. El texto sigue al registro con cada byte ofuscado
+   mediante XOR con (A5H XOR posición*17). Los opcodes de este archivo no se
+   renumeran nunca; una semántica incompatible requiere una nueva versión.
+*/
+static const unsigned char forth_binary_magic[12]={
+    'Z','E','S','A','R','U','X','A','P','P','0','1'
+};
+
+/* Escribe un entero en un número fijo de bytes, independiente de la máquina. */
+static int forth_write_number(FILE *file,uint64_t value,int bytes)
+{
+    int i;
+
+    for (i=0;i<bytes;i++) {
+        if (fputc((int)(value & 255U),file)==EOF) return -1;
+        value>>=8;
+    }
+
+    return 0;
+}
+
+/* Lee un entero little endian y detecta archivos truncados. */
+static int forth_read_number(FILE *file,uint64_t *value,int bytes)
+{
+    int i,c;
+
+    *value=0;
+    for (i=0;i<bytes;i++) {
+        c=fgetc(file);
+        if (c==EOF) return -1;
+        *value|=(uint64_t)(unsigned char)c << (i*8);
+    }
+
+    return 0;
+}
+
+/* Consulta la versión mínima sin ejecutar el archivo; cero indica cabecera inválida. */
+unsigned int extra_apps_binary_required_parser_version(const char *path)
+{
+    FILE *file;
+    unsigned char magic[sizeof(forth_binary_magic)];
+    uint64_t format_version,min_parser_version;
+
+    if (!path || !(file=fopen(path,"rb"))) return 0;
+
+    if (fread(magic,1,sizeof(magic),file)!=sizeof(magic) ||
+        memcmp(magic,forth_binary_magic,sizeof(magic)) ||
+        forth_read_number(file,&format_version,2) ||
+        forth_read_number(file,&min_parser_version,2) ||
+        format_version!=EXTRA_APPS_BINARY_FORMAT_VERSION ||
+        min_parser_version<1 || min_parser_version>UINT_MAX) {
+        fclose(file);
+        return 0;
+    }
+
+    fclose(file);
+    return (unsigned int)min_parser_version;
+}
+
+/* Crea un binario con la versión mínima solicitada del intérprete. */
+int extra_apps_forth_save_binary_min_version(const extra_apps_forth *f,
+                                              const char *path,unsigned int min_parser_version)
+{
+    static const char *entries[3]={"INIT","ON-KEY","ON-OVERLAY"};
+    FILE *file;
+    char *temporary_path;
+    size_t i,j,length;
+    int target,result=0;
+
+    if (!f || !path || f->error[0] || min_parser_version<1 ||
+        min_parser_version>EXTRA_APPS_PARSER_VERSION) return -1;
+
+    temporary_path=malloc(strlen(path)+5);
+    if (!temporary_path) return -1;
+    sprintf(temporary_path,"%s.tmp",path);
+
+    file=fopen(temporary_path,"wb");
+    if (!file) { free(temporary_path); return -1; }
+
+    /* La cabecera fija permite rechazar formatos o intérpretes incompatibles. */
+    if (fwrite(forth_binary_magic,1,sizeof(forth_binary_magic),file)!=sizeof(forth_binary_magic) ||
+        forth_write_number(file,EXTRA_APPS_BINARY_FORMAT_VERSION,2) ||
+        forth_write_number(file,min_parser_version,2) ||
+        forth_write_number(file,f->count,4) ||
+        forth_write_number(file,(unsigned int)f->variable_count,2) ||
+        forth_write_number(file,0,2)) result=-1;
+
+    for (i=0;i<3 && !result;i++) {
+        target=forth_find((extra_apps_forth *)f,entries[i]);
+        if (forth_write_number(file,target<0 ? UINT32_MAX : (uint32_t)target,4)) result=-1;
+    }
+
+    /* Los nombres de palabras se descartan; solo se guardan opcodes y literales. */
+    for (i=0;i<f->count && !result;i++) {
+        const forth_token *token=&f->tokens[i];
+        int is_string=token->opcode==OP_STRING || token->opcode==OP_STRING_REF;
+
+        length=is_string ? strlen(token->text+2) : 0;
+        if (length>EXTRA_APPS_TOKEN_SIZE-3 ||
+            forth_write_number(file,(unsigned int)token->opcode,1) ||
+            forth_write_number(file,token->skip,1) ||
+            forth_write_number(file,length,2) ||
+            forth_write_number(file,(uint64_t)(int64_t)token->operand,8)) {
+            result=-1;
+            break;
+        }
+
+        for (j=0;j<length;j++) {
+            unsigned char encoded=(unsigned char)token->text[j+2] ^
+                (unsigned char)(0xA5U ^ (unsigned int)(j*17U));
+            if (fputc(encoded,file)==EOF) { result=-1; break; }
+        }
+    }
+
+    if (fclose(file)!=0) result=-1;
+    if (!result && rename(temporary_path,path)!=0) result=-1;
+    if (result) remove(temporary_path);
+    free(temporary_path);
+    return result;
+}
+
+/* Usa la versión actual como mínimo cuando no se especifica otra. */
+int extra_apps_forth_save_binary(const extra_apps_forth *f,const char *path)
+{
+    return extra_apps_forth_save_binary_min_version(f,path,EXTRA_APPS_PARSER_VERSION);
+}
+
+/* Lee y valida una aplicación compilada antes de que pueda ejecutarse. */
+extra_apps_forth *extra_apps_forth_load_binary(const char *path)
+{
+    FILE *file;
+    unsigned char magic[sizeof(forth_binary_magic)];
+    uint64_t format_version,min_parser_version,count,cells,reserved,raw,skip,length,operand;
+    uint64_t entry[3];
+    extra_apps_forth *f=NULL;
+    size_t i,j;
+
+    if (!path || !(file=fopen(path,"rb"))) return NULL;
+
+    /* Validar firma, versiones, tamaños y entradas antes de reservar memoria. */
+    if (fread(magic,1,sizeof(magic),file)!=sizeof(magic) ||
+        memcmp(magic,forth_binary_magic,sizeof(magic)) ||
+        forth_read_number(file,&format_version,2) ||
+        forth_read_number(file,&min_parser_version,2) ||
+        forth_read_number(file,&count,4) ||
+        forth_read_number(file,&cells,2) ||
+        forth_read_number(file,&reserved,2) ||
+        format_version!=EXTRA_APPS_BINARY_FORMAT_VERSION ||
+        min_parser_version<1 || min_parser_version>EXTRA_APPS_PARSER_VERSION ||
+        count>FORTH_MAX_TOKENS || cells>256 || reserved!=0) goto invalid;
+
+    for (i=0;i<3;i++) {
+        if (forth_read_number(file,&entry[i],4) ||
+            (entry[i]!=UINT32_MAX && entry[i]>=count)) goto invalid;
+    }
+
+    f=calloc(1,sizeof(*f));
+    if (!f) goto invalid;
+
+    f->tokens=calloc(count ? (size_t)count : 1,sizeof(*f->tokens));
+    if (!f->tokens) goto invalid;
+
+    f->count=(size_t)count;
+    f->variable_count=(int)cells;
+    f->random_state=(unsigned long)time(NULL) ^ (unsigned long)(uintptr_t)f;
+    for (i=0;i<3;i++) f->entry[i]=entry[i]==UINT32_MAX ? -1 : (int)entry[i];
+
+    /* Decodificar registros y rechazar instrucciones o saltos fuera de rango. */
+    for (i=0;i<f->count;i++) {
+        forth_token *token=&f->tokens[i];
+        int is_string;
+        int64_t signed_operand;
+
+        if (forth_read_number(file,&raw,1) || forth_read_number(file,&skip,1) ||
+            forth_read_number(file,&length,2) || forth_read_number(file,&operand,8)) goto invalid;
+
+        signed_operand=operand<=INT64_MAX ? (int64_t)operand : -1-(int64_t)(~operand);
+        if (raw>=OP_COUNT || signed_operand>LONG_MAX || signed_operand<LONG_MIN) goto invalid;
+
+        token->opcode=(forth_opcode)raw;
+        token->skip=(unsigned char)skip;
+        token->operand=(long)signed_operand;
+        is_string=token->opcode==OP_STRING || token->opcode==OP_STRING_REF;
+
+        if ((!is_string && length!=0) || length>EXTRA_APPS_TOKEN_SIZE-3 ||
+            (token->opcode==OP_VARIABLE ? (skip!=1 && skip!=2) : skip!=0)) goto invalid;
+
+        if (is_string) {
+            token->text[0]=token->opcode==OP_STRING ? '.' : 'S';
+            token->text[1]='"';
+            for (j=0;j<length;j++) {
+                int c=fgetc(file);
+                if (c==EOF) goto invalid;
+                token->text[j+2]=(char)((unsigned char)c ^
+                    (unsigned char)(0xA5U ^ (unsigned int)(j*17U)));
+                if (token->text[j+2]==0) goto invalid;
+            }
+            token->text[length+2]=0;
+        }
+
+        if ((token->opcode==OP_CALL && (token->operand<0 || (size_t)token->operand>=f->count)) ||
+            ((token->opcode==OP_JUMP || token->opcode==OP_JUMP_ZERO) &&
+             (token->operand<1 || (size_t)token->operand>f->count)) ||
+            (token->opcode==OP_SKIP_DEFINITION &&
+             (token->operand<0 || (size_t)token->operand>=f->count)) ||
+            ((token->opcode==OP_ADDRESS || token->opcode==OP_VARIABLE) &&
+             (token->operand<0 || token->operand>=f->variable_count))) goto invalid;
+    }
+
+    /* Comprobar la estructura completa para evitar saltos de control inválidos. */
+    for (i=0;i<f->count;i++) {
+        forth_token *token=&f->tokens[i];
+
+        if (token->opcode==OP_VARIABLE &&
+            i+token->skip>=f->count) goto invalid;
+
+        if (token->opcode==OP_SKIP_DEFINITION &&
+            ((size_t)token->operand<=i ||
+             f->tokens[token->operand].opcode!=OP_RETURN)) goto invalid;
+    }
+
+    for (i=0;i<3;i++) {
+        int target=f->entry[i];
+
+        if (target>=0 &&
+            (target<2 || f->tokens[target-2].opcode!=OP_SKIP_DEFINITION ||
+             f->tokens[target-2].operand<target)) goto invalid;
+    }
+
+    if (fgetc(file)!=EOF) goto invalid;
+    fclose(file);
+    f->binary_loaded=1;
+    return f;
+
+invalid:
+    fclose(file);
+    extra_apps_forth_free(f);
+    return NULL;
 }
 
 /* Ejecuta instrucciones compiladas sin buscar ni comparar nombres Forth. */
@@ -458,7 +718,7 @@ int extra_apps_forth_run(extra_apps_forth *f)
 
     for (i = 0; i < f->count; i++) {
         if (f->tokens[i].opcode == OP_VARIABLE) {
-            i += !strcmp(f->tokens[i].text, "ARRAY") ? 2 : 1;
+            i += f->tokens[i].skip;
             continue;
         }
 
