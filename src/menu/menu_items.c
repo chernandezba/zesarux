@@ -167,6 +167,7 @@
 #include "scorpion.h"
 #include "atmturbo.h"
 #include "screen_fx.h"
+#include "extra_apps.h"
 
 #ifdef COMPILE_ALSA
 #include "audioalsa.h"
@@ -47537,13 +47538,13 @@ void menu_toys(MENU_ITEM_PARAMETERS)
         menu_add_item_menu_genera_ventana(array_menu_toys);
 
 
-        /*
+
         //Testeo extra apps
         menu_add_item_menu_en_es_ca(array_menu_toys,MENU_OPCION_NORMAL,menu_extra_apps,NULL,
             "Extra Apps","Extra Apps","Extra Apps");
         menu_add_item_menu_se_cerrara(array_menu_toys);
         menu_add_item_menu_genera_ventana(array_menu_toys);
-        */
+
 
 
         menu_add_item_menu_separator(array_menu_toys);
@@ -49977,6 +49978,34 @@ zxvision_window *menu_extra_apps_window;
 zxvision_window *menu_extra_apps_window_one;
 zxvision_window *menu_extra_apps_window_two;
 
+//Cada ventana conserva su propio interprete y sus variables Forth.
+static extra_apps_forth *menu_extra_apps_one_forth=NULL;
+static extra_apps_forth *menu_extra_apps_two_forth=NULL;
+
+//Primitivas de dibujo usadas por WINDOW-CHAR y WINDOW-PIXEL.
+static void menu_extra_apps_draw_char(void *window,int x,int y,int character)
+{
+    if (x>=0 && y>=0 && x<19 && y<13)
+        zxvision_print_char_defaults((zxvision_window *)window,x,y,(char)character);
+}
+
+static void menu_extra_apps_draw_pixel(void *window,int x,int y,int color)
+{
+    if (x>=0 && y>=0) zxvision_putpixel((zxvision_window *)window,x,y,color);
+}
+
+//Ejecuta una entrada Forth y comunica los errores sin repetirlos cada refresco.
+static void menu_extra_apps_call(extra_apps_forth **app,zxvision_window *window,const char *entry,int key)
+{
+    if (*app==NULL) return;
+
+    if (extra_apps_forth_call(*app,entry,window,key,menu_extra_apps_draw_char,menu_extra_apps_draw_pixel)!=0) {
+        printf("Error Forth: %s\n",extra_apps_forth_error(*app));
+        extra_apps_forth_free(*app);
+        *app=NULL;
+    }
+}
+
 
 void menu_extra_apps_overlay(void)
 {
@@ -50005,8 +50034,10 @@ void menu_extra_apps_overlay_one(void)
     if (menu_extra_apps_window_one->is_minimized) return;
 
 
-    printf("Overlay desde extra app ONE\n");
-    zxvision_print_string_defaults_fillspc_format(menu_extra_apps_window_one,1,0,"App One %d",contador_segundo);
+    if (extra_apps_forth_has_word(menu_extra_apps_one_forth,"ON-OVERLAY")) {
+        zxvision_clear_window_contents(menu_extra_apps_window_one);
+        menu_extra_apps_call(&menu_extra_apps_one_forth,menu_extra_apps_window_one,"ON-OVERLAY",0);
+    }
 
 
     //Mostrar contenido
@@ -50023,8 +50054,10 @@ void menu_extra_apps_overlay_two(void)
     if (menu_extra_apps_window_two->is_minimized) return;
 
 
-    printf("Overlay desde extra app TWO\n");
-    zxvision_print_string_defaults_fillspc_format(menu_extra_apps_window_two,1,0,"App Two %d",contador_segundo);
+    if (extra_apps_forth_has_word(menu_extra_apps_two_forth,"ON-OVERLAY")) {
+        zxvision_clear_window_contents(menu_extra_apps_window_two);
+        menu_extra_apps_call(&menu_extra_apps_two_forth,menu_extra_apps_window_two,"ON-OVERLAY",0);
+    }
 
 
     //Mostrar contenido
@@ -50038,6 +50071,31 @@ void menu_extra_apps_overlay_two(void)
 //1 o 2 , para probar
 int menu_extra_app_active_app=1;
 
+
+void menu_extra_apps_load_example(zxvision_window *window,extra_apps_forth **slot)
+{
+    char archivo[PATH_MAX] = "";
+    char *filtros[] = {"fth", NULL};
+    extra_apps_forth *app;
+
+    if (menu_filesel("Select Forth Extra App", filtros, archivo) != 1)
+        return;
+
+    app = extra_apps_forth_load(archivo);
+    if (app == NULL) {
+        printf("No se pudo cargar: %s\n", archivo);
+        return;
+    }
+
+    if (extra_apps_forth_call(app,"INIT",window,0,menu_extra_apps_draw_char,menu_extra_apps_draw_pixel)!=0) {
+        printf("Error Forth: %s\n",extra_apps_forth_error(app));
+        extra_apps_forth_free(app);
+        return;
+    }
+
+    extra_apps_forth_free(*slot);
+    *slot=app;
+}
 
 void menu_extra_apps(MENU_ITEM_PARAMETERS)
 {
@@ -50195,6 +50253,14 @@ void menu_extra_apps(MENU_ITEM_PARAMETERS)
                 zxvision_print_string_defaults_fillspc_format(ventana_foco,1,1,"Pulsado enter %d",contador_segundo);
             break;
 
+            //probar a cargar una extra app
+            case 'l':
+                if (ventana_foco==menu_extra_apps_window_one)
+                    menu_extra_apps_load_example(ventana_foco,&menu_extra_apps_one_forth);
+                else if (ventana_foco==menu_extra_apps_window_two)
+                    menu_extra_apps_load_example(ventana_foco,&menu_extra_apps_two_forth);
+            break;
+
 
 
             //Salir con ESC
@@ -50208,6 +50274,17 @@ void menu_extra_apps(MENU_ITEM_PARAMETERS)
             break;
 
             default:
+                //Los cursores pertenecen al juego activo; no desplazar su ventana.
+                if (ventana_foco==menu_extra_apps_window_one)
+                    menu_extra_apps_call(&menu_extra_apps_one_forth,ventana_foco,"ON-KEY",tecla);
+                else if (ventana_foco==menu_extra_apps_window_two)
+                    menu_extra_apps_call(&menu_extra_apps_two_forth,ventana_foco,"ON-KEY",tecla);
+
+                if (tecla>=8 && tecla<=11 &&
+                    ((ventana_foco==menu_extra_apps_window_one && menu_extra_apps_one_forth!=NULL) ||
+                     (ventana_foco==menu_extra_apps_window_two && menu_extra_apps_two_forth!=NULL)))
+                    break;
+
                 //Nota: considerar que en el bloque switch no se gestionan teclas OPQAWSKL o cursores o pgup/pgdn, porque si se gestiona alguna de esas (con mayusculas).
                 //aqui no entrará alguna
                 zxvision_handle_cursors_pgupdn_opqa_wskl(ventana_foco,tecla);
