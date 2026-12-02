@@ -44,6 +44,8 @@ extra_apps_forth *extra_apps_forth_load(const char *path);
 extra_apps_forth *extra_apps_forth_load_binary(const char *path);
 /* Nombre público definido por APP-NAME dentro de la aplicación. */
 const char *extra_apps_forth_name(const extra_apps_forth *forth);
+/* Devuelve el tamaño de ventana solicitado por la aplicación. */
+void extra_apps_forth_window_size(const extra_apps_forth *forth,int *width,int *height);
 unsigned int extra_apps_binary_required_parser_version(const char *path);
 int extra_apps_forth_save_binary(const extra_apps_forth *forth, const char *path);
 int extra_apps_forth_save_binary_min_version(const extra_apps_forth *forth,

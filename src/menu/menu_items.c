@@ -50234,10 +50234,11 @@ void menu_extra_apps_load(MENU_ITEM_PARAMETERS)
     //El overlay de la raíz mantiene actualizadas todas las apps abiertas.
     menu_extra_apps_ensure_root_window();
 
+    extra_apps_forth_window_size(forth,&width,&height);
     if (!util_find_window_geometry(geometry_name,&x,&y,&width,&height,
         &is_minimized,&is_maximized,&old_width,&old_height)) {
-        width=20;
-        height=15;
+        is_minimized=0;
+        is_maximized=0;
         x=menu_center_x()-width/2;
         y=menu_center_y()-height/2;
         old_width=width;

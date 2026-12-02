@@ -63,6 +63,8 @@ struct extra_apps_forth {
     forth_token *tokens;
     size_t count;
     char app_name[EXTRA_APPS_APP_NAME_SIZE];
+    int window_width;
+    int window_height;
     long stack[EXTRA_APPS_STACK_SIZE];
     int sp;
     char error[256];
@@ -276,6 +278,29 @@ static int forth_compile(extra_apps_forth *f)
             continue;
         }
 
+        /* Guardar la geometría solicitada sin generar instrucciones ejecutables. */
+        if (!strcmp(t->text, "APP-SIZE")) {
+            char *end;
+            long width,height;
+
+            if (in_definition || f->window_width || i+2>=f->count)
+                return forth_error(f,i,"APP-SIZE invalido");
+            errno=0;
+            width=strtol(f->tokens[i+1].text,&end,10);
+            if (errno || *end || width<8 || width>80)
+                return forth_error(f,i,"ancho de APP-SIZE invalido");
+            errno=0;
+            height=strtol(f->tokens[i+2].text,&end,10);
+            if (errno || *end || height<8 || height>80)
+                return forth_error(f,i,"alto de APP-SIZE invalido");
+            f->window_width=(int)width;
+            f->window_height=(int)height;
+            t->opcode=OP_NOP;
+            f->tokens[++i].opcode=OP_NOP;
+            f->tokens[++i].opcode=OP_NOP;
+            continue;
+        }
+
         if (!strcmp(t->text, "VARIABLE") || !strcmp(t->text, "ARRAY")) {
             int cells = 1;
 
@@ -456,7 +481,7 @@ int extra_apps_forth_save_binary_min_version(const extra_apps_forth *f,
     size_t i,j,length;
     int target,result=0;
 
-    if (!f || !path || f->error[0] || !f->app_name[0] || min_parser_version<1 ||
+    if (!f || !path || f->error[0] || !f->app_name[0] || !f->window_width || min_parser_version<1 ||
         min_parser_version>EXTRA_APPS_PARSER_VERSION) return -1;
 
     temporary_path=malloc(strlen(path)+5);
@@ -487,6 +512,10 @@ int extra_apps_forth_save_binary_min_version(const extra_apps_forth *f,
             (unsigned char)(0xA5U ^ (unsigned int)(j*17U));
         if (fputc(encoded,file)==EOF) result=-1;
     }
+
+    /* El tamaño acompaña al nombre en la cabecera de todas las apps nuevas. */
+    if (!result && (forth_write_number(file,f->window_width,2) ||
+                    forth_write_number(file,f->window_height,2))) result=-1;
 
     /* Los nombres de palabras se descartan; solo se guardan opcodes y literales. */
     for (i=0;i<f->count && !result;i++) {
@@ -529,7 +558,7 @@ extra_apps_forth *extra_apps_forth_load_binary(const char *path)
     FILE *file;
     unsigned char magic[sizeof(forth_binary_magic)];
     uint64_t format_version,min_parser_version,count,cells,reserved,raw,skip,length,operand;
-    uint64_t entry[4],name_length;
+    uint64_t entry[4],name_length,window_width,window_height;
     extra_apps_forth *f=NULL;
     size_t i,j;
 
@@ -567,6 +596,13 @@ extra_apps_forth *extra_apps_forth_load_binary(const char *path)
         if (f->app_name[j]==0) goto invalid;
     }
     f->app_name[name_length]=0;
+
+    /* Validar las dimensiones antes de ofrecerlas al gestor de ventanas. */
+    if (forth_read_number(file,&window_width,2) ||
+        forth_read_number(file,&window_height,2) ||
+        window_width<8 || window_width>80 || window_height<8 || window_height>80) goto invalid;
+    f->window_width=(int)window_width;
+    f->window_height=(int)window_height;
 
     f->tokens=calloc(count ? (size_t)count : 1,sizeof(*f->tokens));
     if (!f->tokens) goto invalid;
@@ -906,6 +942,13 @@ void extra_apps_forth_set_tone_callback(extra_apps_forth *f,extra_apps_play_tone
 const char *extra_apps_forth_name(const extra_apps_forth *f)
 {
     return f ? f->app_name : NULL;
+}
+
+/* Entrega la geometría declarada al gestor de ventanas. */
+void extra_apps_forth_window_size(const extra_apps_forth *f,int *width,int *height)
+{
+    if (width) *width=f ? f->window_width : 0;
+    if (height) *height=f ? f->window_height : 0;
 }
 
 /* Expone el último error de carga, compilación o ejecución. */
