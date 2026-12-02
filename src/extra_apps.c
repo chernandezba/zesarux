@@ -63,6 +63,7 @@ struct extra_apps_forth {
     forth_token *tokens;
     size_t count;
     char app_name[EXTRA_APPS_APP_NAME_SIZE];
+    char app_title[EXTRA_APPS_APP_NAME_SIZE];
     int window_width;
     int window_height;
     long stack[EXTRA_APPS_STACK_SIZE];
@@ -256,7 +257,7 @@ static int forth_compile(extra_apps_forth *f)
         long number;
         int target;
 
-        /* Extraer el nombre público una sola vez, fuera de las definiciones. */
+        /* Extraer el identificador de geometría una sola vez, fuera de las definiciones. */
         if (!strcmp(t->text, "APP-NAME")) {
             const char *value;
             size_t length;
@@ -272,7 +273,34 @@ static int forth_compile(extra_apps_forth *f)
             if (!length || length>=sizeof(f->app_name))
                 return forth_error(f, i, "longitud de APP-NAME invalida");
 
+            /* La clave estable solo admite letras ASCII minúsculas. */
+            for (j=0;j<length;j++)
+                if (value[j+2]<'a' || value[j+2]>'z')
+                    return forth_error(f,i,"APP-NAME solo admite letras a-z");
+
             memcpy(f->app_name,value+2,length+1);
+            t->opcode=OP_NOP;
+            f->tokens[++i].opcode=OP_NOP;
+            continue;
+        }
+
+        /* Guardar el título visible sin generar instrucciones ejecutables. */
+        if (!strcmp(t->text,"APP-TITLE")) {
+            const char *value;
+            size_t length;
+
+            if (in_definition || f->app_title[0] || i+1==f->count)
+                return forth_error(f,i,"APP-TITLE invalido");
+
+            value=f->tokens[i+1].text;
+            if (value[0]!='S' || value[1]!='"')
+                return forth_error(f,i,"APP-TITLE necesita una cadena S\"");
+
+            length=strlen(value+2);
+            if (!length || length>=sizeof(f->app_title))
+                return forth_error(f,i,"longitud de APP-TITLE invalida");
+
+            memcpy(f->app_title,value+2,length+1);
             t->opcode=OP_NOP;
             f->tokens[++i].opcode=OP_NOP;
             continue;
@@ -403,6 +431,8 @@ static int forth_compile(extra_apps_forth *f)
     }
 
     if (in_definition) return forth_error(f, f->count - 1, "definicion incompleta");
+    if (!f->app_name[0] || !f->app_title[0])
+        return forth_error(f,f->count ? f->count-1 : 0,"faltan APP-NAME o APP-TITLE");
     return 0;
 }
 
@@ -410,7 +440,8 @@ static int forth_compile(extra_apps_forth *f)
    Formato .zesaruxapp v1, siempre en little endian:
    12 bytes de firma "ZESARUXAPP01", u16 versión de formato, u16 intérprete mínimo,
    u32 número de instrucciones, u16 celdas, u16 reservado y cuatro u32 de entradas.
-   Sigue u8 longitud del nombre público y sus bytes ofuscados.
+   Sigue u8 longitud del identificador y sus bytes ofuscados, u8 longitud del
+   título y sus bytes ofuscados, y dos u16 con las dimensiones de ventana.
    Cada instrucción guarda u8 opcode, u8 longitud de declaración, u16 longitud
    de texto y u64 operando. El texto sigue al registro con cada byte ofuscado
    mediante XOR con (A5H XOR posición*17). Los opcodes de este archivo no se
@@ -481,7 +512,7 @@ int extra_apps_forth_save_binary_min_version(const extra_apps_forth *f,
     size_t i,j,length;
     int target,result=0;
 
-    if (!f || !path || f->error[0] || !f->app_name[0] || !f->window_width || min_parser_version<1 ||
+    if (!f || !path || f->error[0] || !f->app_name[0] || !f->app_title[0] || !f->window_width || min_parser_version<1 ||
         min_parser_version>EXTRA_APPS_PARSER_VERSION) return -1;
 
     temporary_path=malloc(strlen(path)+5);
@@ -509,6 +540,15 @@ int extra_apps_forth_save_binary_min_version(const extra_apps_forth *f,
     if (!result && forth_write_number(file,length,1)) result=-1;
     for (j=0;j<length && !result;j++) {
         unsigned char encoded=(unsigned char)f->app_name[j] ^
+            (unsigned char)(0xA5U ^ (unsigned int)(j*17U));
+        if (fputc(encoded,file)==EOF) result=-1;
+    }
+
+    /* Guardar el título por separado para que el archivo se pueda renombrar. */
+    length=strlen(f->app_title);
+    if (!result && forth_write_number(file,length,1)) result=-1;
+    for (j=0;j<length && !result;j++) {
+        unsigned char encoded=(unsigned char)f->app_title[j] ^
             (unsigned char)(0xA5U ^ (unsigned int)(j*17U));
         if (fputc(encoded,file)==EOF) result=-1;
     }
@@ -558,7 +598,7 @@ extra_apps_forth *extra_apps_forth_load_binary(const char *path)
     FILE *file;
     unsigned char magic[sizeof(forth_binary_magic)];
     uint64_t format_version,min_parser_version,count,cells,reserved,raw,skip,length,operand;
-    uint64_t entry[4],name_length,window_width,window_height;
+    uint64_t entry[4],name_length,title_length,window_width,window_height;
     extra_apps_forth *f=NULL;
     size_t i,j;
 
@@ -593,9 +633,21 @@ extra_apps_forth *extra_apps_forth_load_binary(const char *path)
         if (c==EOF) goto invalid;
         f->app_name[j]=(char)((unsigned char)c ^
             (unsigned char)(0xA5U ^ (unsigned int)(j*17U)));
-        if (f->app_name[j]==0) goto invalid;
+        if (f->app_name[j]<'a' || f->app_name[j]>'z') goto invalid;
     }
     f->app_name[name_length]=0;
+
+    /* Leer y validar el título visible que acompaña al identificador. */
+    if (forth_read_number(file,&title_length,1) || !title_length ||
+        title_length>=EXTRA_APPS_APP_NAME_SIZE) goto invalid;
+    for (j=0;j<title_length;j++) {
+        int c=fgetc(file);
+        if (c==EOF) goto invalid;
+        f->app_title[j]=(char)((unsigned char)c ^
+            (unsigned char)(0xA5U ^ (unsigned int)(j*17U)));
+        if (!f->app_title[j]) goto invalid;
+    }
+    f->app_title[title_length]=0;
 
     /* Validar las dimensiones antes de ofrecerlas al gestor de ventanas. */
     if (forth_read_number(file,&window_width,2) ||
@@ -942,6 +994,12 @@ void extra_apps_forth_set_tone_callback(extra_apps_forth *f,extra_apps_play_tone
 const char *extra_apps_forth_name(const extra_apps_forth *f)
 {
     return f ? f->app_name : NULL;
+}
+
+/* Devuelve el título visible almacenado en el fuente o binario. */
+const char *extra_apps_forth_title(const extra_apps_forth *f)
+{
+    return f ? f->app_title : NULL;
 }
 
 /* Entrega la geometría declarada al gestor de ventanas. */

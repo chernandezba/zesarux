@@ -50105,7 +50105,7 @@ static void menu_extra_apps_overlay(void)
         //Mostrar los nombres de las aplicaciones que siguen en memoria.
         for (i=0;i<menu_extra_apps_count && (int)i+2<menu_extra_apps_window->visible_height-2;i++) {
             const char *name=menu_extra_apps_instances[i].forth==NULL ? "Stopped" :
-                extra_apps_forth_name(menu_extra_apps_instances[i].forth);
+                extra_apps_forth_title(menu_extra_apps_instances[i].forth);
             zxvision_print_string_defaults_fillspc_format(menu_extra_apps_window,1,(int)i+2,"%s",name);
         }
 
@@ -50254,7 +50254,7 @@ void menu_extra_apps_load(MENU_ITEM_PARAMETERS)
     if (total_width<app_width-1) total_width=app_width-1;
     if (total_height<app_height-2) total_height=app_height-2;
 
-    snprintf(title,sizeof(title),"%s",extra_apps_forth_name(forth));
+    snprintf(title,sizeof(title),"%s",extra_apps_forth_title(forth));
     zxvision_new_window_gn_cim(window,x,y,width,height,total_width,total_height,title,
         "extraapps",is_minimized,is_maximized,old_width,old_height);
     window->can_be_backgrounded=1;

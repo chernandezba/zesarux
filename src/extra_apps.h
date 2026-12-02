@@ -44,6 +44,8 @@ extern extra_apps_forth *extra_apps_forth_load(const char *path);
 extern extra_apps_forth *extra_apps_forth_load_binary(const char *path);
 /* Nombre público definido por APP-NAME dentro de la aplicación. */
 extern const char *extra_apps_forth_name(const extra_apps_forth *forth);
+/* Título visible definido por APP-TITLE dentro de la aplicación. */
+extern const char *extra_apps_forth_title(const extra_apps_forth *forth);
 /* Devuelve el tamaño de ventana solicitado por la aplicación. */
 extern void extra_apps_forth_window_size(const extra_apps_forth *forth,int *width,int *height);
 extern unsigned int extra_apps_binary_required_parser_version(const char *path);
