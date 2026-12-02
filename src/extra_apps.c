@@ -46,7 +46,7 @@ typedef enum {
     OP_ZERO_EQUAL=24, OP_VARIABLE=25, OP_ADDRESS=26, OP_FETCH=27,
     OP_STORE=28, OP_KEY=29, OP_FRAME=30, OP_CHAR=31, OP_PIXEL=32,
     OP_TEXT=33, OP_RANDOM=34, OP_LINE=35, OP_RECT=36, OP_TONE=37,
-    OP_COUNT=38
+    OP_STRING_CHAR=38, OP_COUNT=39
 } forth_opcode;
 
 /* El texto se conserva para los literales de cadena y los diagnósticos. */
@@ -66,7 +66,7 @@ struct extra_apps_forth {
     long stack[EXTRA_APPS_STACK_SIZE];
     int sp;
     char error[256];
-    long variables[256];
+    long variables[EXTRA_APPS_VARIABLE_CELLS];
     int variable_count;
     void *window;
     int key;
@@ -91,7 +91,8 @@ static const struct { const char *name; forth_opcode opcode; } forth_primitives[
     {"@", OP_FETCH}, {"!", OP_STORE}, {"KEY", OP_KEY}, {"FRAME", OP_FRAME},
     {"WINDOW-CHAR", OP_CHAR}, {"WINDOW-PIXEL", OP_PIXEL}, {"WINDOW-TEXT", OP_TEXT},
     {"WINDOW-LINE", OP_LINE}, {"WINDOW-RECT", OP_RECT},
-    {"RANDOM", OP_RANDOM}, {"TONE", OP_TONE}
+    {"RANDOM", OP_RANDOM}, {"TONE", OP_TONE},
+    {"STRING-CHAR", OP_STRING_CHAR}
 };
 
 /* Registra un error con la línea del token que lo produjo. */
@@ -286,13 +287,15 @@ static int forth_compile(extra_apps_forth *f)
 
                 errno = 0;
                 requested_cells = strtol(f->tokens[i + 2].text, &end, 10);
-                if (*end || errno == ERANGE || requested_cells < 1 || requested_cells > 256)
+                if (*end || errno == ERANGE || requested_cells < 1 ||
+                    requested_cells > EXTRA_APPS_VARIABLE_CELLS)
                     return forth_error(f, i, "longitud de ARRAY invalida");
 
                 cells = (int)requested_cells;
             }
 
-            if (in_definition || i + 1 == f->count || cells > 256 - f->variable_count)
+            if (in_definition || i + 1 == f->count ||
+                cells > EXTRA_APPS_VARIABLE_CELLS - f->variable_count)
                 return forth_error(f, i, "declaracion de variable invalida");
 
             t->opcode = OP_VARIABLE;
@@ -542,7 +545,7 @@ extra_apps_forth *extra_apps_forth_load_binary(const char *path)
         forth_read_number(file,&reserved,2) ||
         format_version!=EXTRA_APPS_BINARY_FORMAT_VERSION ||
         min_parser_version<1 || min_parser_version>EXTRA_APPS_PARSER_VERSION ||
-        count>FORTH_MAX_TOKENS || cells>256 || reserved!=0) goto invalid;
+        count>FORTH_MAX_TOKENS || cells>EXTRA_APPS_VARIABLE_CELLS || reserved!=0) goto invalid;
 
     for (i=0;i<4;i++) {
         if (forth_read_number(file,&entry[i],4) ||
@@ -737,6 +740,16 @@ static int forth_execute(extra_apps_forth *f, size_t start, size_t end, int dept
                 if (a<1 || a>7800 || b<1 || b>3000)
                     return forth_error(f,pc,"frecuencia o duracion de tono invalida");
                 if (f->play_tone) f->play_tone((int)a,(int)b);
+                break;
+            case OP_STRING_CHAR:
+                /* Leer un carácter de una cadena literal sin conocer su texto al ejecutar. */
+                if (forth_need(f,pc,2)) return -1;
+                b=f->stack[--f->sp];
+                a=f->stack[f->sp-1];
+                if (a<0 || (size_t)a>=f->count || f->tokens[a].opcode!=OP_STRING_REF ||
+                    b<0 || (size_t)b>=strlen(f->tokens[a].text+2))
+                    return forth_error(f,pc,"indice de cadena invalido");
+                f->stack[f->sp-1]=(unsigned char)f->tokens[a].text[b+2];
                 break;
             case OP_FETCH:
                 if (forth_need(f, pc, 1)) return -1;
