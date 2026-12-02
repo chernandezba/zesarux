@@ -50240,6 +50240,9 @@ void menu_extra_apps_load(MENU_ITEM_PARAMETERS)
     height=app_height;
     if (!util_find_window_geometry(geometry_name,&x,&y,&width,&height,
         &is_minimized,&is_maximized,&old_width,&old_height)) {
+        //La búsqueda sin resultado devuelve el tamaño máximo; recuperar el solicitado por la app.
+        width=app_width;
+        height=app_height;
         is_minimized=0;
         is_maximized=0;
         x=menu_center_x()-width/2;
