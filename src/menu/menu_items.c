@@ -47548,7 +47548,7 @@ void menu_toys(MENU_ITEM_PARAMETERS)
         menu_add_item_menu_genera_ventana(array_menu_toys);
 
         menu_add_item_menu_en_es_ca(array_menu_toys,MENU_OPCION_NORMAL,menu_extra_apps_load,NULL,
-            "Extra Apps Load","Cargar Extra Apps","Carregar Extra Apps");
+            "Extra App Load","Cargar Extra App","Carregar Extra App");
         menu_add_item_menu_se_cerrara(array_menu_toys);
         menu_add_item_menu_genera_ventana(array_menu_toys);
 
@@ -50174,6 +50174,7 @@ void menu_extra_apps_load(MENU_ITEM_PARAMETERS)
     char geometry_name[MAX_NAME_WINDOW_GEOMETRY];
     char *filters[]={"zesaruxapp",NULL};
     int x,y,width,height,is_minimized,is_maximized,old_width,old_height;
+    int app_width,app_height,total_width,total_height;
     extra_apps_forth *forth;
     zxvision_window *window;
     menu_extra_app_instance *resized;
@@ -50234,7 +50235,9 @@ void menu_extra_apps_load(MENU_ITEM_PARAMETERS)
     //El overlay de la raíz mantiene actualizadas todas las apps abiertas.
     menu_extra_apps_ensure_root_window();
 
-    extra_apps_forth_window_size(forth,&width,&height);
+    extra_apps_forth_window_size(forth,&app_width,&app_height);
+    width=app_width;
+    height=app_height;
     if (!util_find_window_geometry(geometry_name,&x,&y,&width,&height,
         &is_minimized,&is_maximized,&old_width,&old_height)) {
         is_minimized=0;
@@ -50245,8 +50248,14 @@ void menu_extra_apps_load(MENU_ITEM_PARAMETERS)
         old_height=height;
     }
 
+    //Conservar la ventana visible elegida por el usuario y permitir recorrer todo el tablero.
+    total_width=width-1;
+    total_height=height-2;
+    if (total_width<app_width-1) total_width=app_width-1;
+    if (total_height<app_height-2) total_height=app_height-2;
+
     snprintf(title,sizeof(title),"%s",extra_apps_forth_name(forth));
-    zxvision_new_window_gn_cim(window,x,y,width,height,width-1,height-2,title,
+    zxvision_new_window_gn_cim(window,x,y,width,height,total_width,total_height,title,
         "extraapps",is_minimized,is_maximized,old_width,old_height);
     window->can_be_backgrounded=1;
     menu_extra_apps_count++;
