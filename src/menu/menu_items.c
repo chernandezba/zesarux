@@ -50150,6 +50150,9 @@ static zxvision_window *menu_extra_apps_load(void)
         return NULL;
     }
 
+    //Conectar la palabra TONE con el generador de audio del menú.
+    extra_apps_forth_set_tone_callback(forth,audio_menu_tone_generator_play_freq);
+
     //Ejecutar las instrucciones principales de la aplicación compilada.
     if (extra_apps_forth_run(forth)!=0) {
         printf("Extra App error: %s\n",extra_apps_forth_error(forth));

@@ -31,9 +31,11 @@
 
 typedef struct extra_apps_forth extra_apps_forth;
 
-/* El anfitrión dibuja en la ventana asociada a esta instancia. */
+/* Interfaz con el anfitrión: añadir futuras integraciones mediante callbacks
+   para que el intérprete Forth siga siendo independiente de ZEsarUX. */
 typedef void (*extra_apps_draw_char)(void *window, int x, int y, int character);
 typedef void (*extra_apps_draw_pixel)(void *window, int x, int y, int color);
+typedef void (*extra_apps_play_tone)(int frequency, int duration);
 
 /* Devuelve NULL si el archivo no se puede cargar o tokenizar. */
 extra_apps_forth *extra_apps_forth_load(const char *path);
@@ -52,6 +54,8 @@ int extra_apps_forth_call(extra_apps_forth *forth, const char *word, void *windo
                           int key, extra_apps_draw_char draw_char,
                           extra_apps_draw_pixel draw_pixel);
 int extra_apps_forth_has_word(extra_apps_forth *forth, const char *word);
+/* Asocia el generador de tonos del anfitrión a esta aplicación. */
+void extra_apps_forth_set_tone_callback(extra_apps_forth *forth, extra_apps_play_tone callback);
 const char *extra_apps_forth_error(const extra_apps_forth *forth);
 void extra_apps_forth_free(extra_apps_forth *forth);
 

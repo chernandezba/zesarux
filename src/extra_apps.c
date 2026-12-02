@@ -45,7 +45,8 @@ typedef enum {
     OP_DIV=19, OP_MOD=20, OP_EQUAL=21, OP_LESS=22, OP_GREATER=23,
     OP_ZERO_EQUAL=24, OP_VARIABLE=25, OP_ADDRESS=26, OP_FETCH=27,
     OP_STORE=28, OP_KEY=29, OP_FRAME=30, OP_CHAR=31, OP_PIXEL=32,
-    OP_TEXT=33, OP_RANDOM=34, OP_LINE=35, OP_RECT=36, OP_COUNT=37
+    OP_TEXT=33, OP_RANDOM=34, OP_LINE=35, OP_RECT=36, OP_TONE=37,
+    OP_COUNT=38
 } forth_opcode;
 
 /* El texto se conserva para los literales de cadena y los diagnósticos. */
@@ -71,8 +72,12 @@ struct extra_apps_forth {
     int key;
     unsigned long frame;
     unsigned long random_state;
+    /* Mantener el intérprete independiente de ZEsarUX: toda nueva función del
+       anfitrión debe conectarse mediante callbacks, nunca con llamadas directas
+       desde este archivo. Así el conversor también puede usar este núcleo. */
     extra_apps_draw_char draw_char;
     extra_apps_draw_pixel draw_pixel;
+    extra_apps_play_tone play_tone;
     int binary_loaded;
     int entry[4];
 };
@@ -86,7 +91,7 @@ static const struct { const char *name; forth_opcode opcode; } forth_primitives[
     {"@", OP_FETCH}, {"!", OP_STORE}, {"KEY", OP_KEY}, {"FRAME", OP_FRAME},
     {"WINDOW-CHAR", OP_CHAR}, {"WINDOW-PIXEL", OP_PIXEL}, {"WINDOW-TEXT", OP_TEXT},
     {"WINDOW-LINE", OP_LINE}, {"WINDOW-RECT", OP_RECT},
-    {"RANDOM", OP_RANDOM}
+    {"RANDOM", OP_RANDOM}, {"TONE", OP_TONE}
 };
 
 /* Registra un error con la línea del token que lo produjo. */
@@ -724,6 +729,15 @@ static int forth_execute(extra_apps_forth *f, size_t start, size_t end, int dept
                 f->random_state = f->random_state * 1664525UL + 1013904223UL;
                 f->stack[f->sp - 1] = (long)((f->random_state >> 8) % (unsigned long)a);
                 break;
+            case OP_TONE:
+                /* Consumir frecuencia y duración; el sonido continúa sin bloquear la app. */
+                if (forth_need(f,pc,2)) return -1;
+                b=f->stack[--f->sp];
+                a=f->stack[--f->sp];
+                if (a<1 || a>7800 || b<1 || b>3000)
+                    return forth_error(f,pc,"frecuencia o duracion de tono invalida");
+                if (f->play_tone) f->play_tone((int)a,(int)b);
+                break;
             case OP_FETCH:
                 if (forth_need(f, pc, 1)) return -1;
                 a = f->stack[f->sp - 1];
@@ -867,6 +881,12 @@ int extra_apps_forth_call(extra_apps_forth *f, const char *word, void *window,
 int extra_apps_forth_has_word(extra_apps_forth *f, const char *word)
 {
     return f && word && forth_find(f, word) >= 0;
+}
+
+/* Instala el generador de tonos que usará la palabra TONE. */
+void extra_apps_forth_set_tone_callback(extra_apps_forth *f,extra_apps_play_tone callback)
+{
+    if (f) f->play_tone=callback;
 }
 
 /* Devuelve el nombre público almacenado en el fuente o binario. */
