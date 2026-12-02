@@ -34,7 +34,8 @@
 #define FORTH_MAX_SOURCE (1024 * 1024)
 #define FORTH_MAX_TOKENS 65536
 #define FORTH_MAX_STEPS 1000000
-#define FORTH_MAX_DEPTH 64
+/* El dibujo recursivo del tablero y de los sprites puede acumular varias capas. */
+#define FORTH_MAX_DEPTH 128
 
 /* Estos números forman parte del formato v1: no renumerar ni reutilizar códigos. */
 typedef enum {
