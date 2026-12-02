@@ -50164,6 +50164,8 @@ static void menu_extra_apps_ensure_root_window(void)
     zxvision_set_window_overlay(menu_extra_apps_window,menu_extra_apps_overlay);
 }
 
+static void menu_extra_apps_run_window(zxvision_window *focus);
+
 //Abre el selector y carga una app en una nueva ventana.
 void menu_extra_apps_load(MENU_ITEM_PARAMETERS)
 {
@@ -50260,30 +50262,20 @@ void menu_extra_apps_load(MENU_ITEM_PARAMETERS)
 
     instance->forth=forth;
     window->dirty_user_must_draw_contents=1;
+
+    //Mantener la nueva ventana activa mientras atiende el teclado.
+    menu_extra_apps_run_window(window);
     return;
 }
 
-//Abre solo la raiz y enruta el teclado a la ventana que tiene el foco.
-void menu_extra_apps(MENU_ITEM_PARAMETERS)
+//Atiende el teclado y el cierre de la ventana seleccionada.
+static void menu_extra_apps_run_window(zxvision_window *focus)
 {
-    zxvision_window *focus=&zxvision_window_extra_apps;
     menu_extra_app_instance *instance;
     z80_byte key;
     int exit_loop=0;
 
     menu_espera_no_tecla();
-
-    if (!menu_multitarea) {
-        menu_warn_message("This window needs multitask enabled");
-        return;
-    }
-
-    menu_extra_apps_prune_closed();
-
-    menu_extra_apps_ensure_root_window();
-
-    instance=menu_extra_apps_find(which_window_pointer_clicked_on_background);
-    if (instance!=NULL) focus=instance->window;
 
     zxvision_activate_this_window(focus);
     zxvision_draw_window(focus);
@@ -50328,6 +50320,26 @@ void menu_extra_apps(MENU_ITEM_PARAMETERS)
             zxvision_destroy_window(menu_extra_apps_window);
         }
     }
+}
+
+//Abre la raíz y gestiona la ventana pulsada, si pertenece a una extra app.
+void menu_extra_apps(MENU_ITEM_PARAMETERS)
+{
+    zxvision_window *focus=menu_extra_apps_window;
+    menu_extra_app_instance *instance;
+
+    if (!menu_multitarea) {
+        menu_warn_message("This window needs multitask enabled");
+        return;
+    }
+
+    menu_extra_apps_prune_closed();
+    menu_extra_apps_ensure_root_window();
+
+    instance=menu_extra_apps_find(which_window_pointer_clicked_on_background);
+    if (instance!=NULL) focus=instance->window;
+
+    menu_extra_apps_run_window(focus);
 }
 
 
