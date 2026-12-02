@@ -47540,9 +47540,14 @@ void menu_toys(MENU_ITEM_PARAMETERS)
 
 
 
-        //Testeo extra apps
+        // extra apps info
         menu_add_item_menu_en_es_ca(array_menu_toys,MENU_OPCION_NORMAL,menu_extra_apps,NULL,
-            "Extra Apps","Extra Apps","Extra Apps");
+            "Extra Apps Info","Extra Apps Info","Extra Apps Info");
+        menu_add_item_menu_se_cerrara(array_menu_toys);
+        menu_add_item_menu_genera_ventana(array_menu_toys);
+
+        menu_add_item_menu_en_es_ca(array_menu_toys,MENU_OPCION_NORMAL,menu_extra_apps_load,NULL,
+            "Extra Apps Load","Cargar Extra Apps","Carregar Extra Apps");
         menu_add_item_menu_se_cerrara(array_menu_toys);
         menu_add_item_menu_genera_ventana(array_menu_toys);
 
@@ -49966,7 +49971,7 @@ int menu_inicio_mostrar_main_menu(int salir_menu)
 
 }
 
-//La ventana raiz se abre sola; cada app cargada conserva su propia ventana.
+//La ventana raíz gestiona las apps cargadas, cada una con su propia ventana.
 zxvision_window zxvision_window_extra_apps;
 static zxvision_window *menu_extra_apps_window=&zxvision_window_extra_apps;
 
@@ -50093,8 +50098,16 @@ static void menu_extra_apps_overlay(void)
     menu_extra_apps_prune_closed();
 
     if (!menu_extra_apps_window->is_minimized) {
-        zxvision_print_string_defaults_fillspc_format(menu_extra_apps_window,1,0,"L: load Extra App");
-        zxvision_print_string_defaults_fillspc_format(menu_extra_apps_window,1,1,"Open apps: %d",(int)menu_extra_apps_count);
+        zxvision_clear_window_contents(menu_extra_apps_window);
+        zxvision_print_string_defaults_fillspc_format(menu_extra_apps_window,1,0,"Open apps: %d",(int)menu_extra_apps_count);
+
+        //Mostrar los nombres de las aplicaciones que siguen en memoria.
+        for (i=0;i<menu_extra_apps_count && (int)i+2<menu_extra_apps_window->visible_height-2;i++) {
+            const char *name=menu_extra_apps_instances[i].forth==NULL ? "Stopped" :
+                extra_apps_forth_name(menu_extra_apps_instances[i].forth);
+            zxvision_print_string_defaults_fillspc_format(menu_extra_apps_window,1,(int)i+2,"%s",name);
+        }
+
         zxvision_draw_window_contents(menu_extra_apps_window);
     }
 
@@ -50126,8 +50139,32 @@ static void menu_extra_apps_overlay(void)
     }
 }
 
-//Carga una app de disco y crea su ventana con geometria propia.
-static zxvision_window *menu_extra_apps_load(void)
+//Abre la ventana raíz y activa su overlay para gestionar las apps cargadas.
+static void menu_extra_apps_ensure_root_window(void)
+{
+    if (!zxvision_if_window_already_exists(menu_extra_apps_window)) {
+        int x,y,width,height,is_minimized,is_maximized,old_width,old_height;
+
+        if (!util_find_window_geometry("extraapps",&x,&y,&width,&height,
+            &is_minimized,&is_maximized,&old_width,&old_height)) {
+            width=30;
+            height=20;
+            x=menu_center_x()-width/2;
+            y=menu_center_y()-height/2;
+            old_width=width;
+            old_height=height;
+        }
+
+        zxvision_new_window_gn_cim(menu_extra_apps_window,x,y,width,height,width-1,height-2,
+            "Extra Apps","extraapps",is_minimized,is_maximized,old_width,old_height);
+        menu_extra_apps_window->can_be_backgrounded=1;
+    }
+
+    zxvision_set_window_overlay(menu_extra_apps_window,menu_extra_apps_overlay);
+}
+
+//Abre el selector y carga una app en una nueva ventana.
+void menu_extra_apps_load(MENU_ITEM_PARAMETERS)
 {
     char path[PATH_MAX]="";
     char title[128];
@@ -50139,7 +50176,16 @@ static zxvision_window *menu_extra_apps_load(void)
     menu_extra_app_instance *resized;
     menu_extra_app_instance *instance;
 
-    if (menu_filesel("Select Extra App",filters,path)!=1) return NULL;
+    menu_espera_no_tecla();
+
+    if (!menu_multitarea) {
+        menu_warn_message("This window needs multitask enabled");
+        return;
+    }
+
+    if (menu_filesel("Select Extra App",filters,path)!=1) return;
+
+    menu_extra_apps_prune_closed();
 
     forth=extra_apps_forth_load_binary(path);
     if (forth==NULL) {
@@ -50147,7 +50193,7 @@ static zxvision_window *menu_extra_apps_load(void)
             menu_warn_message("Extra app requires a newer ZEsarUX");
         else
             menu_warn_message("Could not load extra app file");
-        return NULL;
+        return;
     }
 
     //Conectar la palabra TONE con el generador de audio del menú.
@@ -50157,14 +50203,14 @@ static zxvision_window *menu_extra_apps_load(void)
     if (extra_apps_forth_run(forth)!=0) {
         printf("Extra App error: %s\n",extra_apps_forth_error(forth));
         extra_apps_forth_free(forth);
-        return NULL;
+        return;
     }
 
     window=calloc(1,sizeof(*window));
     if (window==NULL) {
         extra_apps_forth_free(forth);
         menu_warn_message("Not enough memory for Extra App");
-        return NULL;
+        return;
     }
 
     resized=realloc(menu_extra_apps_instances,(menu_extra_apps_count+1)*sizeof(*resized));
@@ -50172,7 +50218,7 @@ static zxvision_window *menu_extra_apps_load(void)
         free(window);
         extra_apps_forth_free(forth);
         menu_warn_message("Not enough memory for Extra App");
-        return NULL;
+        return;
     }
 
     menu_extra_apps_instances=resized;
@@ -50181,6 +50227,9 @@ static zxvision_window *menu_extra_apps_load(void)
     instance->forth=NULL;
     menu_extra_apps_geometry_name(extra_apps_forth_name(forth),geometry_name,sizeof(geometry_name));
     snprintf(instance->geometry_name,sizeof(instance->geometry_name),"%s",geometry_name);
+
+    //El overlay de la raíz mantiene actualizadas todas las apps abiertas.
+    menu_extra_apps_ensure_root_window();
 
     if (!util_find_window_geometry(geometry_name,&x,&y,&width,&height,
         &is_minimized,&is_maximized,&old_width,&old_height)) {
@@ -50205,12 +50254,12 @@ static zxvision_window *menu_extra_apps_load(void)
         printf("Extra App error: %s\n",extra_apps_forth_error(forth));
         extra_apps_forth_free(forth);
         menu_extra_apps_close(instance);
-        return NULL;
+        return;
     }
 
     instance->forth=forth;
     window->dirty_user_must_draw_contents=1;
-    return window;
+    return;
 }
 
 //Abre solo la raiz y enruta el teclado a la ventana que tiene el foco.
@@ -50230,30 +50279,13 @@ void menu_extra_apps(MENU_ITEM_PARAMETERS)
 
     menu_extra_apps_prune_closed();
 
-    if (!zxvision_if_window_already_exists(menu_extra_apps_window)) {
-        int x,y,width,height,is_minimized,is_maximized,old_width,old_height;
-
-        if (!util_find_window_geometry("extraapps",&x,&y,&width,&height,
-            &is_minimized,&is_maximized,&old_width,&old_height)) {
-            width=30;
-            height=20;
-            x=menu_center_x()-width/2;
-            y=menu_center_y()-height/2;
-            old_width=width;
-            old_height=height;
-        }
-
-        zxvision_new_window_gn_cim(menu_extra_apps_window,x,y,width,height,width-1,height-2,
-            "Extra Apps","extraapps",is_minimized,is_maximized,old_width,old_height);
-        menu_extra_apps_window->can_be_backgrounded=1;
-    }
+    menu_extra_apps_ensure_root_window();
 
     instance=menu_extra_apps_find(which_window_pointer_clicked_on_background);
     if (instance!=NULL) focus=instance->window;
 
     zxvision_activate_this_window(focus);
     zxvision_draw_window(focus);
-    zxvision_set_window_overlay(menu_extra_apps_window,menu_extra_apps_overlay);
 
     if (zxvision_currently_restoring_windows_on_start) return;
 
@@ -50262,13 +50294,6 @@ void menu_extra_apps(MENU_ITEM_PARAMETERS)
         instance=menu_extra_apps_find(focus);
 
         switch (key) {
-            case 'l':
-            {
-                zxvision_window *loaded=menu_extra_apps_load();
-                if (loaded!=NULL) focus=loaded;
-                break;
-            }
-
             case 2:
             case 3:
                 exit_loop=1;

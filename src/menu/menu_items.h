@@ -55,6 +55,7 @@ extern void menu_osd_adventure_keyboard_next(void);
 extern void menu_display_total_palette(MENU_ITEM_PARAMETERS);
 extern void menu_snapshot_in_ram_browse(MENU_ITEM_PARAMETERS);
 extern void menu_extra_apps(MENU_ITEM_PARAMETERS);
+extern void menu_extra_apps_load(MENU_ITEM_PARAMETERS);
 
 extern int menu_sound_wave_llena;
 
