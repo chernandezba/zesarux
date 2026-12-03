@@ -47,7 +47,7 @@ typedef enum {
     OP_ZERO_EQUAL=24, OP_VARIABLE=25, OP_ADDRESS=26, OP_FETCH=27,
     OP_STORE=28, OP_KEY=29, OP_FRAME=30, OP_CHAR=31, OP_PIXEL=32,
     OP_TEXT=33, OP_RANDOM=34, OP_LINE=35, OP_RECT=36, OP_TONE=37,
-    OP_STRING_CHAR=38, OP_COUNT=39
+    OP_STRING_CHAR=38, OP_TONE_ACTIVE=39, OP_COUNT=40
 } forth_opcode;
 
 /* El texto se conserva para los literales de cadena y los diagnósticos. */
@@ -82,6 +82,7 @@ struct extra_apps_forth {
     extra_apps_draw_char draw_char;
     extra_apps_draw_pixel draw_pixel;
     extra_apps_play_tone play_tone;
+    extra_apps_tone_active tone_active;
     int binary_loaded;
     int entry[4];
 };
@@ -95,7 +96,7 @@ static const struct { const char *name; forth_opcode opcode; } forth_primitives[
     {"@", OP_FETCH}, {"!", OP_STORE}, {"KEY", OP_KEY}, {"FRAME", OP_FRAME},
     {"WINDOW-CHAR", OP_CHAR}, {"WINDOW-PIXEL", OP_PIXEL}, {"WINDOW-TEXT", OP_TEXT},
     {"WINDOW-LINE", OP_LINE}, {"WINDOW-RECT", OP_RECT},
-    {"RANDOM", OP_RANDOM}, {"TONE", OP_TONE},
+    {"RANDOM", OP_RANDOM}, {"TONE", OP_TONE}, {"TONE-ACTIVE", OP_TONE_ACTIVE},
     {"STRING-CHAR", OP_STRING_CHAR}
 };
 
@@ -830,6 +831,10 @@ static int forth_execute(extra_apps_forth *f, size_t start, size_t end, int dept
                     return forth_error(f,pc,"frecuencia o duracion de tono invalida");
                 if (f->play_tone) f->play_tone((int)a,(int)b);
                 break;
+            case OP_TONE_ACTIVE:
+                /* Consultar el audio sin acoplar el intérprete al anfitrión. */
+                if (forth_push(f,pc,f->tone_active && f->tone_active() ? -1 : 0)) return -1;
+                break;
             case OP_STRING_CHAR:
                 /* Leer un carácter de una cadena literal sin conocer su texto al ejecutar. */
                 if (forth_need(f,pc,2)) return -1;
@@ -989,6 +994,12 @@ int extra_apps_forth_has_word(extra_apps_forth *f, const char *word)
 void extra_apps_forth_set_tone_callback(extra_apps_forth *f,extra_apps_play_tone callback)
 {
     if (f) f->play_tone=callback;
+}
+
+/* Instala la consulta del estado del generador de audio del anfitrión. */
+void extra_apps_forth_set_tone_active_callback(extra_apps_forth *f,extra_apps_tone_active callback)
+{
+    if (f) f->tone_active=callback;
 }
 
 /* Devuelve el nombre público almacenado en el fuente o binario. */

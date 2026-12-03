@@ -50011,6 +50011,12 @@ static void menu_extra_apps_draw_pixel(void *window,int x,int y,int color)
     if (x>=0 && y>=0) zxvision_putpixel((zxvision_window *)window,x,y,color);
 }
 
+//Consultar el estado del generador mediante el callback de extra apps.
+static int menu_extra_apps_tone_active(void)
+{
+    return audio_menu_tone_generator_active.v;
+}
+
 //Ejecuta una entrada y detiene solo la app que falle.
 static void menu_extra_apps_call(menu_extra_app_instance *instance,const char *entry,int key)
 {
@@ -50200,8 +50206,9 @@ void menu_extra_apps_load(MENU_ITEM_PARAMETERS)
         return;
     }
 
-    //Conectar la palabra TONE con el generador de audio del menú.
+    //Conectar la reproducción y el estado del generador de audio del menú.
     extra_apps_forth_set_tone_callback(forth,audio_menu_tone_generator_play_freq);
+    extra_apps_forth_set_tone_active_callback(forth,menu_extra_apps_tone_active);
 
     //Ejecutar las instrucciones principales de la aplicación compilada.
     if (extra_apps_forth_run(forth)!=0) {
