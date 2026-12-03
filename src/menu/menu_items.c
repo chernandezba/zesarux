@@ -50017,6 +50017,13 @@ static int menu_extra_apps_tone_active(void)
     return audio_menu_tone_generator_active.v;
 }
 
+//Consultar la tecla mantenida solo para la app que tiene el foco.
+static int menu_extra_apps_read_key(void *window)
+{
+    if (zxvision_current_window!=(zxvision_window *)window) return 0;
+    return zxvision_read_keyboard();
+}
+
 //Ejecuta una entrada y detiene solo la app que falle.
 static void menu_extra_apps_call(menu_extra_app_instance *instance,const char *entry,int key)
 {
@@ -50209,6 +50216,7 @@ void menu_extra_apps_load(MENU_ITEM_PARAMETERS)
     //Conectar la reproducción y el estado del generador de audio del menú.
     extra_apps_forth_set_tone_callback(forth,audio_menu_tone_generator_play_freq);
     extra_apps_forth_set_tone_active_callback(forth,menu_extra_apps_tone_active);
+    extra_apps_forth_set_key_callback(forth,menu_extra_apps_read_key);
 
     //Ejecutar las instrucciones principales de la aplicación compilada.
     if (extra_apps_forth_run(forth)!=0) {
@@ -50303,7 +50311,14 @@ static void menu_extra_apps_run_window(zxvision_window *focus)
     if (zxvision_currently_restoring_windows_on_start) return;
 
     do {
-        key=zxvision_common_getkey_refresh();
+        instance=menu_extra_apps_find(focus);
+
+        //Las apps que piden precisión reciben una sola pulsación por liberación.
+        if (instance!=NULL && extra_apps_forth_key_no_repeat(instance->forth))
+            key=zxvision_common_getkey_refresh_noesperanotec();
+        else
+            key=zxvision_common_getkey_refresh();
+
         instance=menu_extra_apps_find(focus);
 
         switch (key) {
@@ -50320,6 +50335,10 @@ static void menu_extra_apps_run_window(zxvision_window *focus)
                 zxvision_handle_cursors_pgupdn_opqa_wskl(focus,key);
                 break;
         }
+
+        //No aceptar una repetición ni otra dirección hasta soltar todas las teclas.
+        if (!exit_loop && instance!=NULL && extra_apps_forth_key_no_repeat(instance->forth) && key)
+            menu_espera_no_tecla();
     } while (!exit_loop);
 
     instance=menu_extra_apps_find(focus);

@@ -38,6 +38,7 @@ typedef void (*extra_apps_draw_char)(void *window, int x, int y, int character);
 typedef void (*extra_apps_draw_pixel)(void *window, int x, int y, int color);
 typedef void (*extra_apps_play_tone)(int frequency, int duration);
 typedef int (*extra_apps_tone_active)(void);
+typedef int (*extra_apps_read_key)(void *window);
 
 /* Devuelve NULL si el archivo no se puede cargar o tokenizar. */
 extern extra_apps_forth *extra_apps_forth_load(const char *path);
@@ -60,10 +61,14 @@ extern int extra_apps_forth_call(extra_apps_forth *forth, const char *word, void
                           int key, extra_apps_draw_char draw_char,
                           extra_apps_draw_pixel draw_pixel);
 extern int extra_apps_forth_has_word(extra_apps_forth *forth, const char *word);
+/* Indica si la app pidió esperar la liberación completa de cada tecla. */
+extern int extra_apps_forth_key_no_repeat(const extra_apps_forth *forth);
 /* Asocia el generador de tonos del anfitrión a esta aplicación. */
 extern void extra_apps_forth_set_tone_callback(extra_apps_forth *forth, extra_apps_play_tone callback);
 /* Consulta si el anfitrión todavía está reproduciendo un tono. */
 extern void extra_apps_forth_set_tone_active_callback(extra_apps_forth *forth, extra_apps_tone_active callback);
+/* Consulta la tecla actualmente pulsada sin esperar a que se libere. */
+extern void extra_apps_forth_set_key_callback(extra_apps_forth *forth, extra_apps_read_key callback);
 extern const char *extra_apps_forth_error(const extra_apps_forth *forth);
 extern void extra_apps_forth_free(extra_apps_forth *forth);
 

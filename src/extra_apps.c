@@ -47,7 +47,8 @@ typedef enum {
     OP_ZERO_EQUAL=24, OP_VARIABLE=25, OP_ADDRESS=26, OP_FETCH=27,
     OP_STORE=28, OP_KEY=29, OP_FRAME=30, OP_CHAR=31, OP_PIXEL=32,
     OP_TEXT=33, OP_RANDOM=34, OP_LINE=35, OP_RECT=36, OP_TONE=37,
-    OP_STRING_CHAR=38, OP_TONE_ACTIVE=39, OP_COUNT=40
+    OP_STRING_CHAR=38, OP_TONE_ACTIVE=39, OP_KEY_HELD=40,
+    OP_KEY_NO_REPEAT=41, OP_COUNT=42
 } forth_opcode;
 
 /* El texto se conserva para los literales de cadena y los diagnósticos. */
@@ -74,6 +75,7 @@ struct extra_apps_forth {
     int variable_count;
     void *window;
     int key;
+    int key_no_repeat;
     unsigned long frame;
     unsigned long random_state;
     /* Mantener el intérprete independiente de ZEsarUX: toda nueva función del
@@ -83,6 +85,7 @@ struct extra_apps_forth {
     extra_apps_draw_pixel draw_pixel;
     extra_apps_play_tone play_tone;
     extra_apps_tone_active tone_active;
+    extra_apps_read_key read_key;
     int binary_loaded;
     int entry[4];
 };
@@ -93,7 +96,8 @@ static const struct { const char *name; forth_opcode opcode; } forth_primitives[
     {"DUP", OP_DUP}, {"DROP", OP_DROP}, {"SWAP", OP_SWAP}, {"OVER", OP_OVER},
     {"+", OP_ADD}, {"-", OP_SUB}, {"*", OP_MUL}, {"/", OP_DIV},
     {"MOD", OP_MOD}, {"=", OP_EQUAL}, {"<", OP_LESS}, {">", OP_GREATER}, {"0=", OP_ZERO_EQUAL},
-    {"@", OP_FETCH}, {"!", OP_STORE}, {"KEY", OP_KEY}, {"FRAME", OP_FRAME},
+    {"@", OP_FETCH}, {"!", OP_STORE}, {"KEY", OP_KEY}, {"KEY-HELD", OP_KEY_HELD},
+    {"KEY-NO-REPEAT", OP_KEY_NO_REPEAT}, {"FRAME", OP_FRAME},
     {"WINDOW-CHAR", OP_CHAR}, {"WINDOW-PIXEL", OP_PIXEL}, {"WINDOW-TEXT", OP_TEXT},
     {"WINDOW-LINE", OP_LINE}, {"WINDOW-RECT", OP_RECT},
     {"RANDOM", OP_RANDOM}, {"TONE", OP_TONE}, {"TONE-ACTIVE", OP_TONE_ACTIVE},
@@ -811,6 +815,14 @@ static int forth_execute(extra_apps_forth *f, size_t start, size_t end, int dept
             case OP_EMIT: if (forth_need(f, pc, 1)) return -1; printf("%c", (unsigned char)f->stack[--f->sp]); break;
             case OP_CR: printf("\n"); break;
             case OP_KEY: if (forth_push(f, pc, f->key)) return -1; break;
+            case OP_KEY_HELD:
+                /* Consultar el teclado actual mediante el anfitrión, sin bloquear. */
+                if (forth_push(f,pc,f->read_key ? f->read_key(f->window) : 0)) return -1;
+                break;
+            case OP_KEY_NO_REPEAT:
+                /* La app solicita una pulsación por cada liberación completa. */
+                f->key_no_repeat=1;
+                break;
             case OP_FRAME: if (forth_push(f, pc, (long)f->frame)) return -1; break;
             case OP_RANDOM:
                 if (forth_need(f, pc, 1)) return -1;
@@ -990,6 +1002,12 @@ int extra_apps_forth_has_word(extra_apps_forth *f, const char *word)
     return f && word && forth_find(f, word) >= 0;
 }
 
+/* Consulta la preferencia de repetición solicitada por la aplicación. */
+int extra_apps_forth_key_no_repeat(const extra_apps_forth *f)
+{
+    return f && f->key_no_repeat;
+}
+
 /* Instala el generador de tonos que usará la palabra TONE. */
 void extra_apps_forth_set_tone_callback(extra_apps_forth *f,extra_apps_play_tone callback)
 {
@@ -1000,6 +1018,12 @@ void extra_apps_forth_set_tone_callback(extra_apps_forth *f,extra_apps_play_tone
 void extra_apps_forth_set_tone_active_callback(extra_apps_forth *f,extra_apps_tone_active callback)
 {
     if (f) f->tone_active=callback;
+}
+
+/* Instala una consulta no bloqueante del teclado del anfitrión. */
+void extra_apps_forth_set_key_callback(extra_apps_forth *f,extra_apps_read_key callback)
+{
+    if (f) f->read_key=callback;
 }
 
 /* Devuelve el nombre público almacenado en el fuente o binario. */
