@@ -50136,7 +50136,7 @@ static void menu_extra_apps_overlay(void)
             zxvision_draw_window_contents(window);
 
             if (window->dirty_user_must_draw_contents) {
-                printf("Dirty extra app %ld\n",i);
+                printf("Dirty extra app %ld %d\n",i,contador_segundo);
                 menu_extra_apps_call(instance,"ON-PIXEL-REDRAW",0);
                 if (instance->forth!=NULL) window->dirty_user_must_draw_contents=0;
             }
