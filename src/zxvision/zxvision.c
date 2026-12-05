@@ -28589,7 +28589,10 @@ void zxvision_order_icons_alfabetically(void)
 void menu_inicio_handle_right_button_background(void)
 {
 
-    //debug_exec_show_backtrace();
+    //posicion justo del raton al pulsar boton derecho
+    int pressed_mouse_x=mouse_x;
+    int pressed_mouse_y=mouse_y;
+
 
     //Liberar esto o se cerrara la siguiente ventana
     //Esto estara activado si venimos de boton derecho con alguna ventana activa
@@ -28603,6 +28606,8 @@ void menu_inicio_handle_right_button_background(void)
 
         zxvision_set_next_menu_position_from_current_mouse();
 
+        int indice_nuevo_icono;
+
         //propiedades zx desktop
         int opcion=menu_simple_seven_choices("DAVID Desktop","--Action--",menu_get_string_language("New icon"),menu_get_string_language("New file link"),menu_get_string_language("Customize icons"),
             menu_get_string_language("Reorder icons"),menu_get_string_language("Sort icons alphabetically"),menu_get_string_language("DAVID Desktop settings"),menu_get_string_language("Exit ZEsarUX"));
@@ -28613,7 +28618,20 @@ void menu_inicio_handle_right_button_background(void)
 
 
             case 1:
-                menu_zxdesktop_add_configurable_icons(0);
+                indice_nuevo_icono=menu_zxdesktop_add_configurable_icons(0);
+
+                //Ajustar posicion x,y a la indicada por el mouse
+                int pos_x=pressed_mouse_x/zoom_x;
+                int pos_y=pressed_mouse_y/zoom_y;
+
+                if (indice_nuevo_icono>=0) {
+                    zxdesktop_configurable_icons_list[indice_nuevo_icono].pos_x=pos_x;
+                    zxdesktop_configurable_icons_list[indice_nuevo_icono].pos_y=pos_y;
+                }
+
+                //Asignar posicion automatica si conviene. Nota: eso ya se habra hecho en menu_zxdesktop_add_configurable_icons() si es que hay activado posicion automatica,
+                //y si no, se asignará la del mouse
+                zxvision_reorder_configurable_icons_if_auto();
             break;
 
             case 2:

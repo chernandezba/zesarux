@@ -15556,12 +15556,14 @@ void menu_ext_desk_settings_frame_emulated_display(MENU_ITEM_PARAMETERS)
     zxdesktop_disable_show_frame_around_display ^=1;
 }
 
-void menu_zxdesktop_add_configurable_icons(MENU_ITEM_PARAMETERS)
+int menu_zxdesktop_add_configurable_icons(MENU_ITEM_PARAMETERS)
 {
     int indice_retorno=menu_zxdesktop_set_userdef_button_func_action(0);
 
+    int indice_icono=-1;
+
     if (indice_retorno>=0) {
-        int indice_icono=zxvision_add_configurable_icon(indice_retorno);
+        indice_icono=zxvision_add_configurable_icon(indice_retorno);
 
 
         if (indice_icono>=0) {
@@ -15576,6 +15578,13 @@ void menu_zxdesktop_add_configurable_icons(MENU_ITEM_PARAMETERS)
 
         }
     }
+
+    return indice_icono;
+}
+
+void menu_zxdesktop_add_configurable_icons_menu_item(MENU_ITEM_PARAMETERS)
+{
+    menu_zxdesktop_add_configurable_icons(valor_opcion);
 }
 
 void menu_zxdesktop_set_configurable_icons_choose(MENU_ITEM_PARAMETERS)
@@ -16312,7 +16321,7 @@ void menu_zxdesktop_set_configurable_icons(MENU_ITEM_PARAMETERS)
 
         menu_add_item_menu_inicial(&array_menu_common,"",MENU_OPCION_UNASSIGNED,NULL,NULL);
 
-        menu_add_item_menu_format(array_menu_common,MENU_OPCION_NORMAL,menu_zxdesktop_add_configurable_icons,NULL,"Add next");
+        menu_add_item_menu_format(array_menu_common,MENU_OPCION_NORMAL,menu_zxdesktop_add_configurable_icons_menu_item,NULL,"Add next");
 
         char buffer_texto[100];
 

@@ -46,7 +46,7 @@ extern void menu_hardware_top_speed(MENU_ITEM_PARAMETERS);
 extern void menu_machine_description(MENU_ITEM_PARAMETERS);
 
 extern void menu_zxdesktop_set_configurable_icons_modify(MENU_ITEM_PARAMETERS);
-extern void menu_zxdesktop_add_configurable_icons(MENU_ITEM_PARAMETERS);
+extern int menu_zxdesktop_add_configurable_icons(MENU_ITEM_PARAMETERS);
 extern void menu_zxdesktop_set_configurable_icons(MENU_ITEM_PARAMETERS);
 
 extern int menu_zxdesktop_get_window_list(void);
