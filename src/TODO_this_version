@@ -126,8 +126,6 @@ ok - probar joystick "nes" en Windows, joystick logic3
 ->lo contrario: multitask sin background windows, pues el menu funciona a la vez que la emulacion, pero solo se tiene una ventana activaa
 
 
-
-
 -driver audio que sea archivo raw. esto complementaria el output a audio del menu
 pero facilitaria poder lanzar ZEsarUX desde consola. funciona --aofile xxx con --ao null?
 
@@ -149,8 +147,6 @@ QL-Qsound AY
 
 
 ------
-
-
 
 -Exploding fist Next:
 
@@ -296,8 +292,6 @@ Deberia detectar la salida correcta
 -en checklist Test cargar juegos PCW
 
 
-ok -FX effects que siguen raton, que lo haga bien cuando Emulated display en ventana
-
 -Smartload de un trd o scl en baseconf, no hace reset? Aunque sí que reconfigura la máquina
 
 Porque hay esto:
@@ -331,3 +325,8 @@ supongo que esto esta asi porque asume que reseteara y por tanto se pone cpu spe
 
 Pero en baseconf si por ejemplo esta ejecutandose una demo (a 2x) al insertar un trd con F9, pues se cambia velocidad de cpu a 1x y la demo va lenta
 (recuerda que no hace reset)
+
+
+ok -si hay rejilla, que al mover iconos aparezca rejilla
+
+-que al hacer boton derecho nuevo icono, se añada cerca de donde se ha pulsado pero sin estar encima de otro icono. y siempre que no este reordenado automatico, porque en ese caso ira siempre al final

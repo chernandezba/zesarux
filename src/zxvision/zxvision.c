@@ -7302,6 +7302,15 @@ void menu_draw_ext_desktop_background(int xstart_zxdesktop)
 
             }
 
+            int separacion_rejilla_x=ZXVISION_SEPARACION_ICONOS_AL_ORDENAR*zoom_x;
+            int separacion_rejilla_y=ZXVISION_SEPARACION_ICONOS_AL_ORDENAR*zoom_y;
+
+            //Mostrar rejilla si se arrastra un icono, centreada alrededor de un icono
+            if (david_desktop_align_to_grid_icons.v && configurable_icon_is_being_moved &&
+                (( (x+ZESARUX_ASCII_LOGO_ANCHO) % separacion_rejilla_x)==0 || ( (y+ZESARUX_ASCII_LOGO_ANCHO) % separacion_rejilla_y)==0) ) {
+                scr_putpixel(x,y,15);
+            }
+
             //para los tipos 1 y 2
             contador_color_rainbow++;
         }
