@@ -326,5 +326,3 @@ supongo que esto esta asi porque asume que reseteara y por tanto se pone cpu spe
 Pero en baseconf si por ejemplo esta ejecutandose una demo (a 2x) al insertar un trd con F9, pues se cambia velocidad de cpu a 1x y la demo va lenta
 (recuerda que no hace reset)
 
-
-ok-que al hacer boton derecho nuevo icono, se añada cerca de donde se ha pulsado pero sin estar encima de otro icono. y siempre que no este reordenado automatico, porque en ese caso ira siempre al final

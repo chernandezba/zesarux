@@ -28625,13 +28625,13 @@ void menu_inicio_handle_right_button_background(void)
                 int pos_y=pressed_mouse_y/zoom_y;
 
                 if (indice_nuevo_icono>=0) {
-                    zxdesktop_configurable_icons_list[indice_nuevo_icono].pos_x=pos_x;
-                    zxdesktop_configurable_icons_list[indice_nuevo_icono].pos_y=pos_y;
+                    zxvision_set_configurable_icon_position(indice_nuevo_icono,pos_x,pos_y);
+
+                    //Asignar posicion automatica si conviene. Nota: eso ya se habra hecho en menu_zxdesktop_add_configurable_icons() si es que hay activado posicion automatica,
+                    //y si no, se asignará la del mouse
+                    zxvision_reorder_configurable_icons_if_auto();
                 }
 
-                //Asignar posicion automatica si conviene. Nota: eso ya se habra hecho en menu_zxdesktop_add_configurable_icons() si es que hay activado posicion automatica,
-                //y si no, se asignará la del mouse
-                zxvision_reorder_configurable_icons_if_auto();
             break;
 
             case 2:
