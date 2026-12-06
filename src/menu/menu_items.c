@@ -48703,10 +48703,10 @@ void menu_smartload(MENU_ITEM_PARAMETERS)
 
     char *filtros[]={
         "63", "80", "81", "ace","ay",   "bin",  "cas","cdt",
-        "col","dck","dsk","epr","eprom","flash","m3u","nex","o",
-        "p",  "p81", "pok","pzx","rom","rwa",  "rzx",  "scl", "scr",
+        "col","dck","dsk","epr","eprom","flash","m3u", "mdr", "nex","o",
+        "p",  "p81", "pok","pzx","rmd", "rom","rwa",  "rzx",  "scl", "scr",
         "sg", "smp","sms","sna","snx","sp",   "spg",  "tap",
-        "trd", "mdr", "rmd", "tzx","wav","z80","z81","zmenu",
+        "trd", "tzx","wav","z80","z81","zmenu",
         "zsf","zx", 0
     };
 
