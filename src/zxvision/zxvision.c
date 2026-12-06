@@ -28385,7 +28385,7 @@ void menu_inicio_handle_lower_icon_presses(void)
 
 }
 
-void menu_zxdesktop_add_direct_smartload(void)
+int menu_zxdesktop_add_direct_smartload(void)
 {
     //Los mismos que smartload
 
@@ -28480,6 +28480,8 @@ void menu_zxdesktop_add_direct_smartload(void)
 
     }
 
+    int indice_icono=-1;
+
 
 
     char ruta_a_archivo[PATH_MAX];
@@ -28540,7 +28542,7 @@ void menu_zxdesktop_add_direct_smartload(void)
         }
 
 
-        int indice_icono=zxvision_add_configurable_icon_by_id_action(id_funcion);
+        indice_icono=zxvision_add_configurable_icon_by_id_action(id_funcion);
 
         if (indice_icono>=0) {
             //Indicarle la ruta al snapshot
@@ -28557,6 +28559,8 @@ void menu_zxdesktop_add_direct_smartload(void)
 
 
     }
+
+    return indice_icono;
 
 
 }
@@ -28618,13 +28622,15 @@ void menu_inicio_handle_right_button_background(void)
 
 
             case 1:
-                indice_nuevo_icono=menu_zxdesktop_add_configurable_icons(0);
-
-                //Ajustar posicion x,y a la indicada por el mouse
-                int pos_x=pressed_mouse_x/zoom_x;
-                int pos_y=pressed_mouse_y/zoom_y;
+            case 2:
+                if (opcion==1) indice_nuevo_icono=menu_zxdesktop_add_configurable_icons(0);
+                else indice_nuevo_icono=menu_zxdesktop_add_direct_smartload();
 
                 if (indice_nuevo_icono>=0) {
+                    //Ajustar posicion x,y a la indicada por el mouse
+                    int pos_x=pressed_mouse_x/zoom_x;
+                    int pos_y=pressed_mouse_y/zoom_y;
+
                     zxvision_set_configurable_icon_position(indice_nuevo_icono,pos_x,pos_y);
 
                     //Asignar posicion automatica si conviene. Nota: eso ya se habra hecho en menu_zxdesktop_add_configurable_icons() si es que hay activado posicion automatica,
@@ -28632,10 +28638,6 @@ void menu_inicio_handle_right_button_background(void)
                     zxvision_reorder_configurable_icons_if_auto();
                 }
 
-            break;
-
-            case 2:
-                menu_zxdesktop_add_direct_smartload();
             break;
 
             case 3:
