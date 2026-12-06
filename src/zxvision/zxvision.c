@@ -28398,6 +28398,26 @@ int menu_zxdesktop_add_direct_smartload(void)
         "zsf", "zx", 0
     };
 
+    //En el caso de estar en maquina QL, cambiamos todos los filtros por estos. Esto es el mismo comportamiento que smartload
+    if (MACHINE_IS_QL) {
+        filtros[0]="^boot";
+        filtros[1]="exe";
+        filtros[2]="exec";
+        filtros[3]="boot";
+        filtros[4]="_exe";
+        filtros[5]="_exec";
+        filtros[6]="_boot";
+        filtros[7]="_bas";
+        filtros[8]="bas";
+        filtros[9]="_scr";
+        filtros[10]="scr";
+        filtros[11]="mdv";
+        filtros[12]="img";
+        filtros[13]="win";
+
+        filtros[14]=0;
+    }
+
 
     //guardamos directorio actual
     char directorio_actual[PATH_MAX];

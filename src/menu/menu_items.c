@@ -48710,7 +48710,7 @@ void menu_smartload(MENU_ITEM_PARAMETERS)
         "zsf","zx", 0
     };
 
-    //En el caso de tener maquina QL, cambiamos todos los filtros por estos
+    //En el caso de estar en maquina QL, cambiamos todos los filtros por estos
     if (MACHINE_IS_QL) {
         filtros[0]="^boot";
         filtros[1]="exe";
