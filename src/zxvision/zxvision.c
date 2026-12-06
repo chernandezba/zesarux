@@ -28389,21 +28389,21 @@ int menu_zxdesktop_add_direct_smartload(void)
 {
     //Los mismos que smartload
 
-        char *filtros[40];
+    char *filtros[40];
 
-        filtros[0]="zx";
-        filtros[1]="sp";
-        filtros[2]="z80";
-        filtros[3]="sna";
+    filtros[0]="zx";
+    filtros[1]="sp";
+    filtros[2]="z80";
+    filtros[3]="sna";
 
-        filtros[4]="o";
-        filtros[5]="p";
-        filtros[6]="80";
-        filtros[7]="81";
+    filtros[4]="o";
+    filtros[5]="p";
+    filtros[6]="80";
+    filtros[7]="81";
     filtros[8]="z81";
 
-        filtros[9]="tzx";
-        filtros[10]="tap";
+    filtros[9]="tzx";
+    filtros[10]="tap";
 
     filtros[11]="rwa";
     filtros[12]="smp";
