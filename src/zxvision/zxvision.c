@@ -28389,74 +28389,14 @@ int menu_zxdesktop_add_direct_smartload(void)
 {
     //Los mismos que smartload
 
-    char *filtros[40];
-
-    filtros[0]="zx";
-    filtros[1]="sp";
-    filtros[2]="z80";
-    filtros[3]="sna";
-
-    filtros[4]="o";
-    filtros[5]="p";
-    filtros[6]="80";
-    filtros[7]="81";
-    filtros[8]="z81";
-
-    filtros[9]="tzx";
-    filtros[10]="tap";
-
-    filtros[11]="rwa";
-    filtros[12]="smp";
-    filtros[13]="wav";
-
-    filtros[14]="epr";
-    filtros[15]="63";
-    filtros[16]="eprom";
-    filtros[17]="flash";
-
-    filtros[18]="ace";
-
-    filtros[19]="dck";
-
-    filtros[20]="cdt";
-
-    filtros[21]="ay";
-
-    filtros[22]="scr";
-
-    filtros[23]="rzx";
-
-    filtros[24]="zsf";
-
-    filtros[25]="spg";
-
-    filtros[26]="trd";
-
-    filtros[27]="nex";
-
-    filtros[28]="dsk";
-
-    filtros[29]="pzx";
-
-    filtros[30]="rom";
-
-    filtros[31]="col";
-
-    filtros[32]="sg";
-
-    filtros[33]="cas";
-
-    filtros[34]="snx";
-
-    filtros[35]="sms";
-
-    filtros[36]="bin";
-
-    filtros[37]="p81";
-
-    filtros[38]="m3u";
-
-    filtros[39]=0;
+    char *filtros[]={
+        "63", "80", "81", "ace", "ay", "bin", "cas", "cdt",
+        "col", "dck", "dsk", "epr", "eprom", "flash", "m3u", "nex", "o",
+        "p", "p81", "pzx", "rom", "rwa", "rzx", "scr",
+        "sg", "smp", "sms", "sna", "snx", "sp", "spg", "tap",
+        "trd", "tzx", "wav", "z80", "z81",
+        "zsf", "zx", 0
+    };
 
 
     //guardamos directorio actual
