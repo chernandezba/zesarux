@@ -48702,12 +48702,12 @@ void menu_smartload(MENU_ITEM_PARAMETERS)
     menu_first_aid("smartload");
 
     char *filtros[]={
-        "63", "80", "81", "ace","ay",   "bin",  "cas","cdt",
-        "col","dck","dsk","epr","eprom","flash","m3u", "mdr", "nex","o",
-        "p",  "p81", "pok","pzx","rmd", "rom","rwa",  "rzx",  "scl", "scr",
-        "sg", "smp","sms","sna","snx","sp",   "spg",  "tap",
-        "trd", "tzx","wav","z80","z81","zmenu",
-        "zsf","zx", 0
+        "63", "80", "81", "ace", "ay", "bin", "cas", "cdt",
+        "col", "dck", "dsk", "epr", "eprom", "flash", "m3u", "mdr", "nex", "o",
+        "p", "p81", "pok", "pzx", "rmd", "rom", "rwa", "rzx", "scl", "scr",
+        "sg", "smp", "sms", "sna", "snx", "sp", "spg", "tap",
+        "trd", "tzx", "wav", "z80", "z81", "zmenu",
+        "zsf", "zx", 0
     };
 
     //En el caso de estar en maquina QL, cambiamos todos los filtros por estos
