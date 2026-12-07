@@ -100,6 +100,7 @@ z80_byte vg93_read_port(z80_int port)
 
         case 0x1f: {
             z80_byte status=vg93_error;
+            if (!trd_enabled.v) status |= 0x80; // Sin disco: NOT READY.
             if (vg93_read_active) status |= 0x03;
             else if (vg93_type1) {
                 vg93_index ^=2;
@@ -169,7 +170,11 @@ void vg93_write_port(z80_int port,z80_byte value)
             vg93_type1=(value & 0x80)==0;
 
             if ((value & 0xf0)==0x80 || (value & 0xf0)==0x90) {
-                if (vg93_sector>=1 && vg93_sector<=16 &&
+                if (!trd_enabled.v) {
+                    // La controladora responde, pero no inicia una lectura sin disco.
+                    vg93_intrq=1;
+                }
+                else if (vg93_sector>=1 && vg93_sector<=16 &&
                     vg93_track<80 && (vg93_system & 3)==0) {
                     vg93_read_active=1;
                 }
