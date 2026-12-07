@@ -7523,10 +7523,12 @@ z80_byte lee_puerto_spectrum_no_time(z80_byte puerto_h,z80_byte puerto_l)
         //Kempston en zxuno, cuando no esta seleccionado kempston devolver 0 en vez de FF o si no, la bios no funciona
         if (MACHINE_IS_ZXUNO) return 0;
 
-        // El menu nmi de Scorpion gmx lee Kempston aunque no se haya seleccionado en el menú.
-        // Y otros programas (como gsound) asumen kempston conectado siempre
-        // Los 3 modelos de scorpion tienen kempston en placa
-        if (MACHINE_IS_SCORPION) return 0;
+        // La ROM Turbo+ comprueba D5-D7 de 1Fh al entrar en 128 TR-DOS.
+        // Sin joystick seleccionado, los cinco botones quedan a cero.
+        if (MACHINE_IS_SCORPION_ZS_256 || MACHINE_IS_SCORPION_ZS_256_TURBO_PLUS) return 0xe0;
+
+        // El monitor de GMX necesita los cinco botones a cero en reposo.
+        if (MACHINE_IS_SCORPION_GMX) return 0;
 
         //Los juegos: alteregobeta, xnx, y todos los de los mojon twins, leen el joystick kempston
         //Si retorno el valor del bus idle, esos juegos se saltan los menus , como si hubiese tecla pulsada
