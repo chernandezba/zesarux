@@ -526,6 +526,8 @@ int betadisk_get_offset_tracksectorbyte(int pista, int sector, int byte_en_secto
 
 z80_byte betadisk_get_byte_disk(int pista, int sector, int byte_en_sector)
 {
+	// La controladora puede seguir leyendo después de expulsar el disco.
+	if (!trd_enabled.v || trd_memory_pointer==NULL) return 0xff;
 
 	int offset=betadisk_get_offset_tracksectorbyte(pista,sector,byte_en_sector);
 	if (offset<0) return 0;
@@ -538,7 +540,7 @@ z80_byte betadisk_get_byte_disk(int pista, int sector, int byte_en_sector)
 
 void betadisk_put_byte_disk(int pista, int sector, int byte_en_sector,z80_byte byte_a_escribir)
 {
-
+	if (!trd_enabled.v || trd_memory_pointer==NULL) return;
 
 	int offset=betadisk_get_offset_tracksectorbyte(pista,sector,byte_en_sector);
     if (offset<0) return;
@@ -781,6 +783,7 @@ void trd_disable(void)
     debug_printf (VERBOSE_INFO,"Disabling trd");
     trd_enabled.v=0;
     free(trd_memory_pointer);
+    trd_memory_pointer=NULL;
 
 
 }
