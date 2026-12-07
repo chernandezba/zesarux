@@ -670,6 +670,12 @@ static int scorpion_trdos_read_sector_rom_matches(void)
 
 z80_byte fetch_opcode_scorpion(void)
 {
+    // En temporización Scorpion a velocidad normal cada M1 se alinea a un T par.
+    if ((MACHINE_IS_SCORPION_ZS_256 ||
+         ((MACHINE_IS_SCORPION_ZS_256_TURBO_PLUS ||
+           (MACHINE_IS_SCORPION_GMX && !scorpion_gmx_uses_pentagon_timing())) &&
+          cpu_turbo_speed==1)) &&
+        (t_estados & 1)) t_estados++;
 
     scorpion_trdos_update(reg_pc);
     if (scorpion_trdos_is_active() && trd_enabled.v && reg_pc==0x2f1b) {
