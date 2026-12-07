@@ -7519,7 +7519,9 @@ z80_byte lee_puerto_spectrum_no_time(z80_byte puerto_h,z80_byte puerto_l)
             return get_kempston_value();
         }
 
-        //Máquinas que tienen kempston "de serie", si está deshabilitado en ZEsarUX, debe retornar 0 en vez del valor de bus idle
+        //Máquinas que tienen kempston "de serie", si está deshabilitado en ZEsarUX,
+        //deben retornar valor de "no hay boton ni direccion pulsada" en vez del valor de bus idle
+
         //Kempston en zxuno, cuando no esta seleccionado kempston devolver 0 en vez de FF o si no, la bios no funciona
         if (MACHINE_IS_ZXUNO) return 0;
 
