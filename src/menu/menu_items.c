@@ -50024,6 +50024,42 @@ static int menu_extra_apps_read_key(void *window)
     return zxvision_read_keyboard();
 }
 
+//Ofrece al parser datos del vídeo emulado y la posición del ratón sin exponer estructuras internas.
+static long menu_extra_apps_screen_query(int query,int x,int y)
+{
+    int width=rainbow_buffer_current_width;
+    int height=rainbow_buffer_current_height;
+
+    if (query==EXTRA_APPS_SCREEN_REALVIDEO) return rainbow_enabled.v ? -1 : 0;
+    if (query==EXTRA_APPS_SCREEN_MOUSE_X) return screen_rainbow_effect_get_mouse_x();
+    if (query==EXTRA_APPS_SCREEN_MOUSE_Y) return screen_rainbow_effect_get_mouse_y();
+
+    //El buffer solo representa la imagen emulada cuando RealVideo está activo.
+    if (!rainbow_enabled.v || rainbow_buffer==NULL) return -1;
+
+    if (query==EXTRA_APPS_SCREEN_PIXEL) {
+        if (x<0 || y<0 || x>=width || y>=height) return -1;
+        return rainbow_buffer[y*width+x];
+    }
+
+    //La paleta activa contiene los valores RGB que llegan al controlador de vídeo.
+    if (query==EXTRA_APPS_SCREEN_RGB && x>=0 && x<EMULATOR_TOTAL_PALETTE_COLOURS)
+        return spectrum_colortable[x] & 0xFFFFFF;
+
+    return -1;
+}
+
+//Amplía un índice de paleta en la ventana de la app, respetando sus límites visibles.
+static void menu_extra_apps_draw_palette_rect(void *window,int x,int y,int width,int height,int color)
+{
+    int px,py;
+
+    if (color>=EMULATOR_TOTAL_PALETTE_COLOURS) return;
+    for (py=0;py<height;py++)
+        for (px=0;px<width;px++)
+            zxvision_putpixel((zxvision_window *)window,x+px,y+py,color);
+}
+
 //Ejecuta una entrada y detiene solo la app que falle.
 static void menu_extra_apps_call(menu_extra_app_instance *instance,const char *entry,int key)
 {
@@ -50217,6 +50253,8 @@ void menu_extra_apps_load(MENU_ITEM_PARAMETERS)
     extra_apps_forth_set_tone_callback(forth,audio_menu_tone_generator_play_freq);
     extra_apps_forth_set_tone_active_callback(forth,menu_extra_apps_tone_active);
     extra_apps_forth_set_key_callback(forth,menu_extra_apps_read_key);
+    extra_apps_forth_set_screen_query_callback(forth,menu_extra_apps_screen_query);
+    extra_apps_forth_set_palette_rect_callback(forth,menu_extra_apps_draw_palette_rect);
 
     //Ejecutar las instrucciones principales de la aplicación compilada.
     if (extra_apps_forth_run(forth)!=0) {

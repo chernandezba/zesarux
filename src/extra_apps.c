@@ -48,7 +48,9 @@ typedef enum {
     OP_STORE=28, OP_KEY=29, OP_FRAME=30, OP_CHAR=31, OP_PIXEL=32,
     OP_TEXT=33, OP_RANDOM=34, OP_LINE=35, OP_RECT=36, OP_TONE=37,
     OP_STRING_CHAR=38, OP_TONE_ACTIVE=39, OP_KEY_HELD=40,
-    OP_KEY_NO_REPEAT=41, OP_COUNT=42
+    OP_KEY_NO_REPEAT=41, OP_REALVIDEO=42, OP_MOUSE_X=43,
+    OP_MOUSE_Y=44, OP_SCREEN_PIXEL=45, OP_SCREEN_RGB=46,
+    OP_WINDOW_PALETTE_RECT=47, OP_COUNT=48
 } forth_opcode;
 
 /* El texto se conserva para los literales de cadena y los diagnósticos. */
@@ -86,6 +88,8 @@ struct extra_apps_forth {
     extra_apps_play_tone play_tone;
     extra_apps_tone_active tone_active;
     extra_apps_read_key read_key;
+    extra_apps_screen_query screen_query;
+    extra_apps_draw_palette_rect draw_palette_rect;
     int binary_loaded;
     int entry[4];
 };
@@ -101,7 +105,11 @@ static const struct { const char *name; forth_opcode opcode; } forth_primitives[
     {"WINDOW-CHAR", OP_CHAR}, {"WINDOW-PIXEL", OP_PIXEL}, {"WINDOW-TEXT", OP_TEXT},
     {"WINDOW-LINE", OP_LINE}, {"WINDOW-RECT", OP_RECT},
     {"RANDOM", OP_RANDOM}, {"TONE", OP_TONE}, {"TONE-ACTIVE", OP_TONE_ACTIVE},
-    {"STRING-CHAR", OP_STRING_CHAR}
+    {"STRING-CHAR", OP_STRING_CHAR},
+    {"REALVIDEO", OP_REALVIDEO}, {"MOUSE-X", OP_MOUSE_X},
+    {"MOUSE-Y", OP_MOUSE_Y}, {"SCREEN-PIXEL", OP_SCREEN_PIXEL},
+    {"SCREEN-RGB", OP_SCREEN_RGB},
+    {"WINDOW-PALETTE-RECT", OP_WINDOW_PALETTE_RECT}
 };
 
 /* Registra un error con la línea del token que lo produjo. */
@@ -824,6 +832,43 @@ static int forth_execute(extra_apps_forth *f, size_t start, size_t end, int dept
                 f->key_no_repeat=1;
                 break;
             case OP_FRAME: if (forth_push(f, pc, (long)f->frame)) return -1; break;
+            case OP_REALVIDEO:
+            case OP_MOUSE_X:
+            case OP_MOUSE_Y:
+                /* Consultar el estado de vídeo o la posición del ratón sin conocer ZEsarUX. */
+                a=t->opcode==OP_REALVIDEO ? EXTRA_APPS_SCREEN_REALVIDEO :
+                  t->opcode==OP_MOUSE_X ? EXTRA_APPS_SCREEN_MOUSE_X : EXTRA_APPS_SCREEN_MOUSE_Y;
+                if (forth_push(f,pc,f->screen_query ? f->screen_query((int)a,0,0) :
+                    (t->opcode==OP_REALVIDEO ? 0 : -1))) return -1;
+                break;
+            case OP_SCREEN_PIXEL:
+                /* Consumir las coordenadas y devolver el índice de paleta o -1. */
+                if (forth_need(f,pc,2)) return -1;
+                b=f->stack[--f->sp];
+                a=f->stack[f->sp-1];
+                f->stack[f->sp-1]=f->screen_query && a>=0 && a<=INT_MAX &&
+                    b>=0 && b<=INT_MAX ?
+                    f->screen_query(EXTRA_APPS_SCREEN_PIXEL,(int)a,(int)b) : -1;
+                break;
+            case OP_SCREEN_RGB:
+                /* Traducir un índice de paleta a RGB de 24 bits. */
+                if (forth_need(f,pc,1)) return -1;
+                a=f->stack[f->sp-1];
+                f->stack[f->sp-1]=f->screen_query && a>=0 && a<=INT_MAX ?
+                    f->screen_query(EXTRA_APPS_SCREEN_RGB,(int)a,0) : -1;
+                break;
+            case OP_WINDOW_PALETTE_RECT:
+                /* Dibujar una muestra con el índice de paleta original. */
+                if (forth_need(f,pc,5)) return -1;
+                for (k=4;k>=0;k--) args[k]=f->stack[--f->sp];
+                if (args[0]<0 || args[0]>4096 || args[1]<0 || args[1]>4096 ||
+                    args[2]<1 || args[3]<1 ||
+                    args[2]>256 || args[3]>256 || args[4]<0 || args[4]>65535)
+                    return forth_error(f,pc,"muestra de color fuera de rango");
+                if (f->draw_palette_rect)
+                    f->draw_palette_rect(f->window,(int)args[0],(int)args[1],
+                        (int)args[2],(int)args[3],(int)args[4]);
+                break;
             case OP_RANDOM:
                 if (forth_need(f, pc, 1)) return -1;
 
@@ -1024,6 +1069,18 @@ void extra_apps_forth_set_tone_active_callback(extra_apps_forth *f,extra_apps_to
 void extra_apps_forth_set_key_callback(extra_apps_forth *f,extra_apps_read_key callback)
 {
     if (f) f->read_key=callback;
+}
+
+/* Asocia las consultas de vídeo y ratón del anfitrión. */
+void extra_apps_forth_set_screen_query_callback(extra_apps_forth *f,extra_apps_screen_query callback)
+{
+    if (f) f->screen_query=callback;
+}
+
+/* Asocia el dibujo de muestras de cualquier índice de la paleta. */
+void extra_apps_forth_set_palette_rect_callback(extra_apps_forth *f,extra_apps_draw_palette_rect callback)
+{
+    if (f) f->draw_palette_rect=callback;
 }
 
 /* Devuelve el nombre público almacenado en el fuente o binario. */

@@ -29,6 +29,10 @@ extern z80_int *screen_rainbow_effects(z80_int *puntero,int ancho,int alto);
 
 extern z80_int *new_fx_rainbow_buffer;
 
+/* Coordenadas del ratón sobre el rainbow buffer, con pantalla acoplada o en ventana. */
+extern int screen_rainbow_effect_get_mouse_x(void);
+extern int screen_rainbow_effect_get_mouse_y(void);
+
 
 enum SCREEN_REDUCTIONS {
 //    SCREEN_REDUCE_NONE,

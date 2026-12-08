@@ -39,6 +39,12 @@ typedef void (*extra_apps_draw_pixel)(void *window, int x, int y, int color);
 typedef void (*extra_apps_play_tone)(int frequency, int duration);
 typedef int (*extra_apps_tone_active)(void);
 typedef int (*extra_apps_read_key)(void *window);
+/* Consultas de pantalla del anfitrión; los valores negativos indican que no hay dato. */
+enum { EXTRA_APPS_SCREEN_REALVIDEO=0, EXTRA_APPS_SCREEN_MOUSE_X=1,
+       EXTRA_APPS_SCREEN_MOUSE_Y=2, EXTRA_APPS_SCREEN_PIXEL=3,
+       EXTRA_APPS_SCREEN_RGB=4 };
+typedef long (*extra_apps_screen_query)(int query, int x, int y);
+typedef void (*extra_apps_draw_palette_rect)(void *window,int x,int y,int width,int height,int color);
 
 /* Devuelve NULL si el archivo no se puede cargar o tokenizar. */
 extern extra_apps_forth *extra_apps_forth_load(const char *path);
@@ -69,6 +75,8 @@ extern void extra_apps_forth_set_tone_callback(extra_apps_forth *forth, extra_ap
 extern void extra_apps_forth_set_tone_active_callback(extra_apps_forth *forth, extra_apps_tone_active callback);
 /* Consulta la tecla actualmente pulsada sin esperar a que se libere. */
 extern void extra_apps_forth_set_key_callback(extra_apps_forth *forth, extra_apps_read_key callback);
+extern void extra_apps_forth_set_screen_query_callback(extra_apps_forth *forth, extra_apps_screen_query callback);
+extern void extra_apps_forth_set_palette_rect_callback(extra_apps_forth *forth, extra_apps_draw_palette_rect callback);
 extern const char *extra_apps_forth_error(const extra_apps_forth *forth);
 extern void extra_apps_forth_free(extra_apps_forth *forth);
 
