@@ -328,7 +328,7 @@ Pero en baseconf si por ejemplo esta ejecutandose una demo (a 2x) al insertar un
 (recuerda que no hace reset)
 
 
--probar en los 3 modelos de scorpion:
+ok -probar en los 3 modelos de scorpion:
 * menu nmi emulando o no kempston
 * 128 tr-dos emulando o no kempston
 * juegos/demos que usan kempston, como gsound, emulando o no kempston
