@@ -50,7 +50,10 @@ typedef enum {
     OP_STRING_CHAR=38, OP_TONE_ACTIVE=39, OP_KEY_HELD=40,
     OP_KEY_NO_REPEAT=41, OP_REALVIDEO=42, OP_MOUSE_X=43,
     OP_MOUSE_Y=44, OP_SCREEN_PIXEL=45, OP_SCREEN_RGB=46,
-    OP_WINDOW_PALETTE_RECT=47, OP_COUNT=48
+    OP_WINDOW_PALETTE_RECT=47, OP_SCREEN_HISTOGRAM=48,
+    OP_SCREEN_HISTOGRAM_RGB=49, OP_SCREEN_HISTOGRAM_COUNT=50,
+    OP_SCREEN_HISTOGRAM_PALETTE=51, OP_SCREEN_HISTOGRAM_OTHER=52,
+    OP_COUNT=53
 } forth_opcode;
 
 /* El texto se conserva para los literales de cadena y los diagnósticos. */
@@ -109,7 +112,12 @@ static const struct { const char *name; forth_opcode opcode; } forth_primitives[
     {"REALVIDEO", OP_REALVIDEO}, {"MOUSE-X", OP_MOUSE_X},
     {"MOUSE-Y", OP_MOUSE_Y}, {"SCREEN-PIXEL", OP_SCREEN_PIXEL},
     {"SCREEN-RGB", OP_SCREEN_RGB},
-    {"WINDOW-PALETTE-RECT", OP_WINDOW_PALETTE_RECT}
+    {"WINDOW-PALETTE-RECT", OP_WINDOW_PALETTE_RECT},
+    {"SCREEN-HISTOGRAM", OP_SCREEN_HISTOGRAM},
+    {"SCREEN-HISTOGRAM-RGB", OP_SCREEN_HISTOGRAM_RGB},
+    {"SCREEN-HISTOGRAM-COUNT", OP_SCREEN_HISTOGRAM_COUNT},
+    {"SCREEN-HISTOGRAM-PALETTE", OP_SCREEN_HISTOGRAM_PALETTE},
+    {"SCREEN-HISTOGRAM-OTHER", OP_SCREEN_HISTOGRAM_OTHER}
 };
 
 /* Registra un error con la línea del token que lo produjo. */
@@ -856,6 +864,25 @@ static int forth_execute(extra_apps_forth *f, size_t start, size_t end, int dept
                 a=f->stack[f->sp-1];
                 f->stack[f->sp-1]=f->screen_query && a>=0 && a<=INT_MAX ?
                     f->screen_query(EXTRA_APPS_SCREEN_RGB,(int)a,0) : -1;
+                break;
+            case OP_SCREEN_HISTOGRAM:
+            case OP_SCREEN_HISTOGRAM_OTHER:
+                /* Pedir un recuento completo o los píxeles fuera de los colores principales. */
+                a=t->opcode==OP_SCREEN_HISTOGRAM ? EXTRA_APPS_SCREEN_HISTOGRAM :
+                    EXTRA_APPS_SCREEN_HISTOGRAM_OTHER;
+                if (forth_push(f,pc,f->screen_query ? f->screen_query((int)a,0,0) : -1)) return -1;
+                break;
+            case OP_SCREEN_HISTOGRAM_RGB:
+            case OP_SCREEN_HISTOGRAM_COUNT:
+            case OP_SCREEN_HISTOGRAM_PALETTE:
+                /* Consultar una entrada ordenada del histograma sin acceder al vídeo desde el parser. */
+                if (forth_need(f,pc,1)) return -1;
+                a=f->stack[f->sp-1];
+                b=t->opcode==OP_SCREEN_HISTOGRAM_RGB ? EXTRA_APPS_SCREEN_HISTOGRAM_RGB :
+                    t->opcode==OP_SCREEN_HISTOGRAM_COUNT ? EXTRA_APPS_SCREEN_HISTOGRAM_COUNT :
+                    EXTRA_APPS_SCREEN_HISTOGRAM_PALETTE;
+                f->stack[f->sp-1]=f->screen_query && a>=0 && a<EXTRA_APPS_HISTOGRAM_TOP_COLORS ?
+                    f->screen_query((int)b,(int)a,0) : -1;
                 break;
             case OP_WINDOW_PALETTE_RECT:
                 /* Dibujar una muestra con el índice de paleta original. */

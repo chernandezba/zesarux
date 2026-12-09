@@ -50024,6 +50024,81 @@ static int menu_extra_apps_read_key(void *window)
     return zxvision_read_keyboard();
 }
 
+//Agrupa por RGB los píxeles de la pantalla emulada para un histograma exacto.
+#define EXTRA_APPS_HISTOGRAM_BUCKETS 131071
+typedef struct {
+    unsigned int rgb;
+    unsigned int count;
+    int palette;
+    unsigned char used;
+} menu_extra_apps_histogram_entry;
+
+static menu_extra_apps_histogram_entry menu_extra_apps_histogram_table[EXTRA_APPS_HISTOGRAM_BUCKETS];
+static menu_extra_apps_histogram_entry menu_extra_apps_histogram_top[EXTRA_APPS_HISTOGRAM_TOP_COLORS];
+static long menu_extra_apps_histogram_total=0;
+static long menu_extra_apps_histogram_other=0;
+
+//Cuenta todos los píxeles válidos y conserva los ocho colores RGB más frecuentes.
+static long menu_extra_apps_histogram_refresh(void)
+{
+    int width=rainbow_buffer_current_width;
+    int height=rainbow_buffer_current_height;
+    size_t i,pixels=(size_t)width*(size_t)height;
+    int rank;
+
+    memset(menu_extra_apps_histogram_table,0,sizeof(menu_extra_apps_histogram_table));
+    memset(menu_extra_apps_histogram_top,0,sizeof(menu_extra_apps_histogram_top));
+    menu_extra_apps_histogram_total=0;
+    menu_extra_apps_histogram_other=0;
+
+    //El índice del rainbow buffer se convierte al RGB de la paleta activa.
+    for (i=0;i<pixels;i++) {
+        int palette=rainbow_buffer[i];
+        unsigned int rgb;
+        size_t slot;
+        menu_extra_apps_histogram_entry *entry;
+
+        if (palette<0 || palette>=EMULATOR_TOTAL_PALETTE_COLOURS) continue;
+        rgb=(unsigned int)spectrum_colortable[palette]&0xFFFFFFU;
+        slot=((unsigned int)(rgb*2654435761U))%EXTRA_APPS_HISTOGRAM_BUCKETS;
+        while (menu_extra_apps_histogram_table[slot].used &&
+            menu_extra_apps_histogram_table[slot].rgb!=rgb)
+            slot=(slot+1)%EXTRA_APPS_HISTOGRAM_BUCKETS;
+
+        entry=&menu_extra_apps_histogram_table[slot];
+        if (!entry->used) {
+            entry->used=1;
+            entry->rgb=rgb;
+            entry->palette=palette;
+        }
+        entry->count++;
+        menu_extra_apps_histogram_total++;
+    }
+
+    //Ordenar los máximos; el resto se suma como otros píxeles.
+    for (i=0;i<EXTRA_APPS_HISTOGRAM_BUCKETS;i++) {
+        menu_extra_apps_histogram_entry entry=menu_extra_apps_histogram_table[i];
+
+        if (!entry.used) continue;
+        for (rank=0;rank<EXTRA_APPS_HISTOGRAM_TOP_COLORS;rank++) {
+            if (entry.count>menu_extra_apps_histogram_top[rank].count) {
+                if (rank<EXTRA_APPS_HISTOGRAM_TOP_COLORS-1)
+                    memmove(&menu_extra_apps_histogram_top[rank+1],
+                        &menu_extra_apps_histogram_top[rank],
+                        (EXTRA_APPS_HISTOGRAM_TOP_COLORS-1-rank)*sizeof(entry));
+                menu_extra_apps_histogram_top[rank]=entry;
+                break;
+            }
+        }
+    }
+
+    menu_extra_apps_histogram_other=menu_extra_apps_histogram_total;
+    for (rank=0;rank<EXTRA_APPS_HISTOGRAM_TOP_COLORS;rank++)
+        menu_extra_apps_histogram_other-=menu_extra_apps_histogram_top[rank].count;
+
+    return menu_extra_apps_histogram_total;
+}
+
 //Ofrece al parser datos del vídeo emulado y la posición del ratón sin exponer estructuras internas.
 static long menu_extra_apps_screen_query(int query,int x,int y)
 {
@@ -50046,18 +50121,32 @@ static long menu_extra_apps_screen_query(int query,int x,int y)
     if (query==EXTRA_APPS_SCREEN_RGB && x>=0 && x<EMULATOR_TOTAL_PALETTE_COLOURS)
         return spectrum_colortable[x] & 0xFFFFFF;
 
+    if (query==EXTRA_APPS_SCREEN_HISTOGRAM) return menu_extra_apps_histogram_refresh();
+    if (query==EXTRA_APPS_SCREEN_HISTOGRAM_OTHER) return menu_extra_apps_histogram_other;
+    if (x>=0 && x<EXTRA_APPS_HISTOGRAM_TOP_COLORS) {
+        if (query==EXTRA_APPS_SCREEN_HISTOGRAM_RGB)
+            return menu_extra_apps_histogram_top[x].count ? menu_extra_apps_histogram_top[x].rgb : -1;
+        if (query==EXTRA_APPS_SCREEN_HISTOGRAM_COUNT)
+            return menu_extra_apps_histogram_top[x].count;
+        if (query==EXTRA_APPS_SCREEN_HISTOGRAM_PALETTE)
+            return menu_extra_apps_histogram_top[x].count ? menu_extra_apps_histogram_top[x].palette : -1;
+    }
+
     return -1;
 }
 
 //Amplía un índice de paleta en la ventana de la app, respetando sus límites visibles.
 static void menu_extra_apps_draw_palette_rect(void *window,int x,int y,int width,int height,int color)
 {
+    zxvision_window *w=(zxvision_window *)window;
     int px,py;
 
-    if (color>=EMULATOR_TOTAL_PALETTE_COLOURS) return;
+    //El índice reservado permite borrar píxeles usando el fondo del tema actual.
+    if (color==EXTRA_APPS_PALETTE_WINDOW_BACKGROUND) color=w->default_paper;
+    if (color<0 || color>=EMULATOR_TOTAL_PALETTE_COLOURS) return;
     for (py=0;py<height;py++)
         for (px=0;px<width;px++)
-            zxvision_putpixel((zxvision_window *)window,x+px,y+py,color);
+            zxvision_putpixel(w,x+px,y+py,color);
 }
 
 //Ejecuta una entrada y detiene solo la app que falle.

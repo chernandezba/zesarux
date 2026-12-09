@@ -29,6 +29,9 @@
 #define EXTRA_APPS_VARIABLE_CELLS 512
 #define EXTRA_APPS_BINARY_FORMAT_VERSION 1
 #define EXTRA_APPS_PARSER_VERSION 1
+#define EXTRA_APPS_HISTOGRAM_TOP_COLORS 16
+/* Índice reservado para pintar con el color de fondo actual de la ventana. */
+#define EXTRA_APPS_PALETTE_WINDOW_BACKGROUND 65535
 
 typedef struct extra_apps_forth extra_apps_forth;
 
@@ -42,7 +45,9 @@ typedef int (*extra_apps_read_key)(void *window);
 /* Consultas de pantalla del anfitrión; los valores negativos indican que no hay dato. */
 enum { EXTRA_APPS_SCREEN_REALVIDEO=0, EXTRA_APPS_SCREEN_MOUSE_X=1,
        EXTRA_APPS_SCREEN_MOUSE_Y=2, EXTRA_APPS_SCREEN_PIXEL=3,
-       EXTRA_APPS_SCREEN_RGB=4 };
+       EXTRA_APPS_SCREEN_RGB=4, EXTRA_APPS_SCREEN_HISTOGRAM=5,
+       EXTRA_APPS_SCREEN_HISTOGRAM_RGB=6, EXTRA_APPS_SCREEN_HISTOGRAM_COUNT=7,
+       EXTRA_APPS_SCREEN_HISTOGRAM_PALETTE=8, EXTRA_APPS_SCREEN_HISTOGRAM_OTHER=9 };
 typedef long (*extra_apps_screen_query)(int query, int x, int y);
 typedef void (*extra_apps_draw_palette_rect)(void *window,int x,int y,int width,int height,int color);
 
