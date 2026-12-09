@@ -328,3 +328,5 @@ Pero en baseconf si por ejemplo esta ejecutandose una demo (a 2x) al insertar un
 (recuerda que no hace reset)
 
 -al cargar una extra app, carga siempre ventana de extra apps info. no deberia hacer falta
+
+-select rom file al cambiar los filtros el selector sale arriba del todo si esta top menu
