@@ -31639,6 +31639,7 @@ void menu_machine_selection_common_items(menu_item *m,int *opcion_seleccionada)
             menu_add_item_menu_en_es_ca(m,MENU_OPCION_NORMAL,menu_custom_machine_romfile,NULL,
                 " Rom file"," Archivo rom"," Arxiu rom");
             menu_add_item_menu_sufijo_format(m,": %s",string_romfile_shown);
+            menu_add_item_menu_add_flags(m,MENU_ITEM_FLAG_GENERA_VENTANA | MENU_ITEM_FLAG_SE_CERRARA);
             menu_add_item_menu_es_avanzado(m);
 
             if (MACHINE_IS_SPECTRUM_P2A_P3) {
