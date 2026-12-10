@@ -226,8 +226,7 @@ void timex_init_memory_tables(void)
 		timex_ex_rom_mem_table[i]=timex_ex_rom_mem_table[0];
 	}
 
-	//prueba
-	//timex_dock_rom_mem_table[0]=timex_ex_rom_mem_table[0];
+
 
 
 }
