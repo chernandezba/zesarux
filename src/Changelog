@@ -69,6 +69,7 @@ Improved ZX Vision:
 - Allow to show Top Menu short menu names
 - Add to recent files/folders list when selecting a folder (for example esxdos handler directory or ql mdv)
 - Allow to click on a previous submenu
+- Allow to enable/disable restoring windows when exiting ZEsarUX
 
 Improved DAVID Desktop (formerly called ZX Desktop):
 - Allow to sort icons alphabetically

@@ -49390,6 +49390,21 @@ void menu_exit_emulator_additional_item_trigger2(void)
     save_snapshot_file_on_exit_dialog.v ^=1;
 }
 
+
+char *menu_exit_emulator_additional_item3(void)
+{
+    sprintf(menu_exit_emulator_additional_save_snapshot,
+        "[%c] %s",(menu_reopen_background_windows_on_start.v ? 'X' : ' '),menu_get_string_language("Reopen windows on start"));
+
+    return menu_exit_emulator_additional_save_snapshot;
+}
+
+
+void menu_exit_emulator_additional_item_trigger3(void)
+{
+    menu_reopen_background_windows_on_start.v ^=1;
+}
+
 void menu_exit_emulator(MENU_ITEM_PARAMETERS)
 {
 
@@ -49397,6 +49412,7 @@ void menu_exit_emulator(MENU_ITEM_PARAMETERS)
 
     //Conservar el estado anterior por si el usuario finalmente no sale
     int antes_save_configuration_file_on_exit=save_configuration_file_on_exit.v;
+    int antes_menu_reopen_background_windows_on_start=menu_reopen_background_windows_on_start.v;
 
     int salir=0;
 
@@ -49407,20 +49423,20 @@ void menu_exit_emulator(MENU_ITEM_PARAMETERS)
         //Si tiene opcion de guardado configuracion, damos opcion para que no la guarde
         if (save_configuration_file_on_exit.v) {
             if (autosave_snapshot_on_exit.v) {
-                //Permitimos no grabar config ni no grabar snapshot
+                //Permitimos no grabar config y no grabar snapshot y no restaurar ventanas
                 salir=menu_confirm_yesno_texto_additional_item(menu_get_string_language("Exit ZEsarUX"),menu_get_string_language("Sure?"),
                     menu_exit_emulator_additional_item,menu_exit_emulator_additional_item_trigger,
                     menu_exit_emulator_additional_item2,menu_exit_emulator_additional_item_trigger2,
-                    NULL,NULL
+                    menu_exit_emulator_additional_item3,menu_exit_emulator_additional_item_trigger3
                     );
             }
 
             else {
-                //Permitimos no grabar config
+                //Permitimos no grabar config y no restaurar ventanas
                 salir=menu_confirm_yesno_texto_additional_item(menu_get_string_language("Exit ZEsarUX"),menu_get_string_language("Sure?"),
                     menu_exit_emulator_additional_item,menu_exit_emulator_additional_item_trigger,
                     NULL,NULL,
-                    NULL,NULL
+                    menu_exit_emulator_additional_item3,menu_exit_emulator_additional_item_trigger3
                     );
             }
         }
@@ -49445,6 +49461,7 @@ void menu_exit_emulator(MENU_ITEM_PARAMETERS)
     else {
         //restaurar estado anterior porque el usuario no ha salido
         save_configuration_file_on_exit.v=antes_save_configuration_file_on_exit;
+        menu_reopen_background_windows_on_start.v=antes_menu_reopen_background_windows_on_start;
     }
 
     cls_menu_overlay();

@@ -68,7 +68,8 @@ Mejorado ZX Vision:
 - Permitir ocultar menús del menú superior
 - Permitir mostrar nombres de menús cortos en menú superior
 - Agregar a lista de recientes files/folders al seleccionar una carpeta (por ejemplo en directorio esxdos handler o ql mdv)
-- Permitir pulsar en un submenu previou
+- Permitir pulsar en un submenu previo
+- Permitir activar/desactivar restaurado de ventanas al salir ZEsarUX
 
 Mejorado DAVID Desktop (anteriormente llamado ZX Desktop):
 - Permitir ordenar iconos alfabéticamente

@@ -24487,6 +24487,7 @@ struct s_strings_language_list strings_language_list[]={
     {"Save config","Grabar configuración","Gravar configuració"},
     {"Save snapshot","Grabar snapshot","Gravar snapshot"},
     {"Exit ZEsarUX","Salir de ZEsarUX","Sortir de ZEsarUX"},
+    {"Reopen windows on start","Reabrir ventanas al inicio","Reobrir finestres al inici"},
     {"Auto Frameskip","Auto Saltar Frames","Auto Saltar Frames"},
     {"Enabled","Activado","Activat"},
     {"Welcome","Bienvenido","Benvingut"},
@@ -26007,42 +26008,51 @@ int menu_confirm_yesno_texto_additional_item(char *texto_ventana,char *texto_int
 
         menu_add_item_menu_inicial_format(&array_menu_confirm_yes_no,MENU_OPCION_SEPARADOR,NULL,NULL,texto_interior);
         menu_add_item_menu_es_sencillo(array_menu_confirm_yes_no);
+        //Indicamos con valor de opcion si son opciones de llamada a trigger (>0) o no (0)
+        menu_add_item_menu_valor_opcion(array_menu_confirm_yes_no,0);
 
 
         if (gui_language==GUI_LANGUAGE_SPANISH || gui_language==GUI_LANGUAGE_CATALAN) {
             menu_add_item_menu_format(array_menu_confirm_yes_no,MENU_OPCION_NORMAL,NULL,NULL,"~~Si");
             menu_add_item_menu_shortcut(array_menu_confirm_yes_no,'s');
             menu_add_item_menu_es_sencillo(array_menu_confirm_yes_no);
+            menu_add_item_menu_valor_opcion(array_menu_confirm_yes_no,0);
         }
 
         else {
             menu_add_item_menu_format(array_menu_confirm_yes_no,MENU_OPCION_NORMAL,NULL,NULL,"~~Yes");
             menu_add_item_menu_shortcut(array_menu_confirm_yes_no,'y');
             menu_add_item_menu_es_sencillo(array_menu_confirm_yes_no);
+            menu_add_item_menu_valor_opcion(array_menu_confirm_yes_no,0);
         }
 
         menu_add_item_menu_format(array_menu_confirm_yes_no,MENU_OPCION_NORMAL,NULL,NULL,"~~No");
         menu_add_item_menu_shortcut(array_menu_confirm_yes_no,'n');
         menu_add_item_menu_es_sencillo(array_menu_confirm_yes_no);
+        menu_add_item_menu_valor_opcion(array_menu_confirm_yes_no,0);
 
         //separador adicional para que quede mas grande la ventana y mas mono
         menu_add_item_menu_format(array_menu_confirm_yes_no,MENU_OPCION_SEPARADOR,NULL,NULL," ");
         menu_add_item_menu_es_sencillo(array_menu_confirm_yes_no);
+        menu_add_item_menu_valor_opcion(array_menu_confirm_yes_no,0);
 
 
         if (texto_adicional!=NULL) {
             menu_add_item_menu_format(array_menu_confirm_yes_no,MENU_OPCION_NORMAL,NULL,NULL,texto_adicional() );
             menu_add_item_menu_es_sencillo(array_menu_confirm_yes_no);
+            menu_add_item_menu_valor_opcion(array_menu_confirm_yes_no,1);
         }
 
         if (texto_adicional2!=NULL) {
             menu_add_item_menu_format(array_menu_confirm_yes_no,MENU_OPCION_NORMAL,NULL,NULL,texto_adicional2() );
             menu_add_item_menu_es_sencillo(array_menu_confirm_yes_no);
+            menu_add_item_menu_valor_opcion(array_menu_confirm_yes_no,2);
         }
 
         if (texto_adicional3!=NULL) {
             menu_add_item_menu_format(array_menu_confirm_yes_no,MENU_OPCION_NORMAL,NULL,NULL,texto_adicional3() );
             menu_add_item_menu_es_sencillo(array_menu_confirm_yes_no);
+            menu_add_item_menu_valor_opcion(array_menu_confirm_yes_no,3);
         }
 
 
@@ -26052,15 +26062,15 @@ int menu_confirm_yesno_texto_additional_item(char *texto_ventana,char *texto_int
 
         if ((item_seleccionado.tipo_opcion&MENU_OPCION_ESC)==0 && retorno_menu>=0) {
             //llamamos por valor de funcion
-            if (funcion_trigger_texto_adicional!=NULL && confirm_yes_no_opcion_seleccionada==4) {
+            if (funcion_trigger_texto_adicional!=NULL && item_seleccionado.valor_opcion==1) {
                  funcion_trigger_texto_adicional();
             }
 
-            else if (funcion_trigger_texto_adicional2!=NULL && confirm_yes_no_opcion_seleccionada==5) {
+            else if (funcion_trigger_texto_adicional2!=NULL && item_seleccionado.valor_opcion==2) {
                  funcion_trigger_texto_adicional2();
             }
 
-            else if (funcion_trigger_texto_adicional3!=NULL && confirm_yes_no_opcion_seleccionada==6) {
+            else if (funcion_trigger_texto_adicional3!=NULL && item_seleccionado.valor_opcion==3) {
                  funcion_trigger_texto_adicional3();
             }
 
