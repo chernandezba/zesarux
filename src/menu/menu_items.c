@@ -49410,7 +49410,8 @@ void menu_exit_emulator(MENU_ITEM_PARAMETERS)
                 //Permitimos no grabar config ni no grabar snapshot
                 salir=menu_confirm_yesno_texto_additional_item(menu_get_string_language("Exit ZEsarUX"),menu_get_string_language("Sure?"),
                     menu_exit_emulator_additional_item,menu_exit_emulator_additional_item_trigger,
-                    menu_exit_emulator_additional_item2,menu_exit_emulator_additional_item_trigger2
+                    menu_exit_emulator_additional_item2,menu_exit_emulator_additional_item_trigger2,
+                    NULL,NULL
                     );
             }
 
@@ -49418,6 +49419,7 @@ void menu_exit_emulator(MENU_ITEM_PARAMETERS)
                 //Permitimos no grabar config
                 salir=menu_confirm_yesno_texto_additional_item(menu_get_string_language("Exit ZEsarUX"),menu_get_string_language("Sure?"),
                     menu_exit_emulator_additional_item,menu_exit_emulator_additional_item_trigger,
+                    NULL,NULL,
                     NULL,NULL
                     );
             }

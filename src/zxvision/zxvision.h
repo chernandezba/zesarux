@@ -1300,7 +1300,11 @@ extern int ultimo_menu_salido_con_flecha_derecha;
 
 extern int menu_confirm_yesno(char *texto_ventana);
 extern int menu_confirm_yesno_texto(char *texto_ventana,char *texto_interior);
-extern int menu_confirm_yesno_texto_additional_item(char *texto_ventana,char *texto_interior,char *(*texto_adicional)(void),void (*funcion_trigger_texto_adicional) (void),char *(*texto_adicional2)(void),void (*funcion_trigger_texto_adicional2) (void) );
+extern int menu_confirm_yesno_texto_additional_item(char *texto_ventana,char *texto_interior,
+    char *(*texto_adicional)(void),void (*funcion_trigger_texto_adicional) (void),
+    char *(*texto_adicional2)(void),void (*funcion_trigger_texto_adicional2) (void),
+    char *(*texto_adicional3)(void),void (*funcion_trigger_texto_adicional3) (void)
+);
 extern int menu_ask_no_append_truncate_texto(char *texto_ventana,char *texto_interior,int allow_rotate);
 extern int menu_simple_one_choices(char *texto_ventana,char *texto_interior,char *opcion1);
 extern int menu_simple_two_choices(char *texto_ventana,char *texto_interior,char *opcion1,char *opcion2);

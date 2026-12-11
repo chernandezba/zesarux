@@ -25962,7 +25962,8 @@ void screen_print_splash_text_center_no_if_previous(int tinta,int papel,char *te
 //Si no se quiere adicional, pasarlas como NULL
 int menu_confirm_yesno_texto_additional_item(char *texto_ventana,char *texto_interior,
     char *(*texto_adicional)(void),void (*funcion_trigger_texto_adicional) (void),
-    char *(*texto_adicional2)(void),void (*funcion_trigger_texto_adicional2) (void)
+    char *(*texto_adicional2)(void),void (*funcion_trigger_texto_adicional2) (void),
+    char *(*texto_adicional3)(void),void (*funcion_trigger_texto_adicional3) (void)
 )
 {
 
@@ -26039,6 +26040,11 @@ int menu_confirm_yesno_texto_additional_item(char *texto_ventana,char *texto_int
             menu_add_item_menu_es_sencillo(array_menu_confirm_yes_no);
         }
 
+        if (texto_adicional3!=NULL) {
+            menu_add_item_menu_format(array_menu_confirm_yes_no,MENU_OPCION_NORMAL,NULL,NULL,texto_adicional3() );
+            menu_add_item_menu_es_sencillo(array_menu_confirm_yes_no);
+        }
+
 
         retorno_menu=menu_dibuja_menu_dialogo_no_title_lang(&confirm_yes_no_opcion_seleccionada,&item_seleccionado,array_menu_confirm_yes_no,texto_ventana);
 
@@ -26052,6 +26058,10 @@ int menu_confirm_yesno_texto_additional_item(char *texto_ventana,char *texto_int
 
             else if (funcion_trigger_texto_adicional2!=NULL && confirm_yes_no_opcion_seleccionada==5) {
                  funcion_trigger_texto_adicional2();
+            }
+
+            else if (funcion_trigger_texto_adicional3!=NULL && confirm_yes_no_opcion_seleccionada==6) {
+                 funcion_trigger_texto_adicional3();
             }
 
             else {
@@ -26083,7 +26093,7 @@ int menu_confirm_yesno_texto_additional_item(char *texto_ventana,char *texto_int
 //otra cosa, 0
 int menu_confirm_yesno_texto(char *texto_ventana,char *texto_interior)
 {
-    return menu_confirm_yesno_texto_additional_item(texto_ventana,texto_interior,NULL,NULL,NULL,NULL);
+    return menu_confirm_yesno_texto_additional_item(texto_ventana,texto_interior,NULL,NULL,NULL,NULL,NULL,NULL);
 }
 
 
