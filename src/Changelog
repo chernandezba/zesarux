@@ -153,6 +153,7 @@ Fixed copy-paste and ZRCP commands send-ascii* for Amstrad CPC
 Fixed possible segfault on Spectrum machines when setting more than 128KB of RAM
 Fixed behaviour on nested NMI on Spectrum + DivMMC/DivIDE
 Fixed TS2068: mirror the EXROM in every 8 KB chunk selected through port F4. Thanks to nchiker
+Fixed audio sample overflow on PCW
 
 ----
 
