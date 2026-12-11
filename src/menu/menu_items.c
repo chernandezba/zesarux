@@ -49422,12 +49422,22 @@ void menu_exit_emulator(MENU_ITEM_PARAMETERS)
     else {
         //Si tiene opcion de guardado configuracion, damos opcion para que no la guarde
         if (save_configuration_file_on_exit.v) {
+            char *(*texto_adicional3)(void)=NULL;
+            void (*funcion_trigger_texto_adicional3) (void)=NULL;
+
+            if (menu_allow_background_windows && menu_multitarea && save_configuration_file_on_exit.v) {
+                //Esta opcion solo disponible si se cumplen esas condiciones
+                texto_adicional3=menu_exit_emulator_additional_item3;
+                funcion_trigger_texto_adicional3=menu_exit_emulator_additional_item_trigger3;
+            }
+
+
             if (autosave_snapshot_on_exit.v) {
                 //Permitimos no grabar config y no grabar snapshot y no restaurar ventanas
                 salir=menu_confirm_yesno_texto_additional_item(menu_get_string_language("Exit ZEsarUX"),menu_get_string_language("Sure?"),
                     menu_exit_emulator_additional_item,menu_exit_emulator_additional_item_trigger,
                     menu_exit_emulator_additional_item2,menu_exit_emulator_additional_item_trigger2,
-                    menu_exit_emulator_additional_item3,menu_exit_emulator_additional_item_trigger3
+                    texto_adicional3,funcion_trigger_texto_adicional3
                     );
             }
 
@@ -49436,7 +49446,7 @@ void menu_exit_emulator(MENU_ITEM_PARAMETERS)
                 salir=menu_confirm_yesno_texto_additional_item(menu_get_string_language("Exit ZEsarUX"),menu_get_string_language("Sure?"),
                     menu_exit_emulator_additional_item,menu_exit_emulator_additional_item_trigger,
                     NULL,NULL,
-                    menu_exit_emulator_additional_item3,menu_exit_emulator_additional_item_trigger3
+                    texto_adicional3,funcion_trigger_texto_adicional3
                     );
             }
         }
