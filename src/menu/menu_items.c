@@ -50002,10 +50002,15 @@ int menu_inicio_mostrar_main_menu(int salir_menu)
 
 }
 
-//La ventana raíz gestiona las apps cargadas, cada una con su propia ventana.
+//Esta estructura representa exclusivamente la ventana "Extra Apps", que enumera
+//las aplicaciones cargadas. Solo se crea al elegir la opción de información.
+//Cargar una app no necesita crearla: cada app puede seguir abierta por separado.
 zxvision_window zxvision_window_extra_apps;
 static zxvision_window *menu_extra_apps_window=&zxvision_window_extra_apps;
 
+//Cada entrada conserva una ventana distinta, creada al cargar esa app.
+//Su puntero no es menu_extra_apps_window, aunque ZXVision use el mismo nombre
+//de geometría "extraapps" para agrupar todas estas ventanas.
 typedef struct {
     zxvision_window *window;
     extra_apps_forth *forth;
@@ -50257,16 +50262,35 @@ static void menu_extra_apps_geometry_name(const char *app_name,char *name,size_t
     name[used]=0;
 }
 
-//El overlay de la raiz actualiza una vez cada app, sin callbacks por ventana.
+//Número del último frame de vídeo cuyo overlay ya actualizó la lista de apps.
+//Es una sola variable compartida por todas las llamadas a la función siguiente:
+//no hay un contador distinto para cada ventana.
+static unsigned int menu_extra_apps_overlay_last_frame=0;
+
+//ZXVision llama al overlay de cada ventana abierta durante un refresco.
+//La ventana de información y todas las apps registran esta misma función.
+//Cada llamada recorre la lista completa, así que debe ejecutarse una sola vez
+//por frame de vídeo aunque ZXVision la invoque desde varias ventanas.
 static void menu_extra_apps_overlay(void)
 {
     size_t i;
 
+    //siguiente_frame_pantalla() incrementa este contador al completar un frame.
+    //Si otra ventana invoca este overlay antes del siguiente incremento, salir:
+    //de otro modo cada juego avanzaría una vez por cada ventana abierta.
+    if (menu_extra_apps_overlay_last_frame==frames_video_total_infinito) return;
+    menu_extra_apps_overlay_last_frame=frames_video_total_infinito;
+
     menu_speech_set_tecla_pulsada();
 
+    //Eliminar instancias cuyas ventanas se hayan cerrado desde otro menú.
     menu_extra_apps_prune_closed();
 
-    if (!menu_extra_apps_window->is_minimized) {
+    //Esta consulta utiliza el puntero exclusivo de la ventana informativa.
+    //No pregunta si existe alguna app: sus ventanas están en el array de instancias.
+    //Cuando la información está cerrada o minimizada, se omite este dibujo;
+    //el bucle de apps situado debajo continúa funcionando igualmente.
+    if (zxvision_if_window_already_exists(menu_extra_apps_window) && !menu_extra_apps_window->is_minimized) {
         zxvision_clear_window_contents(menu_extra_apps_window);
         zxvision_print_string_defaults_fillspc_format(menu_extra_apps_window,1,0,"Open apps: %d",(int)menu_extra_apps_count);
 
@@ -50280,6 +50304,8 @@ static void menu_extra_apps_overlay(void)
         zxvision_draw_window_contents(menu_extra_apps_window);
     }
 
+    //Actualizar las ventanas de las apps desde la lista, sin depender de cuál
+    //de sus overlays provocó esta llamada ni de si existe la información.
     for (i=0;i<menu_extra_apps_count;i++) {
         menu_extra_app_instance *instance=&menu_extra_apps_instances[i];
         zxvision_window *window=instance->window;
@@ -50308,7 +50334,9 @@ static void menu_extra_apps_overlay(void)
     }
 }
 
-//Abre la ventana raíz y activa su overlay para gestionar las apps cargadas.
+//Crear la ventana informativa únicamente al seleccionar su opción de menú.
+//Registrar el mismo overlay permite actualizar la lista incluso con cero apps,
+//cuando ninguna ventana de app podría provocar la llamada.
 static void menu_extra_apps_ensure_root_window(void)
 {
     if (!zxvision_if_window_already_exists(menu_extra_apps_window)) {
@@ -50404,9 +50432,6 @@ void menu_extra_apps_load(MENU_ITEM_PARAMETERS)
     menu_extra_apps_geometry_name(extra_apps_forth_name(forth),geometry_name,sizeof(geometry_name));
     snprintf(instance->geometry_name,sizeof(instance->geometry_name),"%s",geometry_name);
 
-    //El overlay de la raíz mantiene actualizadas todas las apps abiertas.
-    menu_extra_apps_ensure_root_window();
-
     extra_apps_forth_window_size(forth,&app_width,&app_height);
     width=app_width;
     height=app_height;
@@ -50433,6 +50458,11 @@ void menu_extra_apps_load(MENU_ITEM_PARAMETERS)
     zxvision_new_window_gn_cim(window,x,y,width,height,total_width,total_height,title,
         "extraapps",is_minimized,is_maximized,old_width,old_height);
     window->can_be_backgrounded=1;
+
+    //Registrar el overlay en esta ventana permite seguir actualizando las apps
+    //sin abrir la ventana informativa. Varias ventanas pueden llamarlo durante
+    //el mismo frame; el contador anterior evita ejecutar dos veces el bucle.
+    zxvision_set_window_overlay(window,menu_extra_apps_overlay);
     menu_extra_apps_count++;
     zxvision_activate_this_window(window);
     zxvision_draw_window(window);
@@ -50509,8 +50539,8 @@ static void menu_extra_apps_run_window(zxvision_window *focus)
         if (instance!=NULL) {
             menu_extra_apps_close(instance);
         } else {
-            //Al cerrar la raiz se cierran tambien sus apps y sus overlays.
-            while (menu_extra_apps_count>0) menu_extra_apps_close(&menu_extra_apps_instances[0]);
+            //El foco no corresponde a ninguna instancia: se está cerrando la
+            //ventana informativa. Las apps conservan sus ventanas y overlays.
             util_add_window_geometry_compact(menu_extra_apps_window);
             zxvision_activate_this_window(menu_extra_apps_window);
             zxvision_destroy_window(menu_extra_apps_window);
@@ -50518,7 +50548,7 @@ static void menu_extra_apps_run_window(zxvision_window *focus)
     }
 }
 
-//Abre la raíz y gestiona la ventana pulsada, si pertenece a una extra app.
+//Abrir la información y atender la ventana pulsada, si pertenece a una extra app.
 void menu_extra_apps(MENU_ITEM_PARAMETERS)
 {
     zxvision_window *focus=menu_extra_apps_window;
