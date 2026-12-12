@@ -50548,7 +50548,7 @@ static void menu_extra_apps_run_window(zxvision_window *focus)
     }
 }
 
-//Abrir la información y atender la ventana pulsada, si pertenece a una extra app.
+//Abrir la información desde el menú o atender la app pulsada en segundo plano.
 void menu_extra_apps(MENU_ITEM_PARAMETERS)
 {
     zxvision_window *focus=menu_extra_apps_window;
@@ -50560,10 +50560,18 @@ void menu_extra_apps(MENU_ITEM_PARAMETERS)
     }
 
     menu_extra_apps_prune_closed();
-    menu_extra_apps_ensure_root_window();
 
-    instance=menu_extra_apps_find(which_window_pointer_clicked_on_background);
-    if (instance!=NULL) focus=instance->window;
+    //El gestor de ventanas conserva el puntero del último clic, incluso después
+    //de terminar la conmutación. El nombre solo está presente mientras atiende
+    //un clic de fondo; al elegir el item del menú ya se ha borrado.
+    if (which_window_name_clicked_on_background[0]) {
+        instance=menu_extra_apps_find(which_window_pointer_clicked_on_background);
+        if (instance!=NULL) focus=instance->window;
+    }
+
+    //Al pulsar una app no se crea la ventana informativa. Al elegir el item de
+    //menú, o al pulsar la propia ventana informativa, sí se activa esa ventana.
+    if (focus==menu_extra_apps_window) menu_extra_apps_ensure_root_window();
 
     menu_extra_apps_run_window(focus);
 }
