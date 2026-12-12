@@ -872,6 +872,12 @@ A: It's used to load Hobeta files, you can find an example on the mmc card calle
 Q: What is HDD Boot on the EVO Reset Service?
 A: It's used to load IDE disk images, like iS-DOS/TASiS 
 
+Q: How do I load a TAP file on BaseConf?
+A: You have different choices:
+1. On ZEsarUX menu Storage-> Tape select TAP file. Then you can load it on BaseConf as a real tape, like using the Tape load menu on EVO Reset Service or the usual LOAD "" on Spectrum ROM
+2. On EVO Reset Service enable setting L.Emu tape load. Then select T.Tape load and the File browser will appear if you have enabled IDE or SD emulation
+3. On EVO Reset Service select F.File browse if you have enabled IDE or SD emulation
+
 ----------------------------------------------------------------------------
 
 
