@@ -50037,7 +50037,7 @@ static void menu_extra_apps_draw_char(void *window,int x,int y,int character)
 {
     zxvision_window *w=(zxvision_window *)window;
 
-    if (x>=0 && y>=0 && x<w->visible_width-1 && y<w->visible_height-2)
+    if (x>=0 && y>=0 && x<w->total_width && y<w->total_height)
         zxvision_print_char_defaults(w,x,y,(char)character);
 }
 
@@ -50134,11 +50134,36 @@ static long menu_extra_apps_histogram_refresh(void)
     return menu_extra_apps_histogram_total;
 }
 
-//Ofrece al parser datos del vídeo emulado y la posición del ratón sin exponer estructuras internas.
+//La tabla de puertos está definida más adelante para el teclado virtual.
+extern z80_byte *keyboard_map_ports_table_speccy[8];
+
+//Ofrece al parser datos del emulador sin exponer estructuras internas.
 static long menu_extra_apps_screen_query(int query,int x,int y)
 {
     int width=rainbow_buffer_current_width;
     int height=rainbow_buffer_current_height;
+
+    //Leer la memoria mapeada sin introducir ciclos adicionales en la emulación.
+    if (query==EXTRA_APPS_MEMORY_BYTE)
+        return x>=0 && x<=65535 ? peek_byte_no_time((z80_int)x) : -1;
+
+    //Las ocho filas Spectrum son activas a nivel bajo; la novena es el joystick.
+    if (query==EXTRA_APPS_INPUT_ROW) {
+        if (!MACHINE_IS_SPECTRUM) return -1;
+        if (x==8) return puerto_especial_joystick & 31;
+        return x>=0 && x<8 ? (~*keyboard_map_ports_table_speccy[x]) & 31 : -1;
+    }
+
+    //Mostrar el volumen efectivo, incluido el valor actual de la envolvente.
+    if (query==EXTRA_APPS_AY_VOLUME) {
+        int volume;
+        if (!ay_chip_present.v || x<0 || x>2) return -1;
+        volume=ay_3_8912_registros[0][8+x];
+        return volume & 16 ? ultimo_valor_envolvente[0] & 15 : volume & 15;
+    }
+
+    //El estilo activo puede usar colores fuera de la paleta Spectrum.
+    if (query==EXTRA_APPS_STYLE_WAVEFORM_COLOR) return ESTILO_GUI_COLOR_WAVEFORM;
 
     if (query==EXTRA_APPS_SCREEN_REALVIDEO) return rainbow_enabled.v ? -1 : 0;
     if (query==EXTRA_APPS_SCREEN_MOUSE_X) return screen_rainbow_effect_get_mouse_x();
@@ -50182,6 +50207,13 @@ static void menu_extra_apps_draw_palette_rect(void *window,int x,int y,int width
     for (py=0;py<height;py++)
         for (px=0;px<width;px++)
             zxvision_putpixel(w,x+px,y+py,color);
+}
+
+//Dibujar una línea con el índice de paleta elegido por el estilo activo.
+static void menu_extra_apps_draw_palette_line(void *window,int x1,int y1,int x2,int y2,int color)
+{
+    if (color<0 || color>=EMULATOR_TOTAL_PALETTE_COLOURS) return;
+    zxvision_draw_line((zxvision_window *)window,x1,y1,x2,y2,color,zxvision_putpixel);
 }
 
 //Ejecuta una entrada y detiene solo la app que falle.
@@ -50390,9 +50422,9 @@ void menu_extra_apps_load(MENU_ITEM_PARAMETERS)
     forth=extra_apps_forth_load_binary(path);
     if (forth==NULL) {
         if (extra_apps_binary_required_parser_version(path)>EXTRA_APPS_PARSER_VERSION)
-            menu_warn_message("Extra app requires a newer ZEsarUX");
+            menu_error_message("Extra app requires a newer ZEsarUX");
         else
-            menu_warn_message("Could not load extra app file");
+            menu_error_message("Could not load extra app file");
         return;
     }
 
@@ -50402,6 +50434,7 @@ void menu_extra_apps_load(MENU_ITEM_PARAMETERS)
     extra_apps_forth_set_key_callback(forth,menu_extra_apps_read_key);
     extra_apps_forth_set_screen_query_callback(forth,menu_extra_apps_screen_query);
     extra_apps_forth_set_palette_rect_callback(forth,menu_extra_apps_draw_palette_rect);
+    extra_apps_forth_set_palette_line_callback(forth,menu_extra_apps_draw_palette_line);
 
     //Ejecutar las instrucciones principales de la aplicación compilada.
     if (extra_apps_forth_run(forth)!=0) {
@@ -50453,6 +50486,9 @@ void menu_extra_apps_load(MENU_ITEM_PARAMETERS)
     total_height=height-2;
     if (total_width<app_width-1) total_width=app_width-1;
     if (total_height<app_height-2) total_height=app_height-2;
+    //El área desplazable puede ser más alta que la ventana visible.
+    app_height=extra_apps_forth_window_total_height(forth);
+    if (app_height>2 && total_height<app_height-2) total_height=app_height-2;
 
     snprintf(title,sizeof(title),"%s",extra_apps_forth_title(forth));
     zxvision_new_window_gn_cim(window,x,y,width,height,total_width,total_height,title,

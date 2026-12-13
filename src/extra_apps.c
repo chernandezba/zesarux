@@ -53,7 +53,9 @@ typedef enum {
     OP_WINDOW_PALETTE_RECT=47, OP_SCREEN_HISTOGRAM=48,
     OP_SCREEN_HISTOGRAM_RGB=49, OP_SCREEN_HISTOGRAM_COUNT=50,
     OP_SCREEN_HISTOGRAM_PALETTE=51, OP_SCREEN_HISTOGRAM_OTHER=52,
-    OP_COUNT=53
+    OP_MEMORY_BYTE=53, OP_INPUT_ROW=54, OP_AY_VOLUME=55,
+    OP_WINDOW_PALETTE_LINE=56, OP_STYLE_WAVEFORM_COLOR=57,
+    OP_COUNT=58
 } forth_opcode;
 
 /* El texto se conserva para los literales de cadena y los diagnósticos. */
@@ -73,6 +75,7 @@ struct extra_apps_forth {
     char app_title[EXTRA_APPS_APP_NAME_SIZE];
     int window_width;
     int window_height;
+    int window_total_height;
     long stack[EXTRA_APPS_STACK_SIZE];
     int sp;
     char error[256];
@@ -93,6 +96,7 @@ struct extra_apps_forth {
     extra_apps_read_key read_key;
     extra_apps_screen_query screen_query;
     extra_apps_draw_palette_rect draw_palette_rect;
+    extra_apps_draw_palette_line draw_palette_line;
     int binary_loaded;
     int entry[4];
 };
@@ -117,7 +121,11 @@ static const struct { const char *name; forth_opcode opcode; } forth_primitives[
     {"SCREEN-HISTOGRAM-RGB", OP_SCREEN_HISTOGRAM_RGB},
     {"SCREEN-HISTOGRAM-COUNT", OP_SCREEN_HISTOGRAM_COUNT},
     {"SCREEN-HISTOGRAM-PALETTE", OP_SCREEN_HISTOGRAM_PALETTE},
-    {"SCREEN-HISTOGRAM-OTHER", OP_SCREEN_HISTOGRAM_OTHER}
+    {"SCREEN-HISTOGRAM-OTHER", OP_SCREEN_HISTOGRAM_OTHER},
+    {"MEMORY-BYTE", OP_MEMORY_BYTE}, {"INPUT-ROW", OP_INPUT_ROW},
+    {"AY-VOLUME", OP_AY_VOLUME},
+    {"WINDOW-PALETTE-LINE", OP_WINDOW_PALETTE_LINE},
+    {"STYLE-WAVEFORM-COLOR", OP_STYLE_WAVEFORM_COLOR}
 };
 
 /* Registra un error con la línea del token que lo produjo. */
@@ -351,6 +359,23 @@ static int forth_compile(extra_apps_forth *f)
             continue;
         }
 
+        /* La altura del contenido puede superar la altura visible de la ventana. */
+        if (!strcmp(t->text, "APP-TOTAL-HEIGHT")) {
+            char *end;
+            long height;
+
+            if (in_definition || f->window_total_height || i+1>=f->count)
+                return forth_error(f,i,"APP-TOTAL-HEIGHT invalido");
+            errno=0;
+            height=strtol(f->tokens[i+1].text,&end,10);
+            if (errno || *end || height<8 || height>1024)
+                return forth_error(f,i,"altura de APP-TOTAL-HEIGHT invalida");
+            f->window_total_height=(int)height;
+            t->opcode=OP_NOP;
+            f->tokens[++i].opcode=OP_NOP;
+            continue;
+        }
+
         if (!strcmp(t->text, "VARIABLE") || !strcmp(t->text, "ARRAY")) {
             int cells = 1;
 
@@ -461,7 +486,8 @@ static int forth_compile(extra_apps_forth *f)
 /*
    Formato .zesaruxapp v1, siempre en little endian:
    12 bytes de firma "ZESARUXAPP01", u16 versión de formato, u16 intérprete mínimo,
-   u32 número de instrucciones, u16 celdas, u16 reservado y cuatro u32 de entradas.
+   u32 número de instrucciones, u16 celdas, u16 altura total opcional y
+   cuatro u32 de entradas. Una altura total de cero usa la altura visible.
    Sigue u8 longitud del identificador y sus bytes ofuscados, u8 longitud del
    título y sus bytes ofuscados, y dos u16 con las dimensiones de ventana.
    Cada instrucción guarda u8 opcode, u8 longitud de declaración, u16 longitud
@@ -534,7 +560,8 @@ int extra_apps_forth_save_binary_min_version(const extra_apps_forth *f,
     size_t i,j,length;
     int target,result=0;
 
-    if (!f || !path || f->error[0] || !f->app_name[0] || !f->app_title[0] || !f->window_width || min_parser_version<1 ||
+    if (!f || !path || f->error[0] || !f->app_name[0] || !f->app_title[0] || !f->window_width ||
+        (f->window_total_height && f->window_total_height<f->window_height) || min_parser_version<1 ||
         min_parser_version>EXTRA_APPS_PARSER_VERSION) return -1;
 
     temporary_path=malloc(strlen(path)+5);
@@ -550,7 +577,7 @@ int extra_apps_forth_save_binary_min_version(const extra_apps_forth *f,
         forth_write_number(file,min_parser_version,2) ||
         forth_write_number(file,f->count,4) ||
         forth_write_number(file,(unsigned int)f->variable_count,2) ||
-        forth_write_number(file,0,2)) result=-1;
+        forth_write_number(file,f->window_total_height,2)) result=-1;
 
     for (i=0;i<4 && !result;i++) {
         target=forth_find((extra_apps_forth *)f,entries[i]);
@@ -636,7 +663,8 @@ extra_apps_forth *extra_apps_forth_load_binary(const char *path)
         forth_read_number(file,&reserved,2) ||
         format_version!=EXTRA_APPS_BINARY_FORMAT_VERSION ||
         min_parser_version<1 || min_parser_version>EXTRA_APPS_PARSER_VERSION ||
-        count>FORTH_MAX_TOKENS || cells>EXTRA_APPS_VARIABLE_CELLS || reserved!=0) goto invalid;
+        count>FORTH_MAX_TOKENS || cells>EXTRA_APPS_VARIABLE_CELLS ||
+        (reserved && (reserved<8 || reserved>1024))) goto invalid;
 
     for (i=0;i<4;i++) {
         if (forth_read_number(file,&entry[i],4) ||
@@ -677,6 +705,8 @@ extra_apps_forth *extra_apps_forth_load_binary(const char *path)
         window_width<8 || window_width>80 || window_height<8 || window_height>80) goto invalid;
     f->window_width=(int)window_width;
     f->window_height=(int)window_height;
+    if (reserved && reserved<window_height) goto invalid;
+    f->window_total_height=(int)reserved;
 
     f->tokens=calloc(count ? (size_t)count : 1,sizeof(*f->tokens));
     if (!f->tokens) goto invalid;
@@ -843,9 +873,11 @@ static int forth_execute(extra_apps_forth *f, size_t start, size_t end, int dept
             case OP_REALVIDEO:
             case OP_MOUSE_X:
             case OP_MOUSE_Y:
-                /* Consultar el estado de vídeo o la posición del ratón sin conocer ZEsarUX. */
+            case OP_STYLE_WAVEFORM_COLOR:
+                /* Consultar el vídeo, el ratón o el estilo sin conocer ZEsarUX. */
                 a=t->opcode==OP_REALVIDEO ? EXTRA_APPS_SCREEN_REALVIDEO :
-                  t->opcode==OP_MOUSE_X ? EXTRA_APPS_SCREEN_MOUSE_X : EXTRA_APPS_SCREEN_MOUSE_Y;
+                  t->opcode==OP_MOUSE_X ? EXTRA_APPS_SCREEN_MOUSE_X :
+                  t->opcode==OP_MOUSE_Y ? EXTRA_APPS_SCREEN_MOUSE_Y : EXTRA_APPS_STYLE_WAVEFORM_COLOR;
                 if (forth_push(f,pc,f->screen_query ? f->screen_query((int)a,0,0) :
                     (t->opcode==OP_REALVIDEO ? 0 : -1))) return -1;
                 break;
@@ -864,6 +896,17 @@ static int forth_execute(extra_apps_forth *f, size_t start, size_t end, int dept
                 a=f->stack[f->sp-1];
                 f->stack[f->sp-1]=f->screen_query && a>=0 && a<=INT_MAX ?
                     f->screen_query(EXTRA_APPS_SCREEN_RGB,(int)a,0) : -1;
+                break;
+            case OP_MEMORY_BYTE:
+            case OP_INPUT_ROW:
+            case OP_AY_VOLUME:
+                /* Consultas de memoria, entrada y audio a través del anfitrión. */
+                if (forth_need(f,pc,1)) return -1;
+                a=f->stack[f->sp-1];
+                b=t->opcode==OP_MEMORY_BYTE ? EXTRA_APPS_MEMORY_BYTE :
+                  t->opcode==OP_INPUT_ROW ? EXTRA_APPS_INPUT_ROW : EXTRA_APPS_AY_VOLUME;
+                f->stack[f->sp-1]=f->screen_query && a>=0 && a<=INT_MAX ?
+                    f->screen_query((int)b,(int)a,0) : -1;
                 break;
             case OP_SCREEN_HISTOGRAM:
             case OP_SCREEN_HISTOGRAM_OTHER:
@@ -894,6 +937,18 @@ static int forth_execute(extra_apps_forth *f, size_t start, size_t end, int dept
                     return forth_error(f,pc,"muestra de color fuera de rango");
                 if (f->draw_palette_rect)
                     f->draw_palette_rect(f->window,(int)args[0],(int)args[1],
+                        (int)args[2],(int)args[3],(int)args[4]);
+                break;
+            case OP_WINDOW_PALETTE_LINE:
+                /* Dibujar con un índice de paleta del estilo, sin limitarlo a Spectrum. */
+                if (forth_need(f,pc,5)) return -1;
+                for (k=4;k>=0;k--) args[k]=f->stack[--f->sp];
+                if (args[0]<0 || args[0]>4096 || args[1]<0 || args[1]>4096 ||
+                    args[2]<0 || args[2]>4096 || args[3]<0 || args[3]>4096 ||
+                    args[4]<0 || args[4]>65535)
+                    return forth_error(f,pc,"línea de paleta fuera de rango");
+                if (f->draw_palette_line)
+                    f->draw_palette_line(f->window,(int)args[0],(int)args[1],
                         (int)args[2],(int)args[3],(int)args[4]);
                 break;
             case OP_RANDOM:
@@ -1110,6 +1165,12 @@ void extra_apps_forth_set_palette_rect_callback(extra_apps_forth *f,extra_apps_d
     if (f) f->draw_palette_rect=callback;
 }
 
+/* Asocia el dibujo de líneas con índices de la paleta del anfitrión. */
+void extra_apps_forth_set_palette_line_callback(extra_apps_forth *f,extra_apps_draw_palette_line callback)
+{
+    if (f) f->draw_palette_line=callback;
+}
+
 /* Devuelve el nombre público almacenado en el fuente o binario. */
 const char *extra_apps_forth_name(const extra_apps_forth *f)
 {
@@ -1127,6 +1188,12 @@ void extra_apps_forth_window_size(const extra_apps_forth *f,int *width,int *heig
 {
     if (width) *width=f ? f->window_width : 0;
     if (height) *height=f ? f->window_height : 0;
+}
+
+/* Entrega la altura total declarada, independiente de la altura visible. */
+int extra_apps_forth_window_total_height(const extra_apps_forth *f)
+{
+    return f ? f->window_total_height : 0;
 }
 
 /* Expone el último error de carga, compilación o ejecución. */
