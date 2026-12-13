@@ -145,7 +145,6 @@ QL-Qsound AY
 *Incluir alguna demo de QL en extras?
 
 
-
 ------
 
 -Exploding fist Next:
@@ -162,15 +161,6 @@ necesita core 3.2.0 o inferior!
 
 --------
 
-
-
-***Baseconf*****
-
-
--hypnotoad cargado desde la imagen ide se ve un trozo de la pantalla mal
-
-
-------
 
 
 tsconf
@@ -198,7 +188,6 @@ SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior machines/tsconf.c:1251:2
 -scorpion gmx:
 acabar de probarlo **modos de video ampliado
 *gigascreen. visor de imagenes gmxpv. imagen 0139.mcx
-*probar la rom traducida profgmx6xx043.9226se.en.rom y publicarla en extras? comprimida para ocupar menos por ejemplo
 
 *en ansi06.scl habla de un modo turbo2+ 80x25. que es? y 384x304
 *gmx no tiene paleta de colores diferente?
@@ -207,7 +196,6 @@ acabar de probarlo **modos de video ampliado
 *usamos pruebascorpiongmx.mmc
 
 
-soft? https://zxaaa.net/view_demos.php?t=&s=scorpion&title=Title&vers=35
 
 *probar gmx en otros drivers de video (sdl, x11, etc)
 

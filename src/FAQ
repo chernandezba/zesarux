@@ -649,7 +649,6 @@ Scorpion
 --------
 
 Q: How do I access SD, IDE and TRD files on Scorpion GMX?
-
 A: Choose the method that matches where your files are stored:
 
 - SD: In Storage -> SD/MMC, select a FAT-formatted card image and enable MMC Emulation and Z-Controller Enabled. Open the GMX NMI menu (ZEsarUX: Debug -> Generate NMI), then select B. Save & Load -> ROM disk -> Fatall 0.25. Press Right Arrow to select the right panel, press 2 (Drive) and select the SD card to browse its files.
@@ -659,7 +658,6 @@ A: Choose the method that matches where your files are stored:
 - TRD file on your computer: In ZEsarUX, select Storage -> Betadisk -> TRD File and enable TRD Emulation. In the emulated GMX startup menu, enter TR-DOS to use that disk.
 
 Q: What are the different boot screens of Scorpion GMX? I don't understand Russian.
-
 A: On startup, GMX briefly displays a message asking you to press DELETE to enter “GMX Loader Set Up”. It also reports how much RAM it detected. If you do nothing, it continues booting into the usual Scorpion menu.
 
 Pressing DELETE opens the GMX Loader menu. The firmware currently used by ZEsarUX shows these entries:
@@ -678,11 +676,9 @@ Pressing DELETE opens the GMX Loader menu. The firmware currently used by ZEsarU
 The message at the bottom means "No disk with firmware selected". The numbered entries select GMX hardware configurations and their associated firmware, not just different ROM banks. ZEsarUX does not yet fully emulate every alternative GMX configuration.
 
 Q: How can I test the Scorpion GMX 640x200 graphics mode?
-
 A: At the GMX Loader menu, select 6: DK Test. In the hardware test menu, press A to start the graphics screen test. It displays 25 rows of 80 characters filled with the word "SCORPION". The 80x25 layout comes from drawing 8x8 characters on the 640x200 graphics screen; it is not a separate video mode. Press T or G to scroll the display up or down by one text row, and Q to return to the normal video mode.
 
 Q: What do the keys in Scorpion GMX DK Test do?
-
 A: Select 6: DK Test in the GMX Loader menu. The main test keys are:
 
 - A: Show the 640x200 graphics test with 80x25 "SCORPION" characters. In this test, T scrolls up and G scrolls down by one text row.
@@ -698,17 +694,18 @@ A: Select 6: DK Test in the GMX Loader menu. The main test keys are:
 During individual tests, keys 1-4 can restart, continue, repeat or stop the current test; their exact action depends on the test.
 
 Q: What does the HDD boot menu option do on Scorpion GMX?
-
 A: HDD boot in the 128 BASIC menu starts the boot source configured in ProfROM's NMI monitor. To boot a file from the hard disk, open the NMI monitor, select D. Disk utility -> V. from drive, and set the boot type to "file". Then use H. HDD file to select a .spg, .sna or .$C file. Return to the 128 BASIC menu and select HDD boot.
 
 Q: Why does the Scorpion GMX show the CMOS, SMUC and hard disk test on startup, but skip it after Reset?
-
 A: A normal Reset keeps the initialized state in RAM, so the firmware takes the quicker startup path. To run the full startup test again, hold the Left Arrow key while resetting the machine. This brings back the screen that reports RAM, ROM, CMOS, SMUC and hard disk status.
 
 Q: Why does Scorpion GMX run at 2x speed, even in 128 BASIC or 48 BASIC?
-
 A: The GMX Boot ROM 1.3 V. 5.00 enables Turbo by writing bit 7 of port 7EFDh. Entering BASIC does not necessarily switch it back to Normal, so programs may continue running at 2x speed. This is consistent with the Scorpion ZS-256 Turbo user manual, which says that model starts in Turbo mode by default. To run at normal speed in ZEsarUX, use Settings -> CPU -> Set GMX Normal CPU speed. The GMX hardware also has a Normal/Turbo button that changes the speed with each press.
 
+Q: Where can I find some Scorpion software to try?
+A: Take a look at this website:
+
+https://zxaaa.net/view_demos.php?t=&s=scorpion&title=Title&vers=35
 
 ----------------------------------------------------------------------------
 
@@ -885,6 +882,7 @@ http://atmturbo.nedopc.com/load_trdos.htm (most of them are for ATM but also com
 
 https://zxaaa.net/view_demos.php?t=%2F&s=Base&title=Title&vers=35
 
+
 ----------------------------------------------------------------------------
 
 
@@ -893,6 +891,13 @@ ATM Turbo
 
 Q: On ATM2/3, what does the option "IDE Hard drive master" on Bios or the "HDD Boot" on Spectrum menu do?
 A: You can boot operating systems from IDE, for example CP/M + Tasis/iS-DOS for ATM
+
+Q: Where can I find some ATM Turbo software to try?
+A: Take a look at these websites:
+
+http://atmturbo.nedopc.com/load_trdos.htm
+
+CPM related: http://atmturbo.nedopc.com/load_cpm.htm
 
 ----------------------------------------------------------------------------
 

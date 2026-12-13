@@ -856,6 +856,13 @@ La revision antigua usa #xxBE para algunas lecturas de configuracion y
 -Comprobar si BaseConf soporta ULAplus o si solamente debe considerarse una
 extension externa.
 
+***Baseconf*****
+
+
+-hypnotoad cargado desde la imagen ide
+(/Users/cesarhernandez/Documents/soft_retro/spectrum/zxevo/baseconf/ejemplos_imagenes_ide_mmc/baseconf-fat32.ide)
+se ve un trozo de la pantalla mal
+
 -------------
 
 
