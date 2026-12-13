@@ -878,6 +878,13 @@ A: You have different choices:
 2. On EVO Reset Service enable setting L.Emu tape load. Then select T.Tape load and the File browser will appear if you have enabled IDE or SD emulation
 3. On EVO Reset Service select F.File browse if you have enabled IDE or SD emulation
 
+Q: Where can I find some BaseConf software to try?
+A: Take a look at these websites:
+
+http://atmturbo.nedopc.com/load_trdos.htm (most of them are for ATM but also compatible for BaseConf)
+
+https://zxaaa.net/view_demos.php?t=%2F&s=Base&title=Title&vers=35
+
 ----------------------------------------------------------------------------
 
 

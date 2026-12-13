@@ -167,34 +167,8 @@ necesita core 3.2.0 o inferior!
 ***Baseconf*****
 
 
-juegos y demos:
-
-http://atmturbo.nedopc.com/load_trdos.htm  (la mayoria de estos son atm)
-
-https://zxaaa.net/view_demos.php?t=%2F&s=Base&title=Title&vers=35
-
-
-insertar trd habilita el modo max turbo speed si accelerate load
-->corregido?
-
-
--baseconf tiene timex video? demo 2048hrcdevo parece que usa puerto FF
--> parece que baseconf no. quiza eso es de atm
-
 -hypnotoad cargado desde la imagen ide se ve un trozo de la pantalla mal
 
--indicar como:
-* cargar un trd desde la SD: R Service, Image to ramdisk. ...
-* cargar un trd sin SD, mediante betadisk emulation de ZEsarUX
-* cargar un tap desde la SD. L emu tape load on. T Tape load. Seleccionar tape
-* cargar un tap sin SD, mediante tape emulation de ZEsarUX
-
-* fat boot: lee del disco ide o del mmc archivos hobbeta (extensiones $C etc). si hay mas de uno, aparece un selector de archivos para cargar
-* tr dos boot: inicia el disco virtual mapeado (trd o scl) desde r.service->image to ramdisk o bien leyendo del betadisk emulation de ZEsarUX
-* tape load: si emu tape load on, abre selector de archivos desde ide o mmc para seleccionar un tap. si emu tape load off, lee de cinta
-   puerto feh o emulada por ZEsarUX
-ok en faq * hdd boot: para iniciar sistemas como iS-DOS/TASiS
-* cd boot: que hace??
 
 ------
 
@@ -292,41 +266,3 @@ Deberia detectar la salida correcta
 
 -en checklist Test cargar juegos PCW
 
-
--Smartload de un trd o scl en baseconf, no hace reset? Aunque sí que reconfigura la máquina
-
-Porque hay esto:
-
-void trd_insert_disk(char *nombre)
-{
-
-  if (!MACHINE_IS_SPECTRUM) {
-    debug_printf(VERBOSE_INFO,"Can not enable insert trd betadisk on non Spectrum machine");
-    return;
-  }
-
-    //Al insertar trd en baseconf no quiero que haga reset
-	if (noautoload.v==0 && !MACHINE_IS_BASECONF) {
-		reset_cpu();
-	}
-
-Por que?? Quiza porque baseconf necesita hard reset en vez de reset?
-
-
--smartload de trd o scl en baseconf, pone turbo 1x. esto viene por quickload continue:
-
-    //Poner modo turbo a 1. En Z88 no hacer esto, pues desasigna los slots , porque llama a set_machine_params y este a init_z88_memory_slots
-    if (!MACHINE_IS_Z88 && cpu_turbo_speed!=1) {
-        cpu_turbo_speed=1;
-        cpu_set_turbo_speed();
-    }
-
-
-supongo que esto esta asi porque asume que reseteara y por tanto se pone cpu speed a normal
-
-Pero en baseconf si por ejemplo esta ejecutandose una demo (a 2x) al insertar un trd con F9, pues se cambia velocidad de cpu a 1x y la demo va lenta
-(recuerda que no hace reset)
-
--al cargar una extra app, carga siempre ventana de extra apps info. no deberia hacer falta
-
--select rom file al cambiar los filtros el selector sale arriba del todo si esta top menu
