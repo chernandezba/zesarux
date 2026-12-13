@@ -192,11 +192,6 @@ acabar de probarlo **modos de video ampliado
 *en ansi06.scl habla de un modo turbo2+ 80x25. que es? y 384x304
 *gmx no tiene paleta de colores diferente?
 
-*usamos scorpiongmx-fat32.ide
-*usamos pruebascorpiongmx.mmc
-
-
-
 *probar gmx en otros drivers de video (sdl, x11, etc)
 
 
