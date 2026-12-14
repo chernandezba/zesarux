@@ -186,13 +186,9 @@ SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior machines/tsconf.c:1251:2
 
 
 -scorpion gmx:
-acabar de probarlo **modos de video ampliado
-*gigascreen. visor de imagenes gmxpv. imagen 0139.mcx
 
-*en ansi06.scl habla de un modo turbo2+ 80x25. que es? y 384x304
-*gmx no tiene paleta de colores diferente?
 
-*probar gmx en otros drivers de video (sdl, x11, etc)
+*gmx pedido permiso para incluir edge grinder (https://github.com/izzx-git/EdgeGrinder/issues/1)
 
 
 ---------------

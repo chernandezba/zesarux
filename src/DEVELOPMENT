@@ -4,7 +4,7 @@
 * Cambiar version en macos/apptemplate/Contents/Info.plist, tag CFBundleVersion
 * en cpu.h, cambiar fechas en EMULATOR_DATE, EMULATOR_SHORT_DATE
 * en cpu.h, cambiar nombre edicion en EMULATOR_GAME_EDITION
-* en Changelog cambiar nombre edicion y fechas
+* en Changelog y Cambios cambiar nombre edicion y fechas. Si versión es X.0, indicar solo X, ejemplo: ZEsarUX 14 y no ZEsarUX 14.0 (esto solo para Changelog y Cambios)
 
 * activar capture segmentation fault en start.c
 * activar capture floating point exception en start.c
