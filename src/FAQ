@@ -827,7 +827,7 @@ A: To change boot settings in the emulated machine, hold Symbol Shift (Ctrl or A
 
 - SD: In ZEsarUX, select a FAT-formatted card image in Storage -> SD/MMC and enable MMC Emulation and Z-Controller Enabled.
 - IDE: In ZEsarUX, select a FAT-formatted disk image in Storage -> IDE and enable IDE Emulation. Enable Nemo IDE Enabled or SMUC Enabled to match the TS-BIOS Boot Device you will select.
-- Browse SD or IDE: Put Wild Commander as boot.$c in the root of the card or disk image. In TS-BIOS, set Boot Device to SD Z-Controller, IDE Nemo M or IDE Smuc M to match that image, and set "Reset to" to "BD boot.$c". Reset the machine; Wild Commander will start and let you browse the files.
+- Browse SD or IDE: Put Wild Commander as boot.$c in the root of the card or disk image (FAT32 format). In TS-BIOS, set Boot Device to SD Z-Controller, IDE Nemo M or IDE Smuc M to match that image, and set "Reset to" to "BD boot.$c". Reset the machine; Wild Commander will start and let you browse the files.
 - TRD file inside SD or IDE: Select the SD or IDE image in ZEsarUX and boot Wild Commander from it as described above. Select the .trd file, press Enter and choose the TR-DOS drive where it should be mounted.
 - TRD file on your computer: In ZEsarUX, select Storage -> Betadisk -> TRD File and enable TRD Emulation. In TS-BIOS, set "Reset to" to "ROM #00" and its "bank" to "TR-DOS", then reset to enter TR-DOS and access the disk.
 

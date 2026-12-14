@@ -863,12 +863,11 @@ int menu_filesel_copy_recursive(char *directorio_origen, char *directorio_destin
                 debug_printf(VERBOSE_DEBUG,"Copy_recursive: copy file %s to %s",archivo_origen_fullpath,archivo_destino_fullpath);
 
                 if (!simular) {
-                    util_copy_file(archivo_origen_fullpath,archivo_destino_fullpath);
+                    int retorno=util_copy_file(archivo_origen_fullpath,archivo_destino_fullpath);
+                    if (retorno) menu_filesel_copy_recursive_withflag_return_code=1;
                 }
             }
 
-
-                //Asignar memoria para ese fichero
 
 
         }
@@ -2596,6 +2595,7 @@ void menu_filesel_copy_recursive_withflag(char *archivo,char *nombre_final,int s
     menu_filesel_copying_recursive_flag=0;
 }
 
+int menu_filesel_copy_recursive_withflag_return_code=0;
 
 //Si hay soporte de threads, mostrar ventana de progreso
 #ifdef USE_PTHREADS
@@ -2611,6 +2611,7 @@ void *menu_copying_recurse_progress_thread_function(void *nada GCC_UNUSED)
 {
     debug_printf(VERBOSE_DEBUG,"Starting sync thread");
 
+    menu_filesel_copy_recursive_withflag_return_code=0;
     menu_filesel_copy_recursive_withflag(menu_copying_recurse_progress_source,menu_copying_recurse_progress_destination,menu_copying_recurse_progress_simular);
 
     debug_printf(VERBOSE_DEBUG,"Finishing sync thread");
@@ -2684,7 +2685,8 @@ void menu_filesel_copy_recursive_start(char *archivo,char *nombre_final,int simu
         }
 
         else {
-            zxvision_generic_message("Copy folder","OK. Folder copied");
+            if (menu_filesel_copy_recursive_withflag_return_code) menu_error_message("Error copying folder");
+            else zxvision_generic_message("Copy folder","OK. Folder copied");
         }
 
 
@@ -2698,8 +2700,11 @@ void menu_filesel_copy_recursive_start(char *archivo,char *nombre_final,int simu
     //Sync tal cual sin progreso
     //No se si hay alguien que compile sin soporte de threads, pero al menos, avisarle y mostrarle un ok cuando finalice
     menu_warn_message("Copying folder may take a while. Press Enter and wait please");
+    menu_filesel_copy_recursive_withflag_return_code=0;
     menu_filesel_copy_recursive_withflag(archivo,nombre_final,simular);
-    zxvision_generic_message("Copy folder","OK. Folder copied");
+
+    if (menu_filesel_copy_recursive_withflag_return_code) menu_error_message("Error copying folder");
+    else zxvision_generic_message("Copy folder","OK. Folder copied");
 
 }
 
@@ -2832,8 +2837,12 @@ void file_utils_move_rename_copy_file_post(char *archivo,int rename_move)
                 //zxvision_generic_message("Copy folder","OK. Folder copied");
             }
             else {
-                util_copy_file(archivo,nombre_final);
-                zxvision_generic_message("Copy file","OK. File copied");
+                if (util_copy_file(archivo,nombre_final)) {
+                    menu_error_message("Error copying file");
+                }
+                else {
+                    zxvision_generic_message("Copy file","OK. File copied");
+                }
 
             }
 
@@ -2864,9 +2873,13 @@ void file_utils_move_rename_copy_file_post(char *archivo,int rename_move)
 
             else {
                 //En el caso de archivos, para que podamos hacer move entre local y mmc, hacemos como un copy pero luego borramos origen
-                util_copy_file(archivo,nombre_final);
-                zvfs_delete(archivo);
-                zxvision_generic_message("Move file","OK. File moved");
+                if (util_copy_file(archivo,nombre_final)) {
+                    menu_error_message("Error copying file");
+                }
+                else {
+                    zvfs_delete(archivo);
+                    zxvision_generic_message("Move file","OK. File moved");
+                }
             }
 
 

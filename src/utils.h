@@ -809,7 +809,7 @@ extern int util_return_ceros_byte(z80_byte valor);
 
 extern void util_byte_to_binary(z80_byte value,char *texto);
 
-extern void util_copy_file(char *source_file, char *destination_file);
+extern int util_copy_file(char *source_file, char *destination_file);
 
 extern void util_set_reset_key_convert_recreated_yesno(enum util_teclas tecla,int pressrelease,int convertrecreated);
 

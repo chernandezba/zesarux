@@ -95,6 +95,7 @@ Fixed ZX Vision:
 - Fixed restoring minimized windows on startup and "Hide minimized windows" setting is enabled
 - Fixed clicking on previous menu and menu was closed randomly
 - Fixed clicking mouse on file selector while cursor is on Name field
+- Warn the user when copying files from File Utilities fails
 
 Fixed ZX Evo TSConf:
 - Added SD/MMC card (SD Z-Controller) emulation

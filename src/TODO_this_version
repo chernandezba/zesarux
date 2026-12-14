@@ -163,32 +163,6 @@ necesita core 3.2.0 o inferior!
 
 
 
-tsconf
-
-Parece que para iniciar de la mmc o de ide:
-*tiene que ser fat32
-*arranca el archivo boot.$c
-
-Error que sale probando desde WC:
-
-machines/tsconf.c:1251:28: runtime error: index 135 out of bounds for type 'z80_byte *[32]' (aka 'unsigned char *[32]')
-SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior machines/tsconf.c:1251:28
-
-------
-
-
--Scorpion
-
-
--scorpion gmx:
-
-
-*gmx pedido permiso para incluir edge grinder (https://github.com/izzx-git/EdgeGrinder/issues/1)
-
-
----------------
-
-
 -snapshot zsf que guarde rainbow buffer? quiza es demasiado espacio
 
 -Mensajes directos en ZRCP con una ventana de chat, como mensajería

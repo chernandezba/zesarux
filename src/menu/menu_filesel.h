@@ -61,6 +61,8 @@ extern int menu_filesel_uncompress (char *archivo,char *tmpdir);
 
 extern int menu_filesel_expand(char *archivo,char *tmpdir,char *sufijo_carpeta);
 
+extern int menu_filesel_copy_recursive_withflag_return_code;
+
 extern int menu_filesel_readdir_mmc_image(const char *directorio, struct dirent ***namelist,
               int (*filter)(const struct dirent *),
               int (*compar)(const struct dirent **, const struct dirent **));
