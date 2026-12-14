@@ -2495,7 +2495,8 @@ void set_machine_params(void)
 
         z80_cpu_current_type=Z80_TYPE_CMOS;
 
-
+        audiodac_selected_type=AUDIODAC_TYPE_COVOX_PENTAGON;
+        audiodac_enabled.v=1;
 
     }
 
