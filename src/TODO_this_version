@@ -165,18 +165,14 @@ necesita core 3.2.0 o inferior!
 
 tsconf
 
-Parece que para iniciar de la mmc:
+Parece que para iniciar de la mmc o de ide:
 *tiene que ser fat32
 *arranca el archivo boot.$c
-./zesarux --noconfigfile --machine tsconf --mmc-file /Users/cesarhernandez/Documents/ZEsarUX/zesarux/src/pruebatsconffat32.mmc --enable-mmc --mmc-persistent-writes --zoom 1
-
 
 Error que sale probando desde WC:
 
 machines/tsconf.c:1251:28: runtime error: index 135 out of bounds for type 'z80_byte *[32]' (aka 'unsigned char *[32]')
 SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior machines/tsconf.c:1251:28
-
-ok -habilitar DAC (Covox pentagon) en tsconf? demo 200.spg lo usa
 
 ------
 
