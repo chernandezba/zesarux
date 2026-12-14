@@ -101,6 +101,7 @@ Corregido ZX Evo TSConf:
 - Agregado emulación IDE Nemo
 - Agregado emulación IDE Smuc
 - Actualizado a última ROM
+- Activar DAC (Covox Pentagon) por defecto
 - Mejorada la temporización de la CPU en TSConf: añadidas las esperas de acceso a RAM y la emulación de la caché a 14 MHz, y corregido el momento de la interrupción raster en los modos turbo.
 - Corregida temporización de DMA
 - Corregido contador de scroll scroll counter, interrupción raster

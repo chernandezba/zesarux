@@ -2461,8 +2461,6 @@ void set_machine_params(void)
         ula_contend_port_late=ula_contend_port_late_tsconf;
         screen_testados_linea=224;
 
-
-
         screen_invisible_borde_superior	=32; //para que sumen 320
         screen_borde_superior=48;
 
@@ -2482,8 +2480,6 @@ void set_machine_params(void)
         320x200: 32-44-200-44
         320x240: 32-24-240-24
         360x288: 32-0-288-0
-
-        You don't need timings for H/V sync =)
 
         */
 
