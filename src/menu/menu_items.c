@@ -47930,6 +47930,37 @@ void menu_process_switcher_handle_click_right(zxvision_window *ventana)
                 }
 
             }
+
+            else {
+                //Es un icono fijado. Pues abrirlo pues no está abierta
+                if (new_menu_process_switcher_sorted_list[pulsada].fijado) {
+
+
+                    //Quiero que el menu aparezca cerca del raton
+                    zxvision_set_next_menu_position_from_current_mouse();
+
+                    //Pero si process switcher esta siempre visible, apareceria por encima, desactivarlo temporalmente
+                    int antes_always_visible=ventana->always_visible;
+
+                    ventana->always_visible=0;
+
+                    //Esto muy parecido a process management pero no igual
+                    int respuesta=menu_simple_one_choices("Action","Do you want to",
+                        "Unpin from Process Switcher");
+
+                    ventana->always_visible=antes_always_visible;
+                    zxvision_reset_set_next_menu_position();
+
+
+                    switch (respuesta) {
+
+                        case 1:
+                            //TODO: quitar de apps fijas
+                        break;
+
+                    }
+                }
+            }
         }
     }
 }
