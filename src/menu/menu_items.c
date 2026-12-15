@@ -47703,8 +47703,17 @@ void menu_process_switcher_draw_icon_get_xy(zxvision_window *ventana,int indice_
 
 #define PROCESS_SWITCHER_MAXIMUM_ICONS 256
 
-//Array de punteros a ventanas zxvision, donde se ordenaran por antiguedad
-zxvision_window *menu_process_switcher_sorted_list[PROCESS_SWITCHER_MAXIMUM_ICONS];
+//Estructura para guardar los iconos a mostrar, tanto ventanas abiertas como botones fijos a ventanas no necesariamente abiertas
+struct s_new_menu_process_switcher_sorted_list {
+    zxvision_window *ventana;
+    int abierta;
+    char geometry_name[MAX_NAME_WINDOW_GEOMETRY];
+};
+
+struct s_new_menu_process_switcher_sorted_list new_menu_process_switcher_sorted_list[PROCESS_SWITCHER_MAXIMUM_ICONS];
+
+//Viejo Array de punteros a ventanas zxvision, donde se ordenaran por antiguedad
+//zxvision_window *menu_process_switcher_sorted_list[PROCESS_SWITCHER_MAXIMUM_ICONS];
 
 int menu_process_switcher_total_icons=0;
 int anterior_menu_process_switcher_total_icons=0;
@@ -47714,7 +47723,7 @@ zxvision_window *menu_process_switcher_get_window_n(int indice_buscar)
 
     if (indice_buscar<0 || indice_buscar>=menu_process_switcher_total_icons) return NULL;
 
-    else return menu_process_switcher_sorted_list[indice_buscar];
+    else return new_menu_process_switcher_sorted_list[indice_buscar].ventana;
 
 }
 
@@ -48031,7 +48040,9 @@ int menu_process_switcher_get_total_tasks(zxvision_window *w)
             if (pointer_window->can_be_backgrounded && pointer_window!=w) {
 
                 //La metemos en el array que se va a ordenar despues
-                menu_process_switcher_sorted_list[total_tasks]=pointer_window;
+                new_menu_process_switcher_sorted_list[total_tasks].ventana=pointer_window;
+                new_menu_process_switcher_sorted_list[total_tasks].abierta=1;
+                strcpy(new_menu_process_switcher_sorted_list[total_tasks].geometry_name,pointer_window->geometry_name);
 
                 total_tasks++;
 
@@ -48045,14 +48056,13 @@ int menu_process_switcher_get_total_tasks(zxvision_window *w)
     return total_tasks;
 }
 
-int menu_process_switcher_sort_funct(const zxvision_window **d1, const zxvision_window **d2)
+int menu_process_switcher_sort_funct(struct s_new_menu_process_switcher_sorted_list *d1,
+    struct s_new_menu_process_switcher_sorted_list *d2)
 {
 
-    //printf ("menu_filesel_alphasort %s %s\n",(*d1)->d_name,(*d2)->d_name );
 
     //compara pid
-    //printf("Comparar %u con %u\n",d1->pid,d2->pid);
-    return  ((*d1)->pid)  - ((*d2)->pid);
+    return  (d1->ventana->pid)  - (d2->ventana->pid);
 }
 
 
@@ -48091,7 +48101,8 @@ void menu_process_switcher_overlay(void)
 
         funcion_compar=( int (*)(const void *, const void *)  )menu_process_switcher_sort_funct;
 
-        qsort(menu_process_switcher_sorted_list,menu_process_switcher_total_icons,sizeof( zxvision_window *), funcion_compar);
+        qsort(new_menu_process_switcher_sorted_list,menu_process_switcher_total_icons,
+            sizeof(struct s_new_menu_process_switcher_sorted_list), funcion_compar);
 
         //printf("After sort\n");
     }
