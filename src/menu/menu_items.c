@@ -47965,14 +47965,14 @@ void menu_process_switcher_draw_icon(zxvision_window *ventana,char *geometry_nam
     //Si esta iniciada, misma barra debajo que sale en iconos de zx desktop con ventanas iniciadas
     if (iniciada) {
         //recuadro alrededor
-        int x_puntito=offset_x;
-        int y_puntito=offset_y+ZESARUX_ASCII_LOGO_ANCHO;
+        int x_linea=offset_x;
+        int y_linea=offset_y+ZESARUX_ASCII_LOGO_ANCHO;
         int color_linea=ESTILO_GUI_TINTA_NO_DISPONIBLE;
 
         int x,y;
         for (x=0;x<ZESARUX_ASCII_LOGO_ALTO;x++) {
             for (y=0;y<2;y++) {
-                zxvision_putpixel(ventana,x_puntito+x,y_puntito+y,color_linea);
+                zxvision_putpixel(ventana,x_linea+x,y_linea+y,color_linea);
             }
         }
 
