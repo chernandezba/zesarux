@@ -47857,79 +47857,79 @@ void menu_process_switcher_handle_click_right(zxvision_window *ventana)
 
             if (ventana_pulsada!=NULL) {
 
-            //printf("Ventana pulsada: %s\n",ventana_pulsada->geometry_name);
+                //printf("Ventana pulsada: %s\n",ventana_pulsada->geometry_name);
 
 
 
-            //Quiero que el menu aparezca cerca del raton
-            zxvision_set_next_menu_position_from_current_mouse();
+                //Quiero que el menu aparezca cerca del raton
+                zxvision_set_next_menu_position_from_current_mouse();
 
-            //Pero si process switcher esta siempre visible, apareceria por encima, desactivarlo temporalmente
-            int antes_always_visible=ventana->always_visible;
+                //Pero si process switcher esta siempre visible, apareceria por encima, desactivarlo temporalmente
+                int antes_always_visible=ventana->always_visible;
 
-            ventana->always_visible=0;
+                ventana->always_visible=0;
 
-            //Esto muy parecido a process management pero no igual
-            int respuesta=menu_simple_seven_choices("Action","Do you want to",
-                (ventana_pulsada->is_minimized ? "Unminimize" : "Minimize"),
-                (ventana_pulsada->is_maximized ? "Unmaximize" : "Maximize"),
-                "Switch always visible","Information","Close","Pin to Process Switcher","Create link on DAVID Desktop");
+                //Esto muy parecido a process management pero no igual
+                int respuesta=menu_simple_seven_choices("Action","Do you want to",
+                    (ventana_pulsada->is_minimized ? "Unminimize" : "Minimize"),
+                    (ventana_pulsada->is_maximized ? "Unmaximize" : "Maximize"),
+                    "Switch always visible","Information","Close","Pin to Process Switcher","Create link on DAVID Desktop");
 
-            ventana->always_visible=antes_always_visible;
-            zxvision_reset_set_next_menu_position();
-
-
-            switch (respuesta) {
-
-                case 1:
-                    //decimos que la ventana a minimizar no se dibujara como si fuera activa
-                    zxvision_reset_ventana_tipo_activa();
-                    zxvision_toggle_minimize_window(ventana_pulsada);
-                    //despues del maximize, se ha redibujado esa ventana maximizada
-                    //de alguna manera afectando a la ventana que es activa ahora
-                    //hacer draw_window de nuestra ventana para corregir esto
-                    //TODO: esto no se hace igual desde process management, al hacer maximize o minimize,
-                    //no estoy seguro por que alli no hace falta
-
-                    zxvision_set_ventana_tipo_activa();
-                    zxvision_draw_window(ventana);
-                break;
-
-                case 2:
-                    //decimos que la ventana a maximizar no se dibujara como si fuera activa
-                    zxvision_reset_ventana_tipo_activa();
-                    zxvision_toggle_maximize_window(ventana_pulsada);
-                    //despues del maximize, se ha redibujado esa ventana maximizada
-                    //de alguna manera afectando a la ventana que es activa ahora
-                    //hacer draw_window de nuestra ventana para corregir esto
-
-                    zxvision_set_ventana_tipo_activa();
-                    zxvision_draw_window(ventana);
-                break;
-
-                case 3:
-                    ventana_pulsada->always_visible ^=1;
-                break;
-
-                case 4:
-                    menu_display_window_list_info(ventana_pulsada);
-                break;
+                ventana->always_visible=antes_always_visible;
+                zxvision_reset_set_next_menu_position();
 
 
-                case 5:
-                    zxvision_window_delete_this_window(ventana_pulsada);
-                break;
+                switch (respuesta) {
 
-                case 6:
-                    //TODO: fijar al process switcher
-                break;
+                    case 1:
+                        //decimos que la ventana a minimizar no se dibujara como si fuera activa
+                        zxvision_reset_ventana_tipo_activa();
+                        zxvision_toggle_minimize_window(ventana_pulsada);
+                        //despues del maximize, se ha redibujado esa ventana maximizada
+                        //de alguna manera afectando a la ventana que es activa ahora
+                        //hacer draw_window de nuestra ventana para corregir esto
+                        //TODO: esto no se hace igual desde process management, al hacer maximize o minimize,
+                        //no estoy seguro por que alli no hace falta
 
-                case 7:
-                    zxvision_create_link_desktop_from_window(ventana_pulsada);
-                break;
+                        zxvision_set_ventana_tipo_activa();
+                        zxvision_draw_window(ventana);
+                    break;
+
+                    case 2:
+                        //decimos que la ventana a maximizar no se dibujara como si fuera activa
+                        zxvision_reset_ventana_tipo_activa();
+                        zxvision_toggle_maximize_window(ventana_pulsada);
+                        //despues del maximize, se ha redibujado esa ventana maximizada
+                        //de alguna manera afectando a la ventana que es activa ahora
+                        //hacer draw_window de nuestra ventana para corregir esto
+
+                        zxvision_set_ventana_tipo_activa();
+                        zxvision_draw_window(ventana);
+                    break;
+
+                    case 3:
+                        ventana_pulsada->always_visible ^=1;
+                    break;
+
+                    case 4:
+                        menu_display_window_list_info(ventana_pulsada);
+                    break;
+
+
+                    case 5:
+                        zxvision_window_delete_this_window(ventana_pulsada);
+                    break;
+
+                    case 6:
+                        //TODO: fijar al process switcher
+                    break;
+
+                    case 7:
+                        zxvision_create_link_desktop_from_window(ventana_pulsada);
+                    break;
+                }
+
             }
-
-        }
         }
     }
 }
