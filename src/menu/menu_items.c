@@ -47828,6 +47828,13 @@ void menu_process_switcher_handle_click(zxvision_window *ventana)
                     zxvision_toggle_minimize_window(ventana_pulsada);
                 }
             }
+
+            else {
+                //Es un icono fijado. Pues abrirlo pues no está abierta
+                if (new_menu_process_switcher_sorted_list[pulsada].fijado) {
+                    zxvision_open_window_by_name(new_menu_process_switcher_sorted_list[pulsada].geometry_name);
+                }
+            }
         }
     }
 }
