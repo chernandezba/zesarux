@@ -47905,7 +47905,7 @@ void menu_process_switcher_draw_recuadro(zxvision_window *ventana,int offset_x,i
 }
 
 void menu_process_switcher_draw_icon(zxvision_window *ventana,char *geometry_name,int indice_icono,
-    int seleccionado_indice_icono,int si_tarea_actual,int minimizada)
+    int seleccionado_indice_icono,int si_tarea_actual,int minimizada,int iniciada)
 {
 
     char **puntero_bitmap;
@@ -47962,6 +47962,22 @@ void menu_process_switcher_draw_icon(zxvision_window *ventana,char *geometry_nam
         menu_process_switcher_draw_recuadro(ventana,offset_x,offset_y,ancho_recuadro,alto_recuadro,color_recuadro);
     }
 
+    //Si esta iniciada, misma barra debajo que sale en iconos de zx desktop con ventanas iniciadas
+    if (iniciada) {
+        //recuadro alrededor
+        int x_puntito=offset_x;
+        int y_puntito=offset_y+ZESARUX_ASCII_LOGO_ANCHO;
+        int color_linea=ESTILO_GUI_TINTA_NO_DISPONIBLE;
+
+        int x,y;
+        for (x=0;x<ZESARUX_ASCII_LOGO_ALTO;x++) {
+            for (y=0;y<2;y++) {
+                zxvision_putpixel(ventana,x_puntito+x,y_puntito+y,color_linea);
+            }
+        }
+
+    }
+
     //Si esta minimizada, mismo puntito que sale en iconos de zx desktop con ventanas minimizadas
     if (minimizada) {
         //recuadro alrededor
@@ -47991,7 +48007,7 @@ void menu_process_switcher_draw_icon(zxvision_window *ventana,char *geometry_nam
     if (id_ventana>=0) short_name=zxvision_known_window_names_array[id_ventana].nombre_corto;
     else short_name=geometry_name;
 
-    menu_process_switcher_draw_icon_text(offset_x,offset_y+ZESARUX_ASCII_LOGO_ALTO,short_name,max_texto);
+    menu_process_switcher_draw_icon_text(offset_x,offset_y+ZESARUX_ASCII_LOGO_ALTO+2,short_name,max_texto);
 
 }
 
@@ -48114,7 +48130,11 @@ void menu_process_switcher_overlay(void)
 
             int minimizada=pointer_window->is_minimized;
 
-            menu_process_switcher_draw_icon(w,pointer_window->geometry_name,i,seleccionado_indice_icono,si_tarea_actual,minimizada);
+            //TODO: de momento todas las mostradas están iniciadas
+            //esto servirá después para mostrar aplicaciones no iniciadas
+            int iniciada=1;
+
+            menu_process_switcher_draw_icon(w,pointer_window->geometry_name,i,seleccionado_indice_icono,si_tarea_actual,minimizada,iniciada);
         }
 
     }
@@ -48197,7 +48217,7 @@ void menu_process_switcher(MENU_ITEM_PARAMETERS)
 
         if (!util_find_window_geometry("processswitcher",&xventana,&yventana,&ancho_ventana,&alto_ventana,&is_minimized,&is_maximized,&ancho_antes_minimize,&alto_antes_minimize)) {
             ancho_ventana=43;
-            alto_ventana=6;
+            alto_ventana=7;
 
             xventana=menu_center_x()-ancho_ventana/2;
             yventana=menu_center_y()-alto_ventana/2;
