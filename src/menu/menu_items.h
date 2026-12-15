@@ -57,6 +57,8 @@ extern void menu_snapshot_in_ram_browse(MENU_ITEM_PARAMETERS);
 extern void menu_extra_apps(MENU_ITEM_PARAMETERS);
 extern void menu_extra_apps_load(MENU_ITEM_PARAMETERS);
 
+extern void menu_process_switcher_add_fixed_app(char *geometry_name);
+
 extern int menu_sound_wave_llena;
 
 extern int ayplayer_force_refresh;

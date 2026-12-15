@@ -47839,6 +47839,8 @@ void menu_process_switcher_handle_click(zxvision_window *ventana)
     }
 }
 
+void menu_process_switcher_get_open_apps(zxvision_window *w);
+
 void menu_process_switcher_handle_click_right(zxvision_window *ventana)
 {
 
@@ -47869,11 +47871,15 @@ void menu_process_switcher_handle_click_right(zxvision_window *ventana)
 
                 ventana->always_visible=0;
 
+                int ventana_fijada=new_menu_process_switcher_sorted_list[pulsada].fijado;
+
                 //Esto muy parecido a process management pero no igual
                 int respuesta=menu_simple_seven_choices("Action","Do you want to",
                     (ventana_pulsada->is_minimized ? "Unminimize" : "Minimize"),
                     (ventana_pulsada->is_maximized ? "Unmaximize" : "Maximize"),
-                    "Switch always visible","Information","Close","Pin to Process Switcher","Create link on DAVID Desktop");
+                    "Switch always visible","Information","Close",
+                    (ventana_fijada ? "Unpin from Process Switcher" : "Pin to Process Switcher"),
+                    "Create link on DAVID Desktop");
 
                 ventana->always_visible=antes_always_visible;
                 zxvision_reset_set_next_menu_position();
@@ -47921,7 +47927,18 @@ void menu_process_switcher_handle_click_right(zxvision_window *ventana)
                     break;
 
                     case 6:
-                        //TODO: fijar al process switcher
+                        if (!ventana_fijada) {
+                            //fijar al process switcher
+                            menu_process_switcher_add_fixed_app(ventana_pulsada->geometry_name);
+
+                            //regenerar la lista
+                            menu_process_switcher_get_open_apps(ventana);
+                        }
+
+                        //desfijar. TODO
+                        else {
+                        }
+
                     break;
 
                     case 7:
@@ -48173,30 +48190,17 @@ int menu_process_switcher_sort_funct(struct s_new_menu_process_switcher_sorted_l
     else return 0;
 }
 
-
-
-void menu_process_switcher_overlay(void)
+void menu_process_switcher_add_fixed_app(char *geometry_name)
 {
+    new_menu_process_switcher_sorted_list[menu_process_switcher_iconos_fijos].fijado=1;
+    strcpy(new_menu_process_switcher_sorted_list[menu_process_switcher_iconos_fijos].geometry_name,geometry_name);
 
-    menu_speech_set_tecla_pulsada(); //Si no, envia continuamente todo ese texto a speech
-
-    //si ventana minimizada, no ejecutar todo el codigo de overlay
-    if (menu_process_switcher_window->is_minimized) return;
-
-
-    //Vamos a poner dos iconos fijos para probar
-    //TODO: esto tendria que venir siempre estatico (por config) y no definirlo siempre aqui en en overlay
-
-    new_menu_process_switcher_sorted_list[0].fijado=1;
-    strcpy(new_menu_process_switcher_sorted_list[0].geometry_name,"aypiano");
-
-    new_menu_process_switcher_sorted_list[1].fijado=1;
-    strcpy(new_menu_process_switcher_sorted_list[1].geometry_name,"visualmem");
+    menu_process_switcher_iconos_fijos++;
+}
 
 
-    menu_process_switcher_iconos_fijos=2;
-
-
+void menu_process_switcher_get_open_apps(zxvision_window *w)
+{
     //hacer aqui (si, en overlay) que las apps fijadas tengan inicialmente ventana=NULL y abierta=0,
     //para resetear ventanas que se abren y luego se cierran
     int i;
@@ -48205,8 +48209,6 @@ void menu_process_switcher_overlay(void)
         new_menu_process_switcher_sorted_list[i].ventana=NULL;
         new_menu_process_switcher_sorted_list[i].abierta=0;
     }
-
-    zxvision_window *w=menu_process_switcher_window;
 
 
 
@@ -48238,6 +48240,25 @@ void menu_process_switcher_overlay(void)
 
         //printf("After sort\n");
     }
+}
+
+
+void menu_process_switcher_overlay(void)
+{
+
+    menu_speech_set_tecla_pulsada(); //Si no, envia continuamente todo ese texto a speech
+
+    //si ventana minimizada, no ejecutar todo el codigo de overlay
+    if (menu_process_switcher_window->is_minimized) return;
+
+
+
+
+
+    zxvision_window *w=menu_process_switcher_window;
+
+
+    menu_process_switcher_get_open_apps(w);
 
 
 
@@ -48252,6 +48273,7 @@ void menu_process_switcher_overlay(void)
         //printf("si en ventana\n");
     }
 
+    int i;
 
     for (i=0;i<menu_process_switcher_total_icons;i++) {
 
@@ -48344,6 +48366,14 @@ void menu_process_switcher(MENU_ITEM_PARAMETERS)
         menu_warn_message("This window needs multitask enabled");
         return;
     }
+
+
+    //Vamos a poner dos iconos fijos para probar
+    //TODO: esto tendria que venir siempre estatico (por config) y no definirlo siempre aqui al entrar
+    menu_process_switcher_iconos_fijos=0;
+    menu_process_switcher_add_fixed_app("aypiano");
+    menu_process_switcher_add_fixed_app("visualmem");
+
 
     zxvision_window *ventana;
     ventana=&zxvision_window_process_switcher;
