@@ -47706,6 +47706,7 @@ void menu_process_switcher_draw_icon_get_xy(zxvision_window *ventana,int indice_
 //Estructura para guardar los iconos a mostrar, tanto ventanas abiertas como botones fijos a ventanas no necesariamente abiertas
 struct s_new_menu_process_switcher_sorted_list {
     zxvision_window *ventana;
+    int fijado; //Indica que es un icono fijo por configuración
     int abierta;
     char geometry_name[MAX_NAME_WINDOW_GEOMETRY];
 };
@@ -47717,6 +47718,7 @@ struct s_new_menu_process_switcher_sorted_list new_menu_process_switcher_sorted_
 
 int menu_process_switcher_total_icons=0;
 int anterior_menu_process_switcher_total_icons=0;
+int menu_process_switcher_iconos_fijos=0;
 
 /*
 zxvision_window *menu_process_switcher_get_window_n(int indice_buscar)
@@ -47806,22 +47808,25 @@ void menu_process_switcher_handle_click(zxvision_window *ventana)
 
             zxvision_window *ventana_pulsada=new_menu_process_switcher_sorted_list[pulsada].ventana;
 
-            //printf("Ventana pulsada: %s\n",ventana_pulsada->geometry_name);
+            if (ventana_pulsada!=NULL) {
+
+                //printf("Ventana pulsada: %s\n",ventana_pulsada->geometry_name);
 
 
-            //TODO: esto funciona aunque no estoy del todo seguro que vaya a ir bien siempre...
-            clicked_on_background_windows=1;
+                //TODO: esto funciona aunque no estoy del todo seguro que vaya a ir bien siempre...
+                clicked_on_background_windows=1;
 
-            //strcpy(which_window_name_clicked_on_background,ventana_pulsada->geometry_name);
-            zxvision_set_which_window_name_clicked_on_background(ventana_pulsada);
+                //strcpy(which_window_name_clicked_on_background,ventana_pulsada->geometry_name);
+                zxvision_set_which_window_name_clicked_on_background(ventana_pulsada);
 
-            //Decir que hay que salir de aqui yendo a background, pero sin tener que dejar flag de background para la siguiente ventana
-            menu_process_switcher_conmutar_ventana=1;
+                //Decir que hay que salir de aqui yendo a background, pero sin tener que dejar flag de background para la siguiente ventana
+                menu_process_switcher_conmutar_ventana=1;
 
-            //desminimizar ventana si estaba minimizada
-            if (ventana_pulsada->is_minimized) {
-                //printf("desminimizar ventana\n");
-                zxvision_toggle_minimize_window(ventana_pulsada);
+                //desminimizar ventana si estaba minimizada
+                if (ventana_pulsada->is_minimized) {
+                    //printf("desminimizar ventana\n");
+                    zxvision_toggle_minimize_window(ventana_pulsada);
+                }
             }
         }
     }
@@ -47842,6 +47847,8 @@ void menu_process_switcher_handle_click_right(zxvision_window *ventana)
         //if (ventana_pulsada!=NULL) {
 
             zxvision_window *ventana_pulsada=new_menu_process_switcher_sorted_list[pulsada].ventana;
+
+            if (ventana_pulsada!=NULL) {
 
             //printf("Ventana pulsada: %s\n",ventana_pulsada->geometry_name);
 
@@ -47911,6 +47918,7 @@ void menu_process_switcher_handle_click_right(zxvision_window *ventana)
                 break;
             }
 
+        }
         }
     }
 }
@@ -48048,7 +48056,7 @@ void menu_process_switcher_draw_icon(zxvision_window *ventana,char *geometry_nam
 
 int menu_process_switcher_get_total_tasks(zxvision_window *w)
 {
-    int total_tasks=0;
+    int total_tasks=menu_process_switcher_iconos_fijos;
 
     if (zxvision_current_window!=NULL) {
 
@@ -48065,6 +48073,7 @@ int menu_process_switcher_get_total_tasks(zxvision_window *w)
                 //La metemos en el array que se va a ordenar despues
                 new_menu_process_switcher_sorted_list[total_tasks].ventana=pointer_window;
                 new_menu_process_switcher_sorted_list[total_tasks].abierta=1;
+                new_menu_process_switcher_sorted_list[total_tasks].fijado=0;
                 strcpy(new_menu_process_switcher_sorted_list[total_tasks].geometry_name,pointer_window->geometry_name);
 
                 total_tasks++;
@@ -48083,9 +48092,20 @@ int menu_process_switcher_sort_funct(struct s_new_menu_process_switcher_sorted_l
     struct s_new_menu_process_switcher_sorted_list *d2)
 {
 
+    zxvision_window *ventana1=d1->ventana;
+    zxvision_window *ventana2=d2->ventana;
 
-    //compara pid
-    return  (d1->ventana->pid)  - (d2->ventana->pid);
+    //Para apps no abiertas, comparamos simplemente su orden
+    //Realmente no deberia pasar, aqui solo ordenaremos iconos de apps abiertas (y que no coincidan como iconos fijos)
+    //pero por si acaso
+    if (ventana1!=NULL && ventana2!=NULL && d1->abierta && d2->abierta) {
+
+        //compara pid
+        return  (ventana1->pid)  - (ventana2->pid);
+    }
+
+    //Aqui no se deberia llegar nunca pero por si acaso
+    else return 0;
 }
 
 
@@ -48097,6 +48117,18 @@ void menu_process_switcher_overlay(void)
 
     //si ventana minimizada, no ejecutar todo el codigo de overlay
     if (menu_process_switcher_window->is_minimized) return;
+
+
+    //Vamos a poner un icono fijo para probar
+    //TODO: esto tendria que venir siempre estatico (por config) y no definirlo siempre aqui en en overlay
+
+    new_menu_process_switcher_sorted_list[0].ventana=NULL;
+    new_menu_process_switcher_sorted_list[0].abierta=0;
+    new_menu_process_switcher_sorted_list[0].fijado=1;
+    strcpy(new_menu_process_switcher_sorted_list[0].geometry_name,"aypiano");
+
+    menu_process_switcher_iconos_fijos=1;
+
 
     zxvision_window *w=menu_process_switcher_window;
 
@@ -48124,7 +48156,8 @@ void menu_process_switcher_overlay(void)
 
         funcion_compar=( int (*)(const void *, const void *)  )menu_process_switcher_sort_funct;
 
-        qsort(new_menu_process_switcher_sorted_list,menu_process_switcher_total_icons,
+        qsort(&new_menu_process_switcher_sorted_list[menu_process_switcher_iconos_fijos],
+            menu_process_switcher_total_icons-menu_process_switcher_iconos_fijos,
             sizeof(struct s_new_menu_process_switcher_sorted_list), funcion_compar);
 
         //printf("After sort\n");
@@ -48150,25 +48183,25 @@ void menu_process_switcher_overlay(void)
         //pointer_window=menu_process_switcher_get_window_n(i);
         pointer_window=new_menu_process_switcher_sorted_list[i].ventana;
 
-        if (pointer_window!=NULL) {
+        //Asumimos no minimizada para iconos de ventanas no abiertas
+        int minimizada=0;
+        int si_tarea_actual=0;
+
+        int iniciada=new_menu_process_switcher_sorted_list[i].abierta;
+
+        if (pointer_window!=NULL && iniciada) {
 
             //printf("Pid %u window %s\n",pointer_window->pid,pointer_window->geometry_name);
-
-            int si_tarea_actual=0;
-
             if (pointer_window==zxvision_current_window) si_tarea_actual=1;
 
             //Pero si el menu esta cerrado, no quiero que aparezca ese recuadro de ventana activa
             if (!menu_abierto) si_tarea_actual=0;
 
-            int minimizada=pointer_window->is_minimized;
+            minimizada=pointer_window->is_minimized;
 
-            //TODO: de momento todas las mostradas están iniciadas
-            //esto servirá después para mostrar aplicaciones no iniciadas
-            int iniciada=1;
-
-            menu_process_switcher_draw_icon(w,pointer_window->geometry_name,i,seleccionado_indice_icono,si_tarea_actual,minimizada,iniciada);
         }
+
+        menu_process_switcher_draw_icon(w,new_menu_process_switcher_sorted_list[i].geometry_name,i,seleccionado_indice_icono,si_tarea_actual,minimizada,iniciada);
 
     }
 
