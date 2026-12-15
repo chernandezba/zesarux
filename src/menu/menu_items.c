@@ -47718,12 +47718,23 @@ struct s_new_menu_process_switcher_sorted_list new_menu_process_switcher_sorted_
 int menu_process_switcher_total_icons=0;
 int anterior_menu_process_switcher_total_icons=0;
 
+/*
 zxvision_window *menu_process_switcher_get_window_n(int indice_buscar)
 {
 
     if (indice_buscar<0 || indice_buscar>=menu_process_switcher_total_icons) return NULL;
 
     else return new_menu_process_switcher_sorted_list[indice_buscar].ventana;
+
+}
+*/
+
+int menu_process_switcher_get_window_n(int indice_buscar)
+{
+
+    if (indice_buscar<0 || indice_buscar>=menu_process_switcher_total_icons) return -1;
+
+    else return indice_buscar;
 
 }
 
@@ -47786,9 +47797,15 @@ void menu_process_switcher_handle_click(zxvision_window *ventana)
     if (indice_total_icono>=0) {
 
 
-        zxvision_window *ventana_pulsada=menu_process_switcher_get_window_n(indice_total_icono/*,ventana*/);
+        //zxvision_window *ventana_pulsada=menu_process_switcher_get_window_n(indice_total_icono);
 
-        if (ventana_pulsada!=NULL) {
+        int pulsada=menu_process_switcher_get_window_n(indice_total_icono);
+        if (pulsada>=0) {
+
+        //if (ventana_pulsada!=NULL) {
+
+            zxvision_window *ventana_pulsada=new_menu_process_switcher_sorted_list[pulsada].ventana;
+
             //printf("Ventana pulsada: %s\n",ventana_pulsada->geometry_name);
 
 
@@ -47817,9 +47834,15 @@ void menu_process_switcher_handle_click_right(zxvision_window *ventana)
     if (indice_total_icono>=0) {
 
 
-        zxvision_window *ventana_pulsada=menu_process_switcher_get_window_n(indice_total_icono);
+        //zxvision_window *ventana_pulsada=menu_process_switcher_get_window_n(indice_total_icono);
 
-        if (ventana_pulsada!=NULL) {
+        int pulsada=menu_process_switcher_get_window_n(indice_total_icono);
+        if (pulsada>=0) {
+
+        //if (ventana_pulsada!=NULL) {
+
+            zxvision_window *ventana_pulsada=new_menu_process_switcher_sorted_list[pulsada].ventana;
+
             //printf("Ventana pulsada: %s\n",ventana_pulsada->geometry_name);
 
 
@@ -48124,7 +48147,8 @@ void menu_process_switcher_overlay(void)
     for (i=0;i<menu_process_switcher_total_icons;i++) {
 
         zxvision_window *pointer_window;
-        pointer_window=menu_process_switcher_get_window_n(i);
+        //pointer_window=menu_process_switcher_get_window_n(i);
+        pointer_window=new_menu_process_switcher_sorted_list[i].ventana;
 
         if (pointer_window!=NULL) {
 
