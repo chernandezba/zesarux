@@ -48067,8 +48067,6 @@ void menu_process_switcher_overlay(void)
 
     zxvision_window *w=menu_process_switcher_window;
 
-    //Print....
-    //Tambien contar si se escribe siempre o se tiene en cuenta contador_segundo...
 
 
     int total_icons=menu_process_switcher_get_total_tasks(w);
