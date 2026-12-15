@@ -47870,10 +47870,10 @@ void menu_process_switcher_handle_click_right(zxvision_window *ventana)
             ventana->always_visible=0;
 
             //Esto muy parecido a process management pero no igual
-            int respuesta=menu_simple_six_choices("Action","Do you want to",
+            int respuesta=menu_simple_seven_choices("Action","Do you want to",
                 (ventana_pulsada->is_minimized ? "Unminimize" : "Minimize"),
                 (ventana_pulsada->is_maximized ? "Unmaximize" : "Maximize"),
-                "Switch always visible","Information","Close","Create link on DAVID Desktop");
+                "Switch always visible","Information","Close","Pin to Process Switcher","Create link on DAVID Desktop");
 
             ventana->always_visible=antes_always_visible;
             zxvision_reset_set_next_menu_position();
@@ -47921,6 +47921,10 @@ void menu_process_switcher_handle_click_right(zxvision_window *ventana)
                 break;
 
                 case 6:
+                    //TODO: fijar al process switcher
+                break;
+
+                case 7:
                     zxvision_create_link_desktop_from_window(ventana_pulsada);
                 break;
             }
