@@ -48051,7 +48051,17 @@ void menu_process_switcher_draw_icon(zxvision_window *ventana,char *geometry_nam
 
 }
 
+int menu_process_switcher_search_fixed_icons(char *geometry_name)
+{
+    int i;
 
+    for (i=0;i<menu_process_switcher_iconos_fijos;i++) {
+        if (!strcasecmp(geometry_name,new_menu_process_switcher_sorted_list[i].geometry_name)) return i;
+    }
+
+    return -1;
+
+}
 
 
 int menu_process_switcher_get_total_tasks(zxvision_window *w)
@@ -48070,13 +48080,26 @@ int menu_process_switcher_get_total_tasks(zxvision_window *w)
             //Si es una ventana que permite background y ademas no somos nosotros mismos
             if (pointer_window->can_be_backgrounded && pointer_window!=w) {
 
-                //La metemos en el array que se va a ordenar despues
-                new_menu_process_switcher_sorted_list[total_tasks].ventana=pointer_window;
-                new_menu_process_switcher_sorted_list[total_tasks].abierta=1;
-                new_menu_process_switcher_sorted_list[total_tasks].fijado=0;
-                strcpy(new_menu_process_switcher_sorted_list[total_tasks].geometry_name,pointer_window->geometry_name);
+                //Ver si la app abierta coincide con alguna de los iconos fijos
+                int existe_fijo=menu_process_switcher_search_fixed_icons(pointer_window->geometry_name);
 
-                total_tasks++;
+                if (existe_fijo>=0) {
+                    //Indicamos puntero a ventana en la app fija
+                    new_menu_process_switcher_sorted_list[existe_fijo].ventana=pointer_window;
+                    new_menu_process_switcher_sorted_list[existe_fijo].abierta=1;
+                }
+
+                else {
+
+                    //La metemos en el array que se va a ordenar despues
+                    new_menu_process_switcher_sorted_list[total_tasks].ventana=pointer_window;
+                    new_menu_process_switcher_sorted_list[total_tasks].abierta=1;
+                    new_menu_process_switcher_sorted_list[total_tasks].fijado=0;
+                    strcpy(new_menu_process_switcher_sorted_list[total_tasks].geometry_name,pointer_window->geometry_name);
+
+                    total_tasks++;
+
+                }
 
             }
 
@@ -48119,16 +48142,27 @@ void menu_process_switcher_overlay(void)
     if (menu_process_switcher_window->is_minimized) return;
 
 
-    //Vamos a poner un icono fijo para probar
+    //Vamos a poner dos iconos fijos para probar
     //TODO: esto tendria que venir siempre estatico (por config) y no definirlo siempre aqui en en overlay
 
-    new_menu_process_switcher_sorted_list[0].ventana=NULL;
-    new_menu_process_switcher_sorted_list[0].abierta=0;
     new_menu_process_switcher_sorted_list[0].fijado=1;
     strcpy(new_menu_process_switcher_sorted_list[0].geometry_name,"aypiano");
 
-    menu_process_switcher_iconos_fijos=1;
+    new_menu_process_switcher_sorted_list[1].fijado=1;
+    strcpy(new_menu_process_switcher_sorted_list[1].geometry_name,"visualmem");
 
+
+    menu_process_switcher_iconos_fijos=2;
+
+
+    //hacer aqui (si, en overlay) que las apps fijadas tengan inicialmente ventana=NULL y abierta=0,
+    //para resetear ventanas que se abren y luego se cierran
+    int i;
+
+    for (i=0;i<menu_process_switcher_iconos_fijos;i++) {
+        new_menu_process_switcher_sorted_list[i].ventana=NULL;
+        new_menu_process_switcher_sorted_list[i].abierta=0;
+    }
 
     zxvision_window *w=menu_process_switcher_window;
 
@@ -48176,7 +48210,7 @@ void menu_process_switcher_overlay(void)
         //printf("si en ventana\n");
     }
 
-    int i;
+
     for (i=0;i<menu_process_switcher_total_icons;i++) {
 
         zxvision_window *pointer_window;
