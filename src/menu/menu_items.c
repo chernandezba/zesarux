@@ -47840,6 +47840,7 @@ void menu_process_switcher_handle_click(zxvision_window *ventana)
 }
 
 void menu_process_switcher_get_open_apps(zxvision_window *w);
+void menu_process_switcher_remove_fixed_app(char *geometry_name);
 
 void menu_process_switcher_handle_click_right(zxvision_window *ventana)
 {
@@ -47935,8 +47936,11 @@ void menu_process_switcher_handle_click_right(zxvision_window *ventana)
                             menu_process_switcher_get_open_apps(ventana);
                         }
 
-                        //desfijar. TODO
+                        //desfijar
                         else {
+                            menu_process_switcher_remove_fixed_app(ventana_pulsada->geometry_name);
+                            //regenerar la lista
+                            menu_process_switcher_get_open_apps(ventana);
                         }
 
                     break;
@@ -47972,7 +47976,10 @@ void menu_process_switcher_handle_click_right(zxvision_window *ventana)
                     switch (respuesta) {
 
                         case 1:
-                            //TODO: quitar de apps fijas
+                            //quitar de apps fijas
+                            menu_process_switcher_remove_fixed_app(new_menu_process_switcher_sorted_list[pulsada].geometry_name);
+                            //regenerar la lista
+                            menu_process_switcher_get_open_apps(ventana);
                         break;
 
                     }
@@ -48196,6 +48203,31 @@ void menu_process_switcher_add_fixed_app(char *geometry_name)
     strcpy(new_menu_process_switcher_sorted_list[menu_process_switcher_iconos_fijos].geometry_name,geometry_name);
 
     menu_process_switcher_iconos_fijos++;
+}
+
+void menu_process_switcher_remove_fixed_app(char *geometry_name)
+{
+
+    int i;
+
+    //primero localizarla
+    for (i=0;i<menu_process_switcher_iconos_fijos;i++) {
+        if (!strcasecmp(new_menu_process_switcher_sorted_list[i].geometry_name,geometry_name)) {
+
+            //ahora mover todos los de debajo aqui
+            for (;i<menu_process_switcher_iconos_fijos-1;i++) {
+                new_menu_process_switcher_sorted_list[i].fijado=new_menu_process_switcher_sorted_list[i+1].fijado;
+                new_menu_process_switcher_sorted_list[i].ventana=new_menu_process_switcher_sorted_list[i+1].ventana;
+                new_menu_process_switcher_sorted_list[i].abierta=new_menu_process_switcher_sorted_list[i+1].abierta;
+                strcpy(new_menu_process_switcher_sorted_list[i].geometry_name,new_menu_process_switcher_sorted_list[i+1].geometry_name);
+            }
+
+
+            menu_process_switcher_iconos_fijos--;
+            return;
+        }
+    }
+
 }
 
 
