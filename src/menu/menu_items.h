@@ -25,6 +25,7 @@
 #include "cpu.h"
 #include "sensors.h"
 #include "menu_debug_cpu.h"
+#include "zxvision.h"
 
 
 extern void menu_poke(MENU_ITEM_PARAMETERS);
@@ -58,6 +59,16 @@ extern void menu_extra_apps(MENU_ITEM_PARAMETERS);
 extern void menu_extra_apps_load(MENU_ITEM_PARAMETERS);
 
 extern void menu_process_switcher_add_fixed_app(char *geometry_name);
+extern int menu_process_switcher_iconos_fijos;
+
+struct s_new_menu_process_switcher_sorted_list {
+    zxvision_window *ventana;
+    int fijado; //Indica que es un icono fijo por configuración
+    int abierta;
+    char geometry_name[MAX_NAME_WINDOW_GEOMETRY];
+};
+
+extern struct s_new_menu_process_switcher_sorted_list new_menu_process_switcher_sorted_list[];
 
 extern int menu_sound_wave_llena;
 

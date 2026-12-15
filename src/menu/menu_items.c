@@ -47704,12 +47704,7 @@ void menu_process_switcher_draw_icon_get_xy(zxvision_window *ventana,int indice_
 #define PROCESS_SWITCHER_MAXIMUM_ICONS 256
 
 //Estructura para guardar los iconos a mostrar, tanto ventanas abiertas como botones fijos a ventanas no necesariamente abiertas
-struct s_new_menu_process_switcher_sorted_list {
-    zxvision_window *ventana;
-    int fijado; //Indica que es un icono fijo por configuración
-    int abierta;
-    char geometry_name[MAX_NAME_WINDOW_GEOMETRY];
-};
+
 
 struct s_new_menu_process_switcher_sorted_list new_menu_process_switcher_sorted_list[PROCESS_SWITCHER_MAXIMUM_ICONS];
 
@@ -48402,9 +48397,8 @@ void menu_process_switcher(MENU_ITEM_PARAMETERS)
 
     //Vamos a poner dos iconos fijos para probar
     //TODO: esto tendria que venir siempre estatico (por config) y no definirlo siempre aqui al entrar
-    menu_process_switcher_iconos_fijos=0;
-    menu_process_switcher_add_fixed_app("aypiano");
-    menu_process_switcher_add_fixed_app("visualmem");
+    //menu_process_switcher_add_fixed_app("aypiano");
+    //menu_process_switcher_add_fixed_app("visualmem");
 
 
     zxvision_window *ventana;

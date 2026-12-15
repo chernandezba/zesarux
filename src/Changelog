@@ -62,6 +62,7 @@ Improved ZX Vision:
 - Improved menu organization, wording and consistency across the user interface
 - Improved window movement when moving with mouse
 - Handle function keys while top menu is open
+- Allow to Pin windows to Process switcher
 - Process switcher now shows one row of processes by default
 - Draw window frame on background windows
 - Main menus when top menu is enabled do not have window title

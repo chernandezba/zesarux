@@ -2032,6 +2032,7 @@ printf("\n"
         "--process-switcher-always-visible        Process switcher is always visible (on top of all windows)\n"
         "--process-switcher-no-left-bottom        Do not force process switcher to be located at left-bottom part of the display\n"
         "--process-switcher-no-one-row            Do not limit process switcher to only one row of icons\n"
+        "--process-switcher-pin-window s          Pin window s to Process Switcher\n"
         "--emulated-display-win-fit-image         Scale the emulated display (when windowed mode) to fill its window\n"
         "--emulated-display-win-no-proportion     Do not keep proportions on the emulated display (when windowed mode) when fit image to window\n"
         "--emulated-display-win-autoresize        Autoresize the emulated display when changing machine\n"
@@ -6598,6 +6599,11 @@ int parse_cmdline_options(int desde_commandline)
 
             else if (!strcmp(argv[puntero_parametro],"--process-switcher-no-left-bottom")) {
                 setting_process_switcher_force_left_bottom.v=0;
+            }
+
+            else if (!strcmp(argv[puntero_parametro],"--process-switcher-pin-window")) {
+                siguiente_parametro_argumento();
+                menu_process_switcher_add_fixed_app(argv[puntero_parametro]);
             }
 
             else if (!strcmp(argv[puntero_parametro],"--emulated-display-win-fit-image")) {

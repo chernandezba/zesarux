@@ -6076,6 +6076,12 @@ int util_write_configfile(void)
 
     if (setting_process_switcher_only_one_row.v==0)       ADD_STRING_CONFIG,"--process-switcher-no-one-row");
 
+
+    for (i=0;i<menu_process_switcher_iconos_fijos;i++) {
+        ADD_STRING_CONFIG,"--process-switcher-pin-window %s",new_menu_process_switcher_sorted_list[i].geometry_name);
+    }
+
+
     if (setting_emulated_display_win_zoom_fit.v)               ADD_STRING_CONFIG,"--emulated-display-win-fit-image");
 
     if (setting_emulated_display_win_zoom_fit_keep_proportion.v==0)    ADD_STRING_CONFIG,"--emulated-display-win-no-proportion");
