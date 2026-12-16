@@ -4038,31 +4038,31 @@ void menu_settings_apps(MENU_ITEM_PARAMETERS)
 
 
         menu_add_item_menu_en_es_ca(array_menu_common,MENU_OPCION_NORMAL,menu_interface_process_switcher_immutable,NULL,
-            "Process switcher immutable","Process switcher inmutable","Process switcher inmutable");
+            "Process Dock immutable","Dock de Procesos inmutable","Dock de Processos inmutable");
         menu_add_item_menu_prefijo_format(array_menu_common,"[%c] ",(setting_process_switcher_immutable.v ? 'X' : ' ') );
-        menu_add_item_menu_tooltip(array_menu_common,"Massive actions on menu Windows, like minimize all, cascade, etc, don't affect the Process switcher window");
-        menu_add_item_menu_ayuda(array_menu_common,"Massive actions on menu Windows, like minimize all, cascade, etc, don't affect the Process switcher window");
+        menu_add_item_menu_tooltip(array_menu_common,"Massive actions on menu Windows, like minimize all, cascade, etc, don't affect the Process Dock window");
+        menu_add_item_menu_ayuda(array_menu_common,"Massive actions on menu Windows, like minimize all, cascade, etc, don't affect the Process Dock window");
 
 
         menu_add_item_menu_en_es_ca(array_menu_common,MENU_OPCION_NORMAL,menu_interface_process_switcher_always_visible,NULL,
-            "Process switcher always visible","Process switcher siempre visible","Process switcher sempre visible");
+            "Process Dock always visible","Dock de Procesos siempre visible","Dock de Processos sempre visible");
         menu_add_item_menu_prefijo_format(array_menu_common,"[%c] ",(setting_process_switcher_always_visible.v ? 'X' : ' ') );
-        menu_add_item_menu_tooltip(array_menu_common,"Process switcher is always visible (on top of all windows)");
-        menu_add_item_menu_ayuda(array_menu_common,"Process switcher is always visible (on top of all windows)");
+        menu_add_item_menu_tooltip(array_menu_common,"Process Dock is always visible (on top of all windows)");
+        menu_add_item_menu_ayuda(array_menu_common,"Process Dock is always visible (on top of all windows)");
 
 
         menu_add_item_menu_en_es_ca(array_menu_common,MENU_OPCION_NORMAL,menu_interface_process_switcher_always_left_bottom,NULL,
-            "Process switcher force left-bottom","Process switcher forzar izquierda-abajo","Process switcher forçar esquerra-avall");
+            "Process Dock force left-bottom","Dock de Procesos forzar izquierda-abajo","Dock de Processos forçar esquerra-avall");
         menu_add_item_menu_prefijo_format(array_menu_common,"[%c] ",(setting_process_switcher_force_left_bottom.v ? 'X' : ' ') );
-        menu_add_item_menu_tooltip(array_menu_common,"Process switcher is always located on left-bottom");
-        menu_add_item_menu_ayuda(array_menu_common,"Process switcher is always located on left-bottom");
+        menu_add_item_menu_tooltip(array_menu_common,"Process Dock is always located on left-bottom");
+        menu_add_item_menu_ayuda(array_menu_common,"Process Dock is always located on left-bottom");
 
         menu_add_item_menu_en_es_ca(array_menu_common,MENU_OPCION_NORMAL,NULL,NULL,
-            "Process switcher one row","Process switcher una fila","Process switcher una fila");
+            "Process Dock one row","Dock de Procesos una fila","Dock de Processos una fila");
         menu_add_item_menu_prefijo_format(array_menu_common,"[%c] ",(setting_process_switcher_only_one_row.v ? 'X' : ' ') );
         menu_add_item_menu_opcion_conmuta(array_menu_common,&setting_process_switcher_only_one_row);
-        menu_add_item_menu_tooltip(array_menu_common,"Process switcher shows only one row of icons");
-        menu_add_item_menu_ayuda(array_menu_common,"Process switcher shows only one row of icons");
+        menu_add_item_menu_tooltip(array_menu_common,"Process Dock shows only one row of icons");
+        menu_add_item_menu_ayuda(array_menu_common,"Process Dock shows only one row of icons");
 
         if (si_complete_video_driver() ) {
             menu_add_item_menu_format(array_menu_common,MENU_OPCION_NORMAL,menu_settings_apps_ay_piano_grafico,NULL,"    Piano Type");

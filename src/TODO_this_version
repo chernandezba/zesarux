@@ -204,3 +204,4 @@ Deberia detectar la salida correcta
 
 -en checklist Test cargar juegos PCW
 
+-process switcher: ver que no exceda el limite de 256 al agregar por config

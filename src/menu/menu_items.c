@@ -19433,11 +19433,13 @@ void menu_windows(MENU_ITEM_PARAMETERS)
         if_zxvision_topbar_menu_will_not_have_title(array_menu_common);
 
         menu_add_item_menu_en_es_ca(array_menu_common,MENU_OPCION_NORMAL,menu_process_switcher,NULL,
-            "~~Process switcher","~~Process switcher","~~Process switcher");
+            "~~Process Dock","Dock de ~~Procesos","Dock de ~~Processos");
         menu_add_item_menu_se_cerrara(array_menu_common);
         menu_add_item_menu_genera_ventana(array_menu_common);
-        menu_add_item_menu_tooltip(array_menu_common,"Process switcher");
-        menu_add_item_menu_ayuda(array_menu_common,"Process switcher");
+        menu_add_item_menu_tooltip(array_menu_common,"The Process Dock shows open windows and pinned apps");
+        menu_add_item_menu_ayuda(array_menu_common,"The Process Dock shows open windows and pinned apps. "
+            "Click an open app to switch to its window, or click a pinned app to open it. "
+            "Right-click an icon for more options.");
         menu_add_item_menu_shortcut(array_menu_common,'p');
 
         if (zxdesktop_configurable_icons_enabled_and_visible()) {
@@ -47874,7 +47876,7 @@ void menu_process_switcher_handle_click_right(zxvision_window *ventana)
                     (ventana_pulsada->is_minimized ? "Unminimize" : "Minimize"),
                     (ventana_pulsada->is_maximized ? "Unmaximize" : "Maximize"),
                     "Switch always visible","Information","Close",
-                    (ventana_fijada ? "Unpin from Process Switcher" : "Pin to Process Switcher"),
+                    (ventana_fijada ? "Unpin from Process Dock" : "Pin to Process Dock"),
                     "Create link on DAVID Desktop");
 
                 ventana->always_visible=antes_always_visible;
@@ -47962,7 +47964,7 @@ void menu_process_switcher_handle_click_right(zxvision_window *ventana)
 
                     //Esto muy parecido a process management pero no igual
                     int respuesta=menu_simple_one_choices("Action","Do you want to",
-                        "Unpin from Process Switcher");
+                        "Unpin from Process Dock");
 
                     ventana->always_visible=antes_always_visible;
                     zxvision_reset_set_next_menu_position();
@@ -48344,7 +48346,7 @@ void process_switcher_sync_immutable_setting(void)
     zxvision_window *ventana=zxvision_find_window_in_background("processswitcher");
 
     if (ventana!=NULL) {
-        debug_printf(VERBOSE_DEBUG,"Found process switcher window, so syncing immutable setting");
+        debug_printf(VERBOSE_DEBUG,"Found Process Dock window, so syncing immutable setting");
         if (setting_process_switcher_immutable.v) ventana->not_altered_by_massive_changes=1;
         else ventana->not_altered_by_massive_changes=0;
     }
@@ -48357,7 +48359,7 @@ void process_switcher_sync_always_visible_setting(void)
     zxvision_window *ventana=zxvision_find_window_in_background("processswitcher");
 
     if (ventana!=NULL) {
-        debug_printf(VERBOSE_DEBUG,"Found process switcher window, so syncing always visible setting");
+        debug_printf(VERBOSE_DEBUG,"Found Process Dock window, so syncing always visible setting");
         if (setting_process_switcher_always_visible.v) ventana->always_visible=1;
         else ventana->always_visible=0;
     }
@@ -48370,7 +48372,7 @@ void process_switcher_sync_always_left_bottom_setting(void)
     zxvision_window *ventana=zxvision_find_window_in_background("processswitcher");
 
     if (ventana!=NULL) {
-        debug_printf(VERBOSE_DEBUG,"Found process switcher window, so syncing left-bottom setting");
+        debug_printf(VERBOSE_DEBUG,"Found Process Dock window, so syncing left-bottom setting");
         if (setting_process_switcher_force_left_bottom.v) {
             zxvision_set_x_position(ventana,0);
             zxvision_set_y_position(ventana,scr_get_menu_height()-ventana->visible_height);
@@ -48422,7 +48424,8 @@ void menu_process_switcher(MENU_ITEM_PARAMETERS)
         }
 
 
-        zxvision_new_window_gn_cim(ventana,xventana,yventana,ancho_ventana,alto_ventana,ancho_ventana-1,alto_ventana-2,"Process Switcher",
+        //Antes llamado: Process Switcher
+        zxvision_new_window_gn_cim(ventana,xventana,yventana,ancho_ventana,alto_ventana,ancho_ventana-1,alto_ventana-2,"Process Dock",
             "processswitcher",is_minimized,is_maximized,ancho_antes_minimize,alto_antes_minimize);
 
         ventana->can_be_backgrounded=1;
@@ -48488,7 +48491,7 @@ void menu_process_switcher(MENU_ITEM_PARAMETERS)
         //printf("ancho_deseado_caracteres %d menu_process_switcher_total_icons %d\n",ancho_deseado_caracteres,anterior_menu_process_switcher_total_icons);
 
         if (ventana->total_width<ancho_deseado_caracteres) {
-            debug_printf(VERBOSE_INFO,"Resize process switcher to be %d characters width",ancho_deseado_caracteres);
+            debug_printf(VERBOSE_INFO,"Resize Process Dock to be %d characters width",ancho_deseado_caracteres);
             zxvision_set_total_width(ventana,ancho_deseado_caracteres);
 
             //para que aparezcan las barras de scroll correctas
@@ -52988,7 +52991,7 @@ void menu_template_menu(MENU_ITEM_PARAMETERS)
         menu_add_item_menu_tiene_submenu(array_menu_common);
 
         menu_add_item_menu_en_es_ca(array_menu_common,MENU_OPCION_NORMAL,menu_interface007,NULL,
-            "Process switcher immutable","Process switcher inmutable","Process switcher inmutable");
+            "Process Dock immutable","Dock de Procesos inmutable","Dock de Processos inmutable");
         menu_add_item_menu_prefijo_format(array_menu_common,"[%c] ",(setting_process_switcher_immutable.v ? 'X' : ' ') );
 
         menu_add_item_menu_en_es_ca(array_menu_common,MENU_OPCION_NORMAL, menu_interface007,NULL,
