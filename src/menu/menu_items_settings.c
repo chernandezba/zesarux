@@ -4150,7 +4150,7 @@ void menu_settings_windows_features(MENU_ITEM_PARAMETERS)
         menu_add_item_menu_tooltip(array_menu_common,"Hide minimized windows");
         menu_add_item_menu_ayuda(array_menu_common,"Hide minimized windows. "
             "Only minimized windows that are applications that can be backgrounded are hidden. "
-            "Hidden minimized windows can be seen on the Process Switcher"
+            "Hidden minimized windows can be seen on the Process Dock"
             );
         menu_add_item_menu_es_avanzado(array_menu_common);
 

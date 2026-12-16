@@ -63,8 +63,8 @@ Improved ZX Vision:
 - Improved window movement when moving with mouse
 - Handle function keys while top menu is open
 - Process switcher renamed to Process Dock
-- Allow to Pin windows to Process switcher
-- Process switcher now shows one row of processes by default
+- Allow to Pin windows to Process Dock
+- Process Dock now shows one row of processes by default
 - Draw window frame on background windows
 - Main menus when top menu is enabled do not have window title
 - Allow to hide menus from top menu
