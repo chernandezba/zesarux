@@ -67,40 +67,6 @@ en sdl1, raton lo ubica en la posicion inicial
 ->parece que no siempre falla el calculo de posicion del raton. con debian 32 bits x86 funciona bien
 
 
--Con estilo tiny, sin desktop, desde top menu, submenus no aparecen al lado, aunque haya espacio para ubicarlos, aparecen posicionados arriba a la izquierda
-serian estas lineas:
-diff --git a/src/zxvision/zxvision.c b/src/zxvision/zxvision.c
-index dd279a05..ba320131 100644
---- a/src/zxvision/zxvision.c
-+++ b/src/zxvision/zxvision.c
-@@ -22680,7 +22680,8 @@ void menu_dibuja_submenu_get_menu_pos(int *xnormal,int *ynormal)
-     //    menu_dibuja_submenu_primer_submenu,force_next_menu_position.v);
-
-     //menu a la derecha del anterior siempre que tengamos zx desktop habilitado y opcion de situar menus en zx desktop
--    if (menu_show_submenus_tree.v && screen_ext_desktop_enabled && screen_ext_desktop_place_menu) {
-+    //if (menu_show_submenus_tree.v && screen_ext_desktop_enabled && screen_ext_desktop_place_menu) {
-+    if (menu_show_submenus_tree.v) {
-
-
-         //es el primero
-@@ -23022,13 +23023,15 @@ int menu_dibuja_menu(int *opcion_inicial,menu_item *item_seleccionado,menu_item
-
-     int posicionar_submenu=0;
-
--    if (menu_show_submenus_tree.v && m->no_es_realmente_un_menu==0 && screen_ext_desktop_enabled && screen_ext_desktop_place_menu) posicionar_submenu=1;
-+    //if (menu_show_submenus_tree.v && m->no_es_realmente_un_menu==0 && screen_ext_desktop_enabled && screen_ext_desktop_place_menu) posicionar_submenu=1;
-+
-+    if (menu_show_submenus_tree.v && m->no_es_realmente_un_menu==0) posicionar_submenu=1;
-
-Pero entonces posiciona submenus tambien cuando no tenemos topbar y no hay zx desktop....
-Hay que revisar todas las condiciones de cuando hay que mostrar menus centrados, o pegados arriba, o pegados a la derecha
-
-
-
-
--Mover algunos items del archivo "TODO" a los otros TODO* correspondientes
-
-- Sin ZX desktop con topbar, submenus se despliegan en Y=0
 
 
 -soporte joystick nimbus. soporte pad (no es como un eje que hay posicion para + y otra -). nuevo REALJOYSTICK_INPUT_EVENT_PAD
@@ -116,14 +82,6 @@ ok - probar joystick "nes" en Linux (SDL1, SDL2), joystick logic3
 ok - probar joystick "nes" en Linux (Nativo Linux), joystick logic3
 ok - probar joystick "nes" en Windows, joystick logic3
 - probar volante en Mac, Linux, Windows
-
-
-
--tiene sentido desactivar multitask y dejar background windows? veo que zx eyes sigue funcionando en el menu al desactivar multitask
-->funcionan ventanas pero al pulsar una tecla o mover raton por ejemplo. no se refrescan sin no se pulsa teclado/ratón porque no hay multitask
-->en background windows help se menciona al final pero no le acabo de ver el sentido "You can have background windows enabled but multitasking disabled (not recommended, but allowed). "
-->cuantas ventanas que se pueden ir a background no necesitan multitask? Por ejemplo debug cpu, cpu compact statistics, waveform, io ports, hexadecimal editor, view sprites, visual memory
-->lo contrario: multitask sin background windows, pues el menu funciona a la vez que la emulacion, pero solo se tiene una ventana activaa
 
 
 -driver audio que sea archivo raw. esto complementaria el output a audio del menu
@@ -165,8 +123,6 @@ necesita core 3.2.0 o inferior!
 
 -No valida máximo alto indicado para ZX desktop: puede generar segfault
 
-
-- demos para spectrums extendidos: https://www.pouet.net/prodlist.php?platform%5B%5D=ZX+Enhanced&page=1
 
 -zeng: cuando un usuario sale correctamente con leave room, en el servidor se ven mensajes de:
 

@@ -164,3 +164,46 @@ https://www.freetimeweb.nl/home/computer/alt/lawsons-amstrad-computer_site/web.u
 -modo 60hz en pantalla solo se ve bien con real video. sin real video, solo se ve bien modelo tk90x
 creo que por la condicion especial en: scr_get_offset_putpixel_no_rainbow
 ->de momento haremos que al conmutar a 60hz, active real video
+
+
+- Sin ZX desktop con topbar, submenus se despliegan en Y=0
+Hay dos condiciones de esto que habria que testear con calma, las dos existen que tengan zx desktop para situar submenus a la derecha.
+
+En zxvision.c,
+linea 22443:
+    //menu a la derecha del anterior siempre que tengamos zx desktop habilitado y opcion de situar menus en zx desktop
+    if (menu_show_submenus_tree.v && screen_ext_desktop_enabled && screen_ext_desktop_place_menu) {
+linea 22856:
+    if (menu_show_submenus_tree.v && m->no_es_realmente_un_menu==0 && screen_ext_desktop_enabled && screen_ext_desktop_place_menu) posicionar_submenu=1;
+
+Ampliado, y de manera similar:
+
+ -Con estilo tiny, sin desktop, desde top menu, submenus no aparecen al lado, aunque haya espacio para ubicarlos, aparecen posicionados arriba a la izquierda
+serian estas lineas:
+diff --git a/src/zxvision/zxvision.c b/src/zxvision/zxvision.c
+index dd279a05..ba320131 100644
+--- a/src/zxvision/zxvision.c
++++ b/src/zxvision/zxvision.c
+@@ -22680,7 +22680,8 @@ void menu_dibuja_submenu_get_menu_pos(int *xnormal,int *ynormal)
+     //    menu_dibuja_submenu_primer_submenu,force_next_menu_position.v);
+
+     //menu a la derecha del anterior siempre que tengamos zx desktop habilitado y opcion de situar menus en zx desktop
+-    if (menu_show_submenus_tree.v && screen_ext_desktop_enabled && screen_ext_desktop_place_menu) {
++    //if (menu_show_submenus_tree.v && screen_ext_desktop_enabled && screen_ext_desktop_place_menu) {
++    if (menu_show_submenus_tree.v) {
+
+
+         //es el primero
+@@ -23022,13 +23023,15 @@ int menu_dibuja_menu(int *opcion_inicial,menu_item *item_seleccionado,menu_item
+
+     int posicionar_submenu=0;
+
+-    if (menu_show_submenus_tree.v && m->no_es_realmente_un_menu==0 && screen_ext_desktop_enabled && screen_ext_desktop_place_menu) posicionar_submenu=1;
++    //if (menu_show_submenus_tree.v && m->no_es_realmente_un_menu==0 && screen_ext_desktop_enabled && screen_ext_desktop_place_menu) posicionar_submenu=1;
++
++    if (menu_show_submenus_tree.v && m->no_es_realmente_un_menu==0) posicionar_submenu=1;
+
+Pero entonces posiciona submenus tambien cuando no tenemos topbar y no hay zx desktop....
+Hay que revisar todas las condiciones de cuando hay que mostrar menus centrados, o pegados arriba, o pegados a la derecha
+
+-->Alternativa a esto: Activar ZX Desktop pero con ancho=0 y alto=0 asi no se nota pero está activado y entonces ya tenemos submenus a la derecha
