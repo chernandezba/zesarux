@@ -156,3 +156,11 @@ https://www.freetimeweb.nl/home/computer/alt/lawsons-amstrad-computer_site/web.u
 -En process switcher, debajo de cada icono, que diga el uso de cpu de cada app abierta. que lo obtenga igual que hace process management, quiza actualizar cada 1 segundo
 
 - En trashcan, cada icono en papelera que aparezca el bitmap de su icono. tener en cuenta los que se les haya cambiado el icono por defecto
+
+-modo 60 hz en atic atac, para next.
+
+-Mensajes directos en ZRCP con una ventana de chat, como mensajería
+
+-modo 60hz en pantalla solo se ve bien con real video. sin real video, solo se ve bien modelo tk90x
+creo que por la condicion especial en: scr_get_offset_putpixel_no_rainbow
+->de momento haremos que al conmutar a 60hz, active real video
