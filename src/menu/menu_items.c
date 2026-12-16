@@ -48131,6 +48131,8 @@ int menu_process_switcher_get_total_tasks(zxvision_window *w)
 {
     int total_tasks=menu_process_switcher_iconos_fijos;
 
+    int mostrado_error_limite=0;
+
     if (zxvision_current_window!=NULL) {
 
         zxvision_window *pointer_window;
@@ -48154,13 +48156,22 @@ int menu_process_switcher_get_total_tasks(zxvision_window *w)
 
                 else {
 
-                    //La metemos en el array que se va a ordenar despues
-                    new_menu_process_switcher_sorted_list[total_tasks].ventana=pointer_window;
-                    new_menu_process_switcher_sorted_list[total_tasks].abierta=1;
-                    new_menu_process_switcher_sorted_list[total_tasks].fijado=0;
-                    strcpy(new_menu_process_switcher_sorted_list[total_tasks].geometry_name,pointer_window->geometry_name);
+                    if (total_tasks==PROCESS_SWITCHER_MAXIMUM_ICONS) {
+                        if (!mostrado_error_limite) debug_printf(VERBOSE_DEBUG,"Process switcher: reached maximum icons: %d",PROCESS_SWITCHER_MAXIMUM_ICONS);
+                        mostrado_error_limite=1;
+                    }
 
-                    total_tasks++;
+                    else {
+
+                        //La metemos en el array que se va a ordenar despues
+                        new_menu_process_switcher_sorted_list[total_tasks].ventana=pointer_window;
+                        new_menu_process_switcher_sorted_list[total_tasks].abierta=1;
+                        new_menu_process_switcher_sorted_list[total_tasks].fijado=0;
+                        strcpy(new_menu_process_switcher_sorted_list[total_tasks].geometry_name,pointer_window->geometry_name);
+
+                        total_tasks++;
+
+                    }
 
                 }
 
@@ -48196,6 +48207,12 @@ int menu_process_switcher_sort_funct(struct s_new_menu_process_switcher_sorted_l
 
 void menu_process_switcher_add_fixed_app(char *geometry_name)
 {
+
+    if (menu_process_switcher_iconos_fijos==PROCESS_SWITCHER_MAXIMUM_ICONS) {
+        debug_printf(VERBOSE_DEBUG,"Process switcher: reached maximum icons adding fixed app: %d",PROCESS_SWITCHER_MAXIMUM_ICONS);
+        return;
+    }
+
     new_menu_process_switcher_sorted_list[menu_process_switcher_iconos_fijos].fijado=1;
     strcpy(new_menu_process_switcher_sorted_list[menu_process_switcher_iconos_fijos].geometry_name,geometry_name);
 
@@ -48244,12 +48261,6 @@ void menu_process_switcher_get_open_apps(zxvision_window *w)
     int total_icons=menu_process_switcher_get_total_tasks(w);
     //printf("Total icons: %d\n",total_icons);
 
-    if (total_icons>PROCESS_SWITCHER_MAXIMUM_ICONS) {
-        //Maximum reached. Do nothing
-        //printf("Maximum reached. Do nothing\n");
-        menu_process_switcher_total_icons=0;
-        return;
-    }
 
     menu_process_switcher_total_icons=total_icons;
 
