@@ -56,6 +56,13 @@ Improved Sinclair QL emulation:
 - Save real time internal QL clock on ZSF snapshots
 - Added support for text mode video drivers (stdout, simpletext)
 
+Improved Spectrum Next emulation:
+- Added Radastan mode rendering (128x96 16 colours)
+- Updated Spectrum Next SD card (tbblue.mmc) to last distribution
+- Fixed NextZXOS 2.09 boot on Spectrum Next
+- Fixed Next hardware IM 2 ULA interrupt vector
+- Fixed Next Layer 2 clip window right edge in 320x256 and 640x256 modes
+
 Improved ZX Vision:
 - Added Clock window
 - Added Calculator window
@@ -83,7 +90,6 @@ Improved DAVID Desktop (formerly called ZX Desktop):
 
 Improved TR-DOS integration on Pentagon
 Improved Virtual Keyboard: allow to scale keyboard
-Updated Spectrum Next SD card (tbblue.mmc) to last distribution
 Improved cpu usage on Colour Palettes window
 Add casing views to Visual Floppy (disk, clear case, opaque case)
 Special effects for video output are applied dynamically when moving cursor
@@ -139,9 +145,6 @@ Fixed CPC rendering without border
 Fixed Cocoa (macOS) fullscreen machine switching
 Fixed queries using Speccy Online Browser
 Fixed Master System scrolling, raster timing and RAM from cartridges
-Fixed NextZXOS 2.09 boot on Spectrum Next
-Fixed Next hardware IM 2 ULA interrupt vector
-Fixed Next Layer 2 clip window right edge in 320x256 and 640x256 modes
 Fixed Spectrum multicolor effects (Nirvana, etc). Thanks to noentiendo
 Fixed disabling Search menu
 Fixed BMP saving for widths not divisible by 4, fixed header

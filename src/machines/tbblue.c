@@ -4499,6 +4499,11 @@ void tbblue_splash_layer2_mode(void)
     screen_print_splash_text_center_no_if_previous(ESTILO_GUI_TINTA_NORMAL,ESTILO_GUI_PAPEL_NORMAL,buffer_mensaje);
 }
 
+void tbblue_splash_radastan_mode(void)
+{
+    screen_print_splash_text_center_no_if_previous(ESTILO_GUI_TINTA_NORMAL,ESTILO_GUI_PAPEL_NORMAL,"Enabling Radastan video mode. 128x96 16 colours");
+}
+
 void tbblue_get_string_palette_format(char *texto)
 {
 //if (value&128) screen_print_splash_text_center(ESTILO_GUI_TINTA_NORMAL,ESTILO_GUI_PAPEL_NORMAL,"Enabling lores video mode. 128x96 256 colours");
@@ -4883,6 +4888,7 @@ void tbblue_set_value_port_position(z80_byte index_position,z80_byte value)
     z80_byte last_register_66=tbblue_registers[66];
     z80_byte last_register_67=tbblue_registers[67];
     z80_byte last_register_99=tbblue_registers[99];
+    z80_byte last_register_106=tbblue_registers[106];
     z80_byte last_register_112=tbblue_registers[112];
 
     //z80_byte aux_divmmc;
@@ -5478,6 +5484,13 @@ Bit	Function
 
         tbblue_sync_display1_reg_to_others(value);
 
+        break;
+
+        case 106:
+            //Avisar solo al activar Radastan, no al cambiar otros bits del registro.
+            if (!(last_register_106 & 0x20) && (value & 0x20)) {
+                tbblue_splash_radastan_mode();
+            }
         break;
 
 
@@ -8302,7 +8315,17 @@ void tbblue_do_ula_lores_overlay()
     linea_lores=linea_lores % 192;
     //if (linea_lores>=192) linea_lores -=192;
 
-    lores_pointer=get_lores_pointer(linea_lores/2);  //admite hasta y=95, dividimos entre 2 linea actual
+    z80_byte lores_control=tbblue_registers[0x6a];
+    int modo_radastan=lores_control & 0x20;
+
+    if (modo_radastan) {
+        //Radastan usa un único fichero Timex de 6144 bytes, con dos píxeles por byte.
+        int fichero_timex=(timex_port_ff & 1) ^ ((lores_control >> 4) & 1);
+        lores_pointer=tbblue_ram_memory_pages[5*2]+fichero_timex*0x2000+(linea_lores/2)*64;
+    }
+    else {
+        lores_pointer=get_lores_pointer(linea_lores/2);
+    }
 
     //Y scroll horizontal
     posicion_x_lores_pointer=tbblue_registers[0x32];
@@ -8318,7 +8341,22 @@ void tbblue_do_ula_lores_overlay()
 
     for (posx=0;posx<256;posx++) {
 
-        color=lores_pointer[posicion_x_lores_pointer/2];
+        if (modo_radastan) {
+            z80_byte pixel=lores_pointer[posicion_x_lores_pointer/4];
+            int indice=(posicion_x_lores_pointer & 2) ? (pixel & 15) : (pixel >> 4);
+            int banco_paleta=lores_control & 15;
+
+            //Con ULA+ activo y ULANext desactivado se usan las entradas 192-255.
+            if ((tbblue_registers[0x68] & 8) && !(tbblue_registers[0x43] & 1)) {
+                banco_paleta=12+(banco_paleta & 3);
+            }
+            color=banco_paleta*16+indice;
+        }
+        else {
+            color=lores_pointer[posicion_x_lores_pointer/2];
+            //El desplazamiento de paleta suma únicamente al nibble alto.
+            color=((((color >> 4)+(lores_control & 15)) & 15) << 4) | (color & 15);
+        }
         //tenemos indice color de paleta
         //transformar a color final segun paleta ula activa
         //color=tbblue_get_palette_active_ula(lorescolor);
