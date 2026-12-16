@@ -205,3 +205,8 @@ Deberia detectar la salida correcta
 -en checklist Test cargar juegos PCW
 
 -process switcher: ver que no exceda el limite de 256 al agregar por config
+
+-extra apps:
+*icono para extra apps info
+*que permita cargar extra apps al inicio
+*iconos para cada extra app?
