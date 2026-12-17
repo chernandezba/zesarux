@@ -12,24 +12,15 @@ _FILE_OFFSET_BITS=64.
 *Corregir get_file_date_from_stat en macOS para pasar
 &buf_stat->st_mtimespec.tv_sec a localtime.
 
-
-
 ----
-
 
 
 ***QL***
 *Incluir alguna demo de QL en extras? Pedido permiso del old tower ql https://github.com/nostromo20/OldTower-QL/issues/1
 
-
 --------
 
-
-
 -No valida máximo alto indicado para ZX desktop: puede generar segfault
-
-
-
 
 
 -en checklist Test cargar juegos PCW

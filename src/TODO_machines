@@ -511,10 +511,6 @@ This strange thing "CASHE MEMORY"
 NextZXOS si se conserva la SRAM. Hay un apaño temporal en tbblue_hard_reset() que borra la SRAM desde 128 KiB hasta
 2 MiB, pero la FPGA real no parece borrar esa memoria: queda pendiente localizar qué estado no se reinicia bien.
 
--Exploding fist next:
-*cargando desde browser de next, sale la intro y luego se cuelga
-*cargando con smartload, parece que carga archivos por esx pero no muestra nada en pantalla. Usa filemap, como Atic Atac...
-
 -Activar el kempston mouse entra en conflicto con el editor de basic.
 Al mover raton hace cosas raras. Tambien en el menu de tbblue: probablemente eso sea error de NextOS tal cual,
 o bien que están limitando a puerto 1f y 3f el kempston joystick y el mouse entra en conflicto
