@@ -14,49 +14,12 @@ _FILE_OFFSET_BITS=64.
 
 
 
-
-
--probar fullscreen en todos drivers
-*permitir raton en full screen. probar fullscreen con zx desktop
-sdl2 ok. aunque al volver de fullscreen no lee bien raton
-en sdl1, raton lo ubica en la posicion inicial
-*sdl1, sdl2: revisar fullscreen funcione bien con parametro limites pantalla, o no hacer caso de esos limites en full screen?
-->parece que no siempre falla el calculo de posicion del raton. con debian 32 bits x86 funciona bien
-
-
-
--soporte joystick nimbus. soporte pad (no es como un eje que hay posicion para + y otra -). nuevo REALJOYSTICK_INPUT_EVENT_PAD
-ok calculos de valorboton*32768 y diferencias deberia ser igual en caso de axis o dpad, solo considerar los limites que retorna el propio botón. corregir esto.
-* Ver que REALJOYSTICK_INPUT_EVENT_DPAD no mete incompatibilidad con Linux (de eventos con mismo valor)
-ok - soporte nimbus en Mac
--> - nimbus solo va con apple o iphone
-- soporte nimbus en Windows (SDL1, SDL2)
-- soporte nimbus en Linux (SDL1, SDL2)
-- soporte nimbus en Linux (Nativo Linux)
-ok - probar joystick "nes" en Mac, joystick logic3
-ok - probar joystick "nes" en Linux (SDL1, SDL2), joystick logic3
-ok - probar joystick "nes" en Linux (Nativo Linux), joystick logic3
-ok - probar joystick "nes" en Windows, joystick logic3
-- probar volante en Mac, Linux, Windows
-
-
--driver audio que sea archivo raw. esto complementaria el output a audio del menu
-pero facilitaria poder lanzar ZEsarUX desde consola. funciona --aofile xxx con --ao null?
-
-
 ----
 
-Pendientes ahora
-
-***QL*****
 
 
-QL-Qsound AY
-*hacer resto de funciones de rom traps de qsound no solo write all: dado que no hay juegos, que yo sepa, que las usen, no puedo validarlo
-*oldtower_m a veces se cuelga al iniciar
-*opciones de config file: de momento solo qsound enabled, faltan settings traps etc (necesarios?)
-*Qsound opciones para habilitar en archivos .config
-*Incluir alguna demo de QL en extras?
+***QL***
+*Incluir alguna demo de QL en extras? Pedido permiso del old tower ql https://github.com/nostromo20/OldTower-QL/issues/1
 
 
 ------

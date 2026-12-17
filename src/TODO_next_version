@@ -229,3 +229,21 @@ Todo esto es para tener esas ventanas auxiliares útiles cuando se está cargand
 
 -En Zeng si usuario envía pulsación tecla pero la liberación de tecla no llega por fallo de red, se quedará la tecla pulsada siempre.
 Hacer un proceso en que, si nadie pulsa una tecla (ni clientes Zeng ni el propio servidor) durante 5 minutos, que libere todas teclas
+
+
+-driver audio que sea archivo raw. esto complementaria el output a audio del menu
+pero facilitaria poder lanzar ZEsarUX desde consola. funciona --aofile xxx con --ao null?
+
+-probar fullscreen en todos drivers
+en sdl1, raton lo ubica en la posicion inicial
+*sdl1, sdl2: revisar fullscreen funcione bien con parametro limites pantalla, o no hacer caso de esos limites en full screen?
+->parece que no siempre falla el calculo de posicion del raton. con debian 32 bits x86 funciona bien
+
+
+***QL*****
+
+
+QL-Qsound AY
+*hacer resto de funciones de rom traps de qsound no solo write all: dado que no hay juegos, que yo sepa, que las usen, no puedo validarlo
+*opciones de config file: de momento solo qsound enabled, faltan settings traps etc (necesarios?)
+*Qsound opciones para habilitar en archivos .config
