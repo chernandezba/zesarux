@@ -286,6 +286,9 @@ int scrstdout_init (void)
     //tambien activar que los textos de menus se envien a filtro (si es que hay filtro)
     //textspeech_also_send_menu.v=1;
 
+    //Con stdout desactivar topbar, por que si no, no deja ir al menu anterior
+    zxvision_topbar_menu_enabled.v=0;
+
 
     scr_set_driver_name("stdout");
 

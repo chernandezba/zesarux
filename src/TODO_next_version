@@ -207,3 +207,9 @@ Pero entonces posiciona submenus tambien cuando no tenemos topbar y no hay zx de
 Hay que revisar todas las condiciones de cuando hay que mostrar menus centrados, o pegados arriba, o pegados a la derecha
 
 -->Alternativa a esto: Activar ZX Desktop pero con ancho=0 y alto=0 asi no se nota pero está activado y entonces ya tenemos submenus a la derecha
+
+-quiza al llamar a filesel para seleccionar una carpeta (menu_filesel_all_parameters("Enter dir & press ESC",filtros,nada,0,1))
+que cambie algo mas de filesel, como:
+**que indique que se pide carpeta y no archivo (aparte del titulo de la ventana que ya lo dice)
+**que no se deba salir con ESC
+**etc....

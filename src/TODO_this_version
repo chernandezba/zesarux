@@ -13,20 +13,8 @@ _FILE_OFFSET_BITS=64.
 &buf_stat->st_mtimespec.tv_sec a localtime.
 
 
--quiza al llamar a filesel para seleccionar una carpeta (menu_filesel_all_parameters("Enter dir & press ESC",filtros,nada,0,1))
-que cambie algo mas de filesel, como:
-**que indique que se pide carpeta y no archivo (aparte del titulo de la ventana que ya lo dice)
-**que no se deba salir con ESC
-**etc....
-
-
--Dibujado de barras arcoiris en titulo menu: o bien aparezcan a partir de ancho minimo fijo (lo que hay ahora) o que espere
-el minimo para que no corte el titulo. Ver funcion menu_dibuja_ventana
-
-
 
 -en stdout no deja ir al menu anterior -> culpa de topbar, al estar activado no se comporta bien
-
 
 
 -rutinas speech y kill speech se llaman aunque no haya nada pendiente. desde timer, llama a scrtextspeech_filter_run_pending
