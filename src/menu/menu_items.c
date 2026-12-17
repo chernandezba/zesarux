@@ -17342,16 +17342,15 @@ void menu_online_browse_zxinfowos(MENU_ITEM_PARAMETERS)
         //Old V2
         //sprintf (query_url,"/api/zxinfo/v2/search?query=%s&mode=compact&sort=rel_desc&size=100&offset=0&contenttype=SOFTWARE",query_search_normalized);
 
-        //New V3
-        sprintf (query_url,"/v3/search?query=%s&mode=compact&sort=rel_desc&size=100&offset=0&contenttype=SOFTWARE&output=flat",query_search_normalized);
+        //API v5: el termino de busqueda forma parte de la ruta
+        sprintf (query_url,"/v5/search/titles/%s?mode=compact&sort=rel_desc&size=100&offset=0&contenttype=SOFTWARE&output=flat",query_search_normalized);
 
 
         char query_id[256];
 
         //Old V2
         //menu_online_browse_zxinfowos_query(query_id,"a.zxinfo.dk",query_url,"hits.","_id=","fulltitle=","",0,"Spectrum games","No results found");
-        //New V3 http://v3.zxinfo.dk
-        menu_online_browse_zxinfowos_query(query_id,"v3.zxinfo.dk",query_url,"hits.","_id=","title=","",0,"Spectrum games","No results found");
+        menu_online_browse_zxinfowos_query(query_id,"api.zxinfo.dk",query_url,"hits.","_id=","title=","",0,"Spectrum games","No results found");
 
         //gestionar resultado vacio
         if (query_id[0]==0) {
@@ -17374,18 +17373,15 @@ void menu_online_browse_zxinfowos(MENU_ITEM_PARAMETERS)
         //Old V2
         //sprintf (query_url,"/api/zxinfo/games/%s?mode=compact",query_id);
 
-        //New V3
-        sprintf (query_url,"/v3/games/%s?mode=compact&output=flat",query_id);
+        //API v5 devuelve los archivos de cada entrada en formato plano
+        sprintf (query_url,"/v5/entries/%s?output=flat",query_id);
 
-
-        //New v3 http://v3.zxinfo.dk/v3/games/0000438?mode=compact&output=flat
 
         //Old V2
         //menu_online_browse_zxinfowos_query(query_id,"a.zxinfo.dk",query_url,"releases.","url=","format=","",1,"Releases",
         //									"No results found. Maybe there are no releases available or the game is copyright protected");
 
-        //New V3
-        menu_online_browse_zxinfowos_query(query_id,"v3.zxinfo.dk",query_url,"releases.","path=","format=","",1,"Releases",
+        menu_online_browse_zxinfowos_query(query_id,"api.zxinfo.dk",query_url,"releases.","path=","format=","",1,"Releases",
                                             "No results found. Maybe there are no releases available or the game is copyright protected");
 
 
