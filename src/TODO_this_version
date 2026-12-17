@@ -22,20 +22,6 @@ _FILE_OFFSET_BITS=64.
 *Incluir alguna demo de QL en extras? Pedido permiso del old tower ql https://github.com/nostromo20/OldTower-QL/issues/1
 
 
-------
-
--Exploding fist Next:
-
-ESXDOS handler: ESXDOS_RST8_F_OPEN. Mode: 01H File: [SFX/bigHit.sfx] String at BD21H return to 748EH
-ESXDOS handler: ESXDOS_RST8_F_OPEN. Mode: 01H File: [SFX/bigHit2.sfx] String at BD30H return to 748EH
-ESXDOS handler: ESXDOS_RST8_F_OPEN. Mode: 01H File: [SFX/sweep.sfx] String at BD40H return to 748EH
-ESXDOS handler: ESXDOS_RST8_F_OPEN. Mode: 01H File: [SFX/grunt.sfx] String at BD4EH return to 748EH
-ESXDOS handler: ESXDOS_RST8_F_OPEN. Mode: 01H File: [Sprites/coreimage.spr] String at B9C5H return to 7ADBH
-ESXDOS handler: ESXDOS_RST8_F_OPEN. Mode: 01H File: [Palettes/coreimage.npl] String at BC9DH return to 86A7H
-
-PC=95a1h cargar pantalla error
-necesita core 3.2.0 o inferior!
-
 --------
 
 
@@ -43,23 +29,7 @@ necesita core 3.2.0 o inferior!
 -No valida máximo alto indicado para ZX desktop: puede generar segfault
 
 
--zeng: cuando un usuario sale correctamente con leave room, en el servidor se ven mensajes de:
 
-Debug:    ZENG Online: Error returning data from command streaming-get-audio-cont. Retries: 0 Source IP=127.0.0.1
-Debug:    ZENG Online: Error returning data from command streaming-get-audio-cont. Retries: 1 Source IP=127.0.0.1
-Debug:    ZENG Online: Error returning data from command streaming-get-audio-cont. Retries: 2 Source IP=127.0.0.1
-Debug:    ZENG Online: Error returning data from command streaming-get-audio-cont. Retries: 3 Source IP=127.0.0.1
-Debug:    ZENG Online: Error returning data from command streaming-get-audio-cont. Retries: 4 Source IP=127.0.0.1
-Debug:    ZENG Online: Error returning data from command streaming-get-audio-cont. Retries: 5 Source IP=127.0.0.1
-Debug:    ZENG Online: Error returning data from command streaming-get-audio-cont. Retries: 6 Source IP=127.0.0.1
-Debug:    ZENG Online: Error returning data from command streaming-get-audio-cont. Retries: 7 Source IP=127.0.0.1
-Debug:    ZENG Online: Error returning data from command streaming-get-audio-cont. Retries: 8 Source IP=127.0.0.1
-Debug:    ZENG Online: Error returning data from command streaming-get-audio-cont. Retries: 9 Source IP=127.0.0.1
-Debug:    ZENG Online: Error returning data from command streaming-get-audio-cont. Retries: 10 Source IP=127.0.0.1
-Debug:    ZENG Online: Error returning data from command streaming-get-audio-cont. Retries: 11 Source IP=127.0.0.1
-Debug:    ZENG Online: Error returning data from command streaming-get-audio-cont. Retries: 12 Source IP=127.0.0.1
-
-Deberia detectar la salida correcta
 
 
 -en checklist Test cargar juegos PCW
