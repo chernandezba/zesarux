@@ -14,37 +14,6 @@ _FILE_OFFSET_BITS=64.
 
 
 
--en stdout no deja ir al menu anterior -> culpa de topbar, al estar activado no se comporta bien
-
-
--rutinas speech y kill speech se llaman aunque no haya nada pendiente. desde timer, llama a scrtextspeech_filter_run_pending
-
-
-
--alguna manera que desde external audio source:
-abra hexedit con expresión follow de ix
-abra watches con watch DE, IX etc para la carga
-abra vista basic
-defina también tamaños de esas ventanas?
-Todo esto es para tener esas ventanas auxiliares útiles cuando se está cargando o copiando desde cinta
-->quiza esto se podria hacer con envio de mensajes entre las dos ventanas (*send_message_function...)
-
-
-
-
-ok tape, realtape, outtape -con --tape por consola, si hay un zesarux_autosave.zsf, no carga la cinta, aunque la inserta (y se queda topspeed y un pendiente load"").
-Esto es porque primero se llama a tape_init() que inserta la cinta y posteriormente a autoload_snapshot();
-quiza tape_init() tendria que ir despues de autoload_snapshot() pero hay que validarlo bien todo antes
-Por que tape_init() se llama tan pronto?
-->validar también --snap, --slotcard, --outtape, no sé si fallan tambien cuando hay un zesarux_autosave.zsf
-Ademas en algunos casos (no recuerdo que combinacion ahora), al hacer reinsert (o insert, si no estaba insertada) de cinta, generaba segfault
-
--pulsar dos veces con boton derecho en zx desktop abre dos veces el menu de zx desktop (menu pequeñito) y luego al pulsar ESC hay que pulsar dos
-veces
-
-
--En Zeng si usuario envía pulsación tecla pero la liberación de tecla no llega por fallo de red, se quedará la tecla pulsada siempre.
-Hacer un proceso en que, si nadie pulsa una tecla (ni clientes Zeng ni el propio servidor) durante 5 minutos, que libere todas teclas
 
 
 -probar fullscreen en todos drivers
@@ -53,7 +22,6 @@ sdl2 ok. aunque al volver de fullscreen no lee bien raton
 en sdl1, raton lo ubica en la posicion inicial
 *sdl1, sdl2: revisar fullscreen funcione bien con parametro limites pantalla, o no hacer caso de esos limites en full screen?
 ->parece que no siempre falla el calculo de posicion del raton. con debian 32 bits x86 funciona bien
-
 
 
 

@@ -213,3 +213,19 @@ que cambie algo mas de filesel, como:
 **que indique que se pide carpeta y no archivo (aparte del titulo de la ventana que ya lo dice)
 **que no se deba salir con ESC
 **etc....
+
+
+-rutinas speech y kill speech se llaman aunque no haya nada pendiente. desde timer, llama a scrtextspeech_filter_run_pending
+
+
+-alguna manera que desde external audio source:
+abra hexedit con expresión follow de ix
+abra watches con watch DE, IX etc para la carga
+abra vista basic
+defina también tamaños de esas ventanas?
+Todo esto es para tener esas ventanas auxiliares útiles cuando se está cargando o copiando desde cinta
+->quiza esto se podria hacer con envio de mensajes entre las dos ventanas (*send_message_function...)
+
+
+-En Zeng si usuario envía pulsación tecla pero la liberación de tecla no llega por fallo de red, se quedará la tecla pulsada siempre.
+Hacer un proceso en que, si nadie pulsa una tecla (ni clientes Zeng ni el propio servidor) durante 5 minutos, que libere todas teclas
