@@ -47546,7 +47546,7 @@ void menu_toys(MENU_ITEM_PARAMETERS)
         menu_add_item_menu_se_cerrara(array_menu_toys);
         menu_add_item_menu_genera_ventana(array_menu_toys);
 
-        menu_add_item_menu_en_es_ca(array_menu_toys,MENU_OPCION_NORMAL,menu_extra_apps_load,NULL,
+        menu_add_item_menu_en_es_ca(array_menu_toys,MENU_OPCION_NORMAL,menu_extra_apps_load_fileselector,NULL,
             "Extra App Load","Cargar Extra App","Carregar Extra App");
         menu_add_item_menu_se_cerrara(array_menu_toys);
         menu_add_item_menu_genera_ventana(array_menu_toys);
@@ -50622,13 +50622,13 @@ static void menu_extra_apps_ensure_root_window(void)
 
 static void menu_extra_apps_run_window(zxvision_window *focus);
 
-//Abre el selector y carga una app en una nueva ventana.
-void menu_extra_apps_load(MENU_ITEM_PARAMETERS)
+
+
+void menu_extra_apps_load(char *path)
 {
-    char path[PATH_MAX]="";
+
     char title[128];
     char geometry_name[MAX_NAME_WINDOW_GEOMETRY];
-    char *filters[]={"zesaruxapp",NULL};
     int x,y,width,height,is_minimized,is_maximized,old_width,old_height;
     int app_width,app_height,total_width,total_height;
     extra_apps_forth *forth;
@@ -50636,14 +50636,6 @@ void menu_extra_apps_load(MENU_ITEM_PARAMETERS)
     menu_extra_app_instance *resized;
     menu_extra_app_instance *instance;
 
-    menu_espera_no_tecla();
-
-    if (!menu_multitarea) {
-        menu_warn_message("This window needs multitask enabled");
-        return;
-    }
-
-    if (menu_filesel("Select Extra App",filters,path)!=1) return;
 
     menu_extra_apps_prune_closed();
 
@@ -50745,6 +50737,25 @@ void menu_extra_apps_load(MENU_ITEM_PARAMETERS)
     //Mantener la nueva ventana activa mientras atiende el teclado.
     menu_extra_apps_run_window(window);
     return;
+}
+
+
+void menu_extra_apps_load_fileselector(MENU_ITEM_PARAMETERS)
+{
+    char path[PATH_MAX]="";
+    char *filters[]={"zesaruxapp",NULL};
+
+
+    menu_espera_no_tecla();
+
+    if (!menu_multitarea) {
+        menu_warn_message("This window needs multitask enabled");
+        return;
+    }
+
+    if (menu_filesel("Select Extra App",filters,path)!=1) return;
+
+    menu_extra_apps_load(path);
 }
 
 //Atiende el teclado y el cierre de la ventana seleccionada.
