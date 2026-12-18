@@ -2147,6 +2147,8 @@ printf (
         "--history-item-add-poke-ptr s            Add string as history for poke pointer\n"
         "--history-item-add-poke-value s          Add string as history for poke value\n"
 
+        "--extra-app-load p                       Load extra app indicating path p on startup\n"
+
         "\n"
         "\n"
         "Danger Zone\n"
@@ -8396,6 +8398,11 @@ int parse_cmdline_options(int desde_commandline)
                 util_scanf_history_insert(menu_debug_poke_value_historial,argv[puntero_parametro]);
             }
 
+            else if (!strcmp(argv[puntero_parametro],"--extra-app-load")) {
+                siguiente_parametro_argumento();
+                add_extra_app_to_load(argv[puntero_parametro]);
+            }
+
 
             else if (!strcmp(argv[puntero_parametro],"--preferred-timer")) {
                 siguiente_parametro_argumento();
@@ -9289,6 +9296,8 @@ Also, you should keep the following copyright message, beginning with "Begin Cop
     //Restaurar ventanas, si conviene. Hacerlo aqui y no mas tarde, para evitar por ejemplo que al salir el logo de splash
     //aparezcan las ventanas en background
     zxvision_restore_windows_on_startup();
+
+    extra_apps_load_all_startup();
 
     //Inicio bucle principal
     reg_pc=0;

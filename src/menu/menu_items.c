@@ -50620,12 +50620,47 @@ static void menu_extra_apps_ensure_root_window(void)
     zxvision_set_window_overlay(menu_extra_apps_window,menu_extra_apps_overlay);
 }
 
+
+//Poder cargar extra apps al inicio
+#define MAX_EXTRA_APPS_LOAD_ON_STARTUP 50
+
+int total_extra_apps_load_on_startup=0;
+
+
+char extra_apps_load_on_startup_list[MAX_EXTRA_APPS_LOAD_ON_STARTUP][PATH_MAX];
+
+void add_extra_app_to_load(char *ruta)
+{
+
+    if (total_extra_apps_load_on_startup>=MAX_EXTRA_APPS_LOAD_ON_STARTUP) {
+        debug_printf(VERBOSE_ERR,"Maximum extra apps to restore reached (%d)",MAX_EXTRA_APPS_LOAD_ON_STARTUP);
+    }
+
+    else {
+
+        snprintf(extra_apps_load_on_startup_list[total_extra_apps_load_on_startup++],PATH_MAX,"%s",ruta);
+
+    }
+}
+
+void extra_apps_load_all_startup(void)
+{
+    int i;
+
+    for (i=0;i<total_extra_apps_load_on_startup;i++) {
+        menu_extra_apps_load(extra_apps_load_on_startup_list[i],0);
+    }
+}
+
+
 static void menu_extra_apps_run_window(zxvision_window *focus);
 
 
 
-void menu_extra_apps_load(char *path)
+void menu_extra_apps_load(char *path,int attend_window)
 {
+
+    debug_printf(VERBOSE_INFO,"Loading extra app %s",path);
 
     char title[128];
     char geometry_name[MAX_NAME_WINDOW_GEOMETRY];
@@ -50734,9 +50769,10 @@ void menu_extra_apps_load(char *path)
     instance->forth=forth;
     window->dirty_user_must_draw_contents=1;
 
-    //Mantener la nueva ventana activa mientras atiende el teclado.
-    menu_extra_apps_run_window(window);
-    return;
+    //Al arrancar, dejar la ventana preparada sin bloquear el bucle principal.
+    //La carga desde el menú sí entra en su bucle de lectura de teclado.
+    if (attend_window) menu_extra_apps_run_window(window);
+
 }
 
 
@@ -50755,7 +50791,7 @@ void menu_extra_apps_load_fileselector(MENU_ITEM_PARAMETERS)
 
     if (menu_filesel("Select Extra App",filters,path)!=1) return;
 
-    menu_extra_apps_load(path);
+    menu_extra_apps_load(path,1);
 }
 
 //Atiende el teclado y el cierre de la ventana seleccionada.

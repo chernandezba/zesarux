@@ -56,8 +56,10 @@ extern void menu_osd_adventure_keyboard_next(void);
 extern void menu_display_total_palette(MENU_ITEM_PARAMETERS);
 extern void menu_snapshot_in_ram_browse(MENU_ITEM_PARAMETERS);
 extern void menu_extra_apps(MENU_ITEM_PARAMETERS);
-extern void menu_extra_apps_load(char *path);
+extern void menu_extra_apps_load(char *path,int attend_window);
 extern void menu_extra_apps_load_fileselector(MENU_ITEM_PARAMETERS);
+extern void add_extra_app_to_load(char *ruta);
+extern void extra_apps_load_all_startup(void);
 
 extern void menu_process_switcher_add_fixed_app(char *geometry_name);
 extern int menu_process_switcher_iconos_fijos;
