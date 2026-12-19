@@ -6372,11 +6372,20 @@ int util_write_configfile(void)
 
             while (ventana!=NULL) {
 
-                    if (ventana->geometry_name[0]!=0 && ventana->can_be_backgrounded &&
-                        !menu_extra_apps_is_instance_window(ventana)) {
-                            ADD_STRING_CONFIG,"--restorewindow \"%s\"",ventana->geometry_name);
+                    int es_extra_app=0;
+
+
+                    char *encontrado_extra_app;
+
+                    encontrado_extra_app=strstr(ventana->geometry_name,"extraapps-");
+                    if (encontrado_extra_app==ventana->geometry_name) {
+                        es_extra_app=1;
                     }
 
+                    //No hacer restore window cuando es extra app, esas se definiran en config mas abajo con --extra-app-load
+                    if (ventana->geometry_name[0]!=0 && ventana->can_be_backgrounded && !es_extra_app) {
+                            ADD_STRING_CONFIG,"--restorewindow \"%s\"",ventana->geometry_name);
+                    }
 
                     ventana=ventana->next_window;
 
