@@ -6375,10 +6375,7 @@ int util_write_configfile(void)
                     int es_extra_app=0;
 
 
-                    char *encontrado_extra_app;
-
-                    encontrado_extra_app=strstr(ventana->geometry_name,"extraapps");
-                    if (encontrado_extra_app==ventana->geometry_name) {
+                    if (!strcmp(ventana->geometry_name,"extraapps")) {
                         //Aqui puede ser la de info o cualquier extra app. vamos a distinguirlas
                         //Nota: usar menu_extra_apps_is_instance_window ya permitiria distinguir cualquier ventana si es extra
                         //app sin tener que mirar geometry_name, pero prefiero llamar a menu_extra_apps_is_instance_window cuando
