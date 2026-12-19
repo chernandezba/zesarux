@@ -28,5 +28,5 @@ _FILE_OFFSET_BITS=64.
 
 -extra apps:
 *icono para extra apps info
-*que permita cargar extra apps al inicio
+ok *que permita cargar extra apps al inicio
 *iconos para cada extra app?
