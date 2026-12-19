@@ -6372,7 +6372,8 @@ int util_write_configfile(void)
 
             while (ventana!=NULL) {
 
-                    if (ventana->geometry_name[0]!=0 && ventana->can_be_backgrounded) {
+                    if (ventana->geometry_name[0]!=0 && ventana->can_be_backgrounded &&
+                        !menu_extra_apps_is_instance_window(ventana)) {
                             ADD_STRING_CONFIG,"--restorewindow \"%s\"",ventana->geometry_name);
                     }
 
@@ -6380,6 +6381,13 @@ int util_write_configfile(void)
                     ventana=ventana->next_window;
 
             }
+        }
+
+
+        //Guardar una ruta por cada app abierta; la ventana informativa usa la restauración normal.
+        for (size_t extra_app_index=0;extra_app_index<menu_extra_apps_open_count();extra_app_index++) {
+            const char *ruta_extra_app=menu_extra_apps_open_path(extra_app_index);
+            if (ruta_extra_app) ADD_STRING_CONFIG,"--extra-app-load \"%s\"",ruta_extra_app);
         }
 
     }

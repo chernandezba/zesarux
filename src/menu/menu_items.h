@@ -60,6 +60,9 @@ extern void menu_extra_apps_load(char *path,int attend_window);
 extern void menu_extra_apps_load_fileselector(MENU_ITEM_PARAMETERS);
 extern void add_extra_app_to_load(char *ruta);
 extern void extra_apps_load_all_startup(void);
+extern int menu_extra_apps_is_instance_window(zxvision_window *window);
+extern size_t menu_extra_apps_open_count(void);
+extern const char *menu_extra_apps_open_path(size_t index);
 
 extern void menu_process_switcher_add_fixed_app(char *geometry_name);
 extern int menu_process_switcher_iconos_fijos;

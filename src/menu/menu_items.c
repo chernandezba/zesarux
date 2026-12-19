@@ -50243,6 +50243,7 @@ typedef struct {
     zxvision_window *window;
     extra_apps_forth *forth;
     char geometry_name[MAX_NAME_WINDOW_GEOMETRY];
+    char path[PATH_MAX];
 } menu_extra_app_instance;
 
 static menu_extra_app_instance *menu_extra_apps_instances=NULL;
@@ -50258,6 +50259,29 @@ static menu_extra_app_instance *menu_extra_apps_find(zxvision_window *window)
     }
 
     return NULL;
+}
+
+//Distinguir las ventanas de apps de la ventana informativa, aunque compartan nombre de geometría.
+int menu_extra_apps_is_instance_window(zxvision_window *window)
+{
+    return menu_extra_apps_find(window)!=NULL;
+}
+
+//La configuración recorre las instancias activas en su orden de carga.
+size_t menu_extra_apps_open_count(void)
+{
+    return menu_extra_apps_count;
+}
+
+//No guardar las instancias cuya ventana ya se haya cerrado desde otro menú.
+const char *menu_extra_apps_open_path(size_t index)
+{
+    menu_extra_app_instance *instance;
+
+    if (index>=menu_extra_apps_count) return NULL;
+    instance=&menu_extra_apps_instances[index];
+    if (!instance->forth || !zxvision_if_window_already_exists(instance->window)) return NULL;
+    return instance->path;
 }
 
 //Primitivas de dibujo llamadas desde Forth.
@@ -50717,6 +50741,16 @@ void menu_extra_apps_load(char *path,int attend_window)
     instance=&menu_extra_apps_instances[menu_extra_apps_count];
     instance->window=window;
     instance->forth=NULL;
+    //Conservar la ruta de cada instancia para restaurarla al volver a arrancar.
+    if (si_ruta_absoluta(path)) {
+        snprintf(instance->path,sizeof(instance->path),"%s",path);
+    } else {
+        char current_directory[PATH_MAX];
+        if (getcwd(current_directory,sizeof(current_directory)))
+            snprintf(instance->path,sizeof(instance->path),"%s/%s",current_directory,path);
+        else
+            snprintf(instance->path,sizeof(instance->path),"%s",path);
+    }
     menu_extra_apps_geometry_name(extra_apps_forth_name(forth),geometry_name,sizeof(geometry_name));
     snprintf(instance->geometry_name,sizeof(instance->geometry_name),"%s",geometry_name);
 
