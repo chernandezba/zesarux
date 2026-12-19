@@ -50534,7 +50534,7 @@ static void menu_extra_apps_geometry_name(const char *app_name,char *name,size_t
 {
     size_t used;
 
-    snprintf(name,size,"extrapps-");
+    snprintf(name,size,"extraapps-");
     used=strlen(name);
 
     while (*app_name && used+1<size) {
@@ -50542,7 +50542,7 @@ static void menu_extra_apps_geometry_name(const char *app_name,char *name,size_t
         name[used++]=isalnum(c) ? (char)tolower(c) : '-';
     }
 
-    if (used==strlen("extrapps-")) name[used++]='a';
+    if (used==strlen("extraapps-")) name[used++]='a';
     name[used]=0;
 }
 
