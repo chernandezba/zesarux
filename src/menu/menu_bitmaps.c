@@ -8308,11 +8308,11 @@ char *bitmap_button_ext_desktop_extraapps[EXT_DESKTOP_BUTTONS_ANCHO]={
     "                          ",     //0
     "   xxxxxxxxxxxxxxxxxxxx   ",
     "  x....................x  ",
-    "  x...xxx..xxxx..xxxx..x  ",
-    "  x..x...x.x...x.x...x.x  ",
-    "  x..xxxxx.xxxx..xxxx..x  ",
-    "  x..x...x.x.....x.....x  ",
-    "  x..x...x.x.....x.....x  ",
+    "  x...bbb..bbbb..bbbb..x  ",
+    "  x..b...b.b...b.b...b.x  ",
+    "  x..bbbbb.bbbb..bbbb..x  ",
+    "  x..b...b.b.....b.....x  ",
+    "  x..b...b.b.....b.....x  ",
     "  x....................x  ",
     "   xxxxxxxxxxxxxxxxxxxx   ",
     "    wxw                   ",	//10
