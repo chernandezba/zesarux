@@ -8315,22 +8315,22 @@ char *bitmap_button_ext_desktop_extraapps[EXT_DESKTOP_BUTTONS_ANCHO]={
     "  x..x...x.x.....x.....x  ",
     "  x....................x  ",
     "   xxxxxxxxxxxxxxxxxxxx   ",
-    "     x                    ",	//10
-    "     x                    ",
-    "      xxxxxx              ",
-    "            x             ",
-    "             x            ",
-    "             x            ",
-    "           xxxxx          ",
-    "          xxxxxxx         ",
-    "          xxxxxxx         ",
-    "          xxxxxxx         ",
-    "          xxxxxxx         ",  //20
-    "         xxxxxxxxx        ",
-    "           x   x          ",
-    "           x   x          ",
-    "           x   x          ",
-    "                          " 	 //25
+    "    wxw                   ",	//10
+    "    wxwwwwwww             ",
+    "     wxxxxxxxw            ",
+    "      wwwwwwwxw            ",
+    "            wxw           ",
+    "           wwxww          ",
+    "          wxxxxxw         ",
+    "         wxxxxxxxw        ",
+    "         wxxxxxxxw        ",
+    "         wxxxxxxxw        ",
+    "         wxxxxxxxw        ",  //20
+    "        wxxxxxxxxxw       ",
+    "         wwxw wxww        ",
+    "          wxw wxw         ",
+    "          wxw wxw         ",
+    "          www www         " 	 //25
 };
 
 /*
