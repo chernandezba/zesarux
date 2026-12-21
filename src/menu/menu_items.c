@@ -50637,7 +50637,7 @@ static void menu_extra_apps_ensure_root_window(void)
         }
 
         zxvision_new_window_gn_cim(menu_extra_apps_window,x,y,width,height,width-1,height-2,
-            "Extra Apps","extraapps",is_minimized,is_maximized,old_width,old_height);
+            "Extra Apps Info","extraapps",is_minimized,is_maximized,old_width,old_height);
         menu_extra_apps_window->can_be_backgrounded=1;
     }
 
