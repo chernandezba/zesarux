@@ -50707,6 +50707,18 @@ void menu_extra_apps_load(char *path,int attend_window)
         return;
     }
 
+    //El nombre interno identifica la app aunque se haya renombrado el archivo.
+    //Comprobarlo antes de ejecutarla evita abrir otra ventana o iniciar sus efectos.
+    for (size_t i=0;i<menu_extra_apps_count;i++) {
+        if (menu_extra_apps_instances[i].forth) {
+            if (!strcmp(extra_apps_forth_name(menu_extra_apps_instances[i].forth),extra_apps_forth_name(forth))) {
+                debug_printf(VERBOSE_ERR,"Extra app already loaded: %s",extra_apps_forth_name(forth));
+                extra_apps_forth_free(forth);
+                return;
+            }
+        }
+    }
+
     //Conectar la reproducción y el estado del generador de audio del menú.
     extra_apps_forth_set_tone_callback(forth,audio_menu_tone_generator_play_freq);
     extra_apps_forth_set_tone_active_callback(forth,menu_extra_apps_tone_active);
