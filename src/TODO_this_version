@@ -19,7 +19,3 @@ _FILE_OFFSET_BITS=64.
 *Incluir alguna demo de QL en extras? Pedido permiso del old tower ql https://github.com/nostromo20/OldTower-QL/issues/1
 
 --------
-
--No valida máximo alto indicado para ZX desktop: puede generar segfault
-
-
