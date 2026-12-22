@@ -387,20 +387,52 @@ void timer_trigger_interrupt(void)
 
 void *usleep_timer_function(void *nada GCC_UNUSED)
 {
+#ifndef MINGW
+	//Dormir hasta una fecha limite absoluta, no un tiempo
+	//relativo en cada vuelta: con usleep relativo el exceso de
+	//planificacion de cada vuelta se acumulaba y el frame
+	//emulado duraba mas de 20 ms de media, asi que el audio se
+	//generaba mas despacio que el reloj de la tarjeta/Pulse y
+	//este insertaba huecos de silencio periodicos (y al
+	//recuperar, se perdia un trozo de la senal MIC/EAR). Un
+	//Spectrum real tiene un reloj de cristal fijo de 50 Hz.
+	struct timespec fecha_limite;
+	clock_gettime(CLOCK_MONOTONIC,&fecha_limite);
 	while (1) {
-		timer_usleep(timer_sleep_machine);
-
-		//printf ("tick timer thread %d\n",contador_segundo);
+		fecha_limite.tv_nsec+=timer_sleep_machine*1000L;
+		while (fecha_limite.tv_nsec>=1000000000L) {
+			fecha_limite.tv_nsec-=1000000000L;
+			fecha_limite.tv_sec++;
+		}
+		int resultado;
+		while ((resultado=clock_nanosleep(CLOCK_MONOTONIC,TIMER_ABSTIME,&fecha_limite,NULL))!=0) {
+			if (resultado!=4) break; //EINTR=4: seguir esperando
+		}
+		//Si nos hemos retrasado mas de un frame (pausa del
+		//host, depurador), no intentar recuperar de golpe:
+		//rearmar desde ahora, como haria el hardware al
+		//volver el reloj
+		struct timespec ahora;
+		clock_gettime(CLOCK_MONOTONIC,&ahora);
+		long retraso_us=(ahora.tv_sec-fecha_limite.tv_sec)*1000000L
+			+(ahora.tv_nsec-fecha_limite.tv_nsec)/1000L;
+		if (retraso_us>timer_sleep_machine) {
+			fecha_limite=ahora;
+		}
 		timer_trigger_interrupt();
-
 #ifdef USE_PTHREADS
         pthread_testcancel();
 #endif
-
 	}
-
-
-
+#else
+	while (1) {
+		timer_usleep(timer_sleep_machine);
+		timer_trigger_interrupt();
+#ifdef USE_PTHREADS
+        pthread_testcancel();
+#endif
+	}
+#endif
 	return NULL;
 }
 

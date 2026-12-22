@@ -196,6 +196,17 @@ int audiopulse_init(void)
 	audiopulse_ss.rate = FRECUENCIA_SONIDO;
 
 
+	//Atributos explicitos: con los de defecto Pulse mantenia
+	//solo unos 100 ms en el buffer y cualquier pausa del host
+	//lo vaciaba, insertando silencio y perdiendo despues un
+	//trozo de la senal al resincronizar. Un cable MIC/EAR real
+	//no tiene huecos: mejor latencia (500 ms) que perdida.
+	pa_buffer_attr atributos;
+	atributos.maxlength=(uint32_t)-1;
+	atributos.tlength=AUDIO_BUFFER_SIZE*2*5; //500 ms estereo
+	atributos.prebuf=(uint32_t)-1;
+	atributos.minreq=AUDIO_BUFFER_SIZE*2; //100 ms
+	atributos.fragsize=(uint32_t)-1;
 	audiopulse_s = pa_simple_new(NULL, // Use the default server.
 		"ZEsarUX", // Our application's name.
 		PA_STREAM_PLAYBACK,
@@ -203,7 +214,7 @@ int audiopulse_init(void)
 		"Music", // Description of our stream.
 		&audiopulse_ss, // Our sample format.
 		NULL, // Use default channel map
-		NULL, // Use default buffering attributes.
+		&atributos,
 		NULL // Ignore error code.
 	);
 
@@ -232,7 +243,12 @@ int fifo_pulse_read_position=0;
 void audiopulse_empty_buffer(void)
 {
   debug_printf(VERBOSE_DEBUG,"Emptying audio buffer");
+  //Reiniciar ambas posiciones: dejar la de lectura donde estaba
+  //hacia que el tamanyo calculado de la fifo fuese enorme y el
+  //hilo de reproduccion leyese datos antiguos como si fuesen
+  //nuevos, duplicando y borrando trozos de la forma de onda
   fifo_pulse_write_position=0;
+  fifo_pulse_read_position=0;
 }
 
 //nuestra FIFO_PULSE
@@ -290,19 +306,13 @@ void fifo_pulse_write(unsigned char *origen,int longitud)
 {
         for (;longitud>0;longitud--) {
 
-                //ver si la escritura alcanza la lectura. en ese caso, error
+                //Si la fifo esta llena, descartar el dato mas
+                //antiguo (latencia acumulada) en vez de reiniciar
+                //la fifo y perder el buffer actual entero: con la
+                //senal MIC entre dos Spectrums eso borraba 100 ms
+                //de trama, algo que un cable real nunca hace
                 if (fifo_pulse_next_index(fifo_pulse_write_position)==fifo_pulse_read_position) {
-                        debug_printf (VERBOSE_DEBUG,"FIFO_PULSE full");
-
-                        //Si se llena fifo, resetearla a 0 para corregir latencia
-                        if (audio_noreset_audiobuffer_full.v==0) audiopulse_empty_buffer();
-
-			//temp resetear fifo
-			//fifo_pulse_write_position=0;
-			//fifo_pulse_read_position=0;
-
-
-                        return;
+                        fifo_pulse_read_position=fifo_pulse_next_index(fifo_pulse_read_position);
                 }
 
 		//Canal izquierdo

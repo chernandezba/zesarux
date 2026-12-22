@@ -258,12 +258,14 @@ int audiorecord_input_fifo_write_one_byte(char dato)
 
     audiodriver_record_obtain_lock();
 
-		//ver si la escritura alcanza la lectura. en ese caso, error
+		//Si la fifo esta llena, descartar la muestra mas antigua en
+		//vez de la nueva: la antigua es latencia acumulada (silencio
+		//o nivel en reposo), mientras que descartar la nueva borra
+		//un trozo de la senal actual, por ejemplo 100 ms de un
+		//trama MIC/EAR entre dos Spectrums, que en hardware real
+		//con un cable nunca desaparece
 		if (audiorecord_input_fifo_next_index(audiorecord_input_fifo_write_position)==audiorecord_input_fifo_read_position) {
-			debug_printf (VERBOSE_DEBUG,"External Audio Source FIFO buffer full");
-            //printf ("External Audio Source FIFO buffer full\n");
-            audiodriver_record_free_lock();
-			return 1;
+			audiorecord_input_fifo_read_position=audiorecord_input_fifo_next_index(audiorecord_input_fifo_read_position);
 		}
 
 		audiorecord_input_fifo_buffer[audiorecord_input_fifo_write_position]=dato;
@@ -1324,6 +1326,49 @@ void reset_beeper_silence_detection_counter(void)
 }
 
 
+//Enviar el buffer de sonido actual al driver y conmutar al otro.
+//Se llama cada FRAMES_VECES_BUFFER_AUDIO frames desde envio_audio,
+//pero tambien en cuanto el buffer se llena (ver
+//audio_send_stereo_sample): si el envio por temporizador se retrasa
+//(rafaga de recuperacion tras una pausa del host, comandos ZRCP,
+//etc.) la CPU sigue generando muestras y antes se sobrescribia la
+//ultima posicion, perdiendo un buffer entero de 100 ms de la senal
+//MIC sin dejar rastro. En hardware real el conector MIC no pierde
+//trozos de la forma de onda, asi que el buffer lleno se envia ya.
+void audio_flush_playback_buffer(void)
+{
+        if (audio_buffer==NULL) return;
+
+        contador_frames_veces_buffer_audio=0;
+
+		//Si el buffer no esta lleno, rellenar el resto con el
+		//ultimo nivel (como haria el nodo analogico al quedarse
+		//sin muestras): enviarlo tal cual repetia audio antiguo
+		//del buffer, duplicando trozos de la forma de onda
+		if (audio_buffer_indice<AUDIO_BUFFER_SIZE*2-2 && audio_buffer_indice>=2) {
+			char valor_izquierdo=audio_buffer[audio_buffer_indice-2];
+			char valor_derecho=audio_buffer[audio_buffer_indice-1];
+			while (audio_buffer_indice<AUDIO_BUFFER_SIZE*2-2) {
+				audio_buffer[audio_buffer_indice++]=valor_izquierdo;
+				audio_buffer[audio_buffer_indice++]=valor_derecho;
+			}
+		}
+
+        zeng_online_client_end_audio_frame_stuff();
+
+		audio_buffer_switch.v ^=1;
+		audio_buffer_indice=0;
+		set_active_audio_buffer();
+
+		if (aofile_inserted.v) {
+			aofile_send_frame(audio_buffer_playback);
+		}
+
+		if (silence_detection_counter!=SILENCE_DETECTION_MAX) {
+			audio_send_frame(audio_buffer_playback);
+		}
+}
+
 void envio_audio(void)
 {
 
@@ -1367,66 +1412,26 @@ void envio_audio(void)
 
 	if (contador_frames_veces_buffer_audio>=frames_por_buffer_audio) {
 		contador_frames_veces_buffer_audio=0;
-
-	        //Parche para maquinas que no generan 312 lineas, porque si enviamos menos sonido se escuchara un click al final
-                //Es necesario que el buffer de sonido este completo
-		//En ZX80,81 y spectrum ya se comprueba en el core. Pero en Z88 no, y es necesario hacerlo aqui
-		//para llenar el buffer cuando conviene
-		//si no se ha llenado el buffer de audio, repetir ultimo valor
-
-		//Esto se hacia antes incorrectamente desde core_xxx.c, y solo daba buen resultado con sonido sin pthreads
-		//con pthreads, el comportamiento era un tanto extranyo, sobretodo en z88 y mac, en que el driver es lento,
-		//y no llega a llenar el buffer de audio
-
-		//si se ha llenado el buffer, audio_buffer_indice=AUDIO_BUFFER_SIZE-1
-		//pero si falta un byte para llenar el buffer, audio_buffer_indice=AUDIO_BUFFER_SIZE-1 tambien!
-		//entonces nos faltara 1 byte para llenar,
-		//pero... como aqui se llama cada 5 frames de pantalla, esto o bien esta lleno el buffer,
-		//o al buffer le faltan 5 bytes para llenar minimo.
-
-		//printf ("audio_buffer_indice: %d AUDIO_BUFFER_SIZE: %d\n",audio_buffer_indice,AUDIO_BUFFER_SIZE);
-		if (audio_buffer_indice<AUDIO_BUFFER_SIZE-1 && audio_buffer_indice>0) {
-			//int debug_diferencia=AUDIO_BUFFER_SIZE-1-audio_buffer_indice;
-			//printf ("entrando %d dif: %d\n",temp_borrarrrr++,debug_diferencia);
-			//Aqui audio_buffer_indice siempre deberia entrar >0. pero comprobamos por si acaso
-			char valor_enviar;
-			valor_enviar=audio_buffer[audio_buffer_indice-1];
-
-			//printf ("valor a enviar: %d\n",valor_enviar);
-
-	                while (audio_buffer_indice<AUDIO_BUFFER_SIZE) {
-        	        	audio_buffer[audio_buffer_indice++]=valor_enviar;
-				//printf ("en envio_audio. audio_buffer_indice: %d\n",audio_buffer_indice);
-	                }
-
-			//printf ("saliendo %d dif: %d\n",temp_borrarrrr++,debug_diferencia);
+		//El buffer se envia al llenarse (audio_send_stereo_
+		//sample), no por temporizador: enviarlo por
+		//temporizador rellenando con el ultimo nivel estiraba
+		//un pulso o un hueco 20 ms cada dos buffers, y enviar
+		//el resto antiguo duplicaba audio. Solo se envia un
+		//buffer parcial si la generacion de muestras se ha
+		//detenido (pausa, menu), para no dejarlo retenido
+		static int indice_anterior=-1;
+		static int envios_sin_muestras_nuevas=0;
+		if (audio_buffer_indice>0 && audio_buffer_indice==indice_anterior) {
+			envios_sin_muestras_nuevas++;
+			if (envios_sin_muestras_nuevas>=2) {
+				audio_flush_playback_buffer();
+				envios_sin_muestras_nuevas=0;
+			}
 		}
-
-		//conmutar audio buffer
-        //Antes lanzar tareas ZENG Online, si hay que enviar o recibir un buffer de audio
-        zeng_online_client_end_audio_frame_stuff();
-
-
-		audio_buffer_switch.v ^=1;
-		audio_buffer_indice=0;
-		set_active_audio_buffer();
-
-
-		//aofile
-		if (aofile_inserted.v) {
-			aofile_send_frame(audio_buffer_playback);
+		else {
+			envios_sin_muestras_nuevas=0;
 		}
-
-		//Enviar frame de sonido despues de aofile.
-		//Esto ahora quiza no es muy importante, antes el driver pulse por ejemplo, alteraba el contenido
-		//del buffer pasandolo a unsigned ; ese cambio en pulseaudio ahora se hace en otro buffer diferente
-
-		//Enviar sonido si no hay silencio
-		if (silence_detection_counter!=SILENCE_DETECTION_MAX) {
-			audio_send_frame(audio_buffer_playback);
-		}
-
-
+		indice_anterior=audio_buffer_indice;
         }
 
 	mid_frame_event();
@@ -2575,6 +2580,12 @@ void audio_send_stereo_sample(char valor_sonido_izquierdo,char valor_sonido_dere
 	}
 
 	if (enviar_muestra) {
+		//Buffer lleno y el envio por temporizador aun no ha
+		//llegado: enviarlo ahora en vez de sobrescribir la
+		//ultima muestra y perder el resto de la senal
+		if (audio_buffer_indice>=limite_buffer_audio-2) {
+			audio_flush_playback_buffer();
+		}
 		audio_buffer[audio_buffer_indice]=valor_sonido_izquierdo;
 		audio_buffer[audio_buffer_indice+1]=valor_sonido_derecho;
 
