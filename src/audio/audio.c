@@ -581,16 +581,21 @@ int audiorecord_input_fifo_write(char *origen,int longitud)
 
 char audiorecord_input_fifo_read_one_byte(void)
 {
+    //Ultima muestra leida: si la fifo se vacia (la emulacion ejecuta
+    //a rafagas y consume mas rapido de lo que llega el audio en
+    //tiempo real) hay que mantener el nivel, como haria el nodo
+    //analogico real; devolver 0 fragmentaba los pulsos EAR
+    static char ultimo_valor_leido=0;
+
     audiodriver_record_obtain_lock();
 
         if (audiorecord_input_fifo_return_size()==0) {
-                //debug_printf (VERBOSE_INFO,"audiorecord_input FIFO empty");
-                //printf ("audiorecord_input FIFO empty\n");
                 audiodriver_record_free_lock();
-                return 0;
+                return ultimo_valor_leido;
         }
 
         char valor_leido=audiorecord_input_fifo_buffer[audiorecord_input_fifo_read_position];
+        ultimo_valor_leido=valor_leido;
 
         //*destino++=audiorecord_input_fifo_buffer[audiorecord_input_fifo_read_position];
         audiorecord_input_fifo_read_position=audiorecord_input_fifo_next_index(audiorecord_input_fifo_read_position);

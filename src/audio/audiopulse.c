@@ -393,10 +393,15 @@ void audiopulse_enviar_audio_envio(void)
 			fifo_pulse_read(buf_enviar_pulse,pulse_periodsize);
 			pa_simple_write (audiopulse_s,buf_enviar_pulse,pulse_periodsize,&error);
 
-                        //Siguiente fragmento de audio. Es mejor hacerlo aqui que no esperar
-                        //Esto da sonido correcto. Porque? No estoy seguro del todo...
-			fifo_pulse_read(buf_enviar_pulse,pulse_periodsize);
-			pa_simple_write (audiopulse_s,buf_enviar_pulse,pulse_periodsize,&error);
+                        //Siguiente fragmento solo si hay datos: leer una
+                        //fifo vacia dejaba el buffer anterior y se
+                        //reenviaba, duplicando y estirando la forma de
+                        //onda (fatal para la senal MIC/EAR entre dos
+                        //emuladores, donde cada pulso cuenta)
+			if (fifo_pulse_return_size()>=pulse_periodsize) {
+				fifo_pulse_read(buf_enviar_pulse,pulse_periodsize);
+				pa_simple_write (audiopulse_s,buf_enviar_pulse,pulse_periodsize,&error);
+			}
 
 			//printf ("sonido despues\n");
 			//Cuando se vuelve de multitarea, parece que el primer pa_simple_write bloquea y se queda esperando
@@ -495,7 +500,7 @@ pa_sample_spec audiopulse_record_ss;
 
 int audiopulse_record_must_finish=0;
 
-char buffer_audiopulse_captura_temporal[AUDIO_RECORD_BUFFER_SIZE];
+short buffer_audiopulse_captura_temporal[AUDIO_RECORD_BUFFER_SIZE];
 
 int audiopulse_capture_thread_running=0;
 
@@ -513,7 +518,7 @@ void *audiopulse_capture_thread_function(void *nada)
 
 
         //Esta funcion es bloqueante y se espera a que acabe
-        if (pa_simple_read (audiopulse_record_s,buffer_audiopulse_captura_temporal,AUDIO_RECORD_BUFFER_SIZE,&err) <0) {
+        if (pa_simple_read (audiopulse_record_s,buffer_audiopulse_captura_temporal,AUDIO_RECORD_BUFFER_SIZE*2,&err) <0) {
 
 
             debug_printf(VERBOSE_DEBUG,"Audio pulse: read from audio interface failed. err: %d",err);
@@ -524,16 +529,15 @@ void *audiopulse_capture_thread_function(void *nada)
 
         else {
 
-            //Convertir unsigned en signed
+            //Capturar en S16LE y convertir a signed char: la captura
+            //U8 de Pulse fragmentaba la forma de onda
+            char buffer_convertido[AUDIO_RECORD_BUFFER_SIZE];
             int i;
             for (i=0;i<AUDIO_RECORD_BUFFER_SIZE;i++) {
-                z80_byte valor=(z80_byte) buffer_audiopulse_captura_temporal[i];
-                int valor_signo=valor-128;
-                buffer_audiopulse_captura_temporal[i]=valor_signo;
+                buffer_convertido[i]=buffer_audiopulse_captura_temporal[i]>>8;
             }
 
-
-            audiorecord_input_fifo_write(buffer_audiopulse_captura_temporal,AUDIO_RECORD_BUFFER_SIZE);
+            audiorecord_input_fifo_write(buffer_convertido,AUDIO_RECORD_BUFFER_SIZE);
 
 
 
@@ -579,15 +583,20 @@ void audiopulse_start_record_input(void)
         audiorecord_input_empty_buffer_with_lock();
         debug_printf(VERBOSE_INFO,"Starting recording audio from audio pulse driver");
 
-        audiopulse_record_ss.format = PA_SAMPLE_U8;
+        audiopulse_record_ss.format = PA_SAMPLE_S16LE;
         audiopulse_record_ss.channels = 1;
         audiopulse_record_ss.rate = AUDIO_RECORD_FREQUENCY;
 
+        //Todos los campos a -1 (defecto) salvo fragsize: dejarlos a 0
+        //hacia que Pulse entregara la captura fragmentada/duplicada
         audiopulse_record_attributes.maxlength=-1;
+        audiopulse_record_attributes.tlength=-1;
+        audiopulse_record_attributes.prebuf=-1;
+        audiopulse_record_attributes.minreq=-1;
         //Si dejasemos esto por defecto, enviaria los datos a rafagas de 2s, cosa que funcionaria,
         //pero por ejemplo en la ventana de external audio source, la forma de onda va y viene
         //mejor bajarlo al trozo que queremos realmente leer
-        audiopulse_record_attributes.fragsize=AUDIO_RECORD_BUFFER_SIZE;
+        audiopulse_record_attributes.fragsize=AUDIO_RECORD_BUFFER_SIZE*2;
 
 
         audiopulse_record_s = pa_simple_new(NULL, // Use the default server.
