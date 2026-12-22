@@ -16490,7 +16490,7 @@ void menu_ext_desktop_settings(MENU_ITEM_PARAMETERS)
             menu_add_item_menu_format(array_menu_ext_desktop_settings,MENU_OPCION_NORMAL,menu_ext_desk_settings_custom_width,
                 menu_ext_desktop_cond,"Specify Width");
             menu_add_item_menu_prefijo_format(array_menu_ext_desktop_settings,"    ");
-            //menu_add_item_menu_shortcut(array_menu_ext_desktop_settings,'c');
+
             menu_add_item_menu_es_avanzado(array_menu_ext_desktop_settings);
             menu_add_item_menu_genera_ventana(array_menu_ext_desktop_settings);
             menu_add_item_menu_se_cerrara(array_menu_ext_desktop_settings);
@@ -16507,7 +16507,7 @@ void menu_ext_desktop_settings(MENU_ITEM_PARAMETERS)
             menu_add_item_menu_format(array_menu_ext_desktop_settings,MENU_OPCION_NORMAL,menu_ext_desk_settings_custom_height,
                 menu_ext_desktop_cond,"Specify Height");
             menu_add_item_menu_prefijo_format(array_menu_ext_desktop_settings,"    ");
-            //menu_add_item_menu_shortcut(array_menu_ext_desktop_settings,'u');
+
             menu_add_item_menu_es_avanzado(array_menu_ext_desktop_settings);
             menu_add_item_menu_genera_ventana(array_menu_ext_desktop_settings);
             menu_add_item_menu_se_cerrara(array_menu_ext_desktop_settings);
