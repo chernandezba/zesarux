@@ -589,12 +589,28 @@ char audiorecord_input_fifo_read_one_byte(void)
     //analogico real; devolver 0 fragmentaba los pulsos EAR
     static char ultimo_valor_leido=0;
 
-    audiodriver_record_obtain_lock();
-
-        if (audiorecord_input_fifo_return_size()==0) {
-                audiodriver_record_free_lock();
-                return ultimo_valor_leido;
+    //Si la fifo esta vacia, esperar a que llegue audio real en
+    //vez de inventar nivel: en hardware real el reloj del
+    //Spectrum receptor y la senal EAR del cable avanzan a la
+    //vez; ejecutar a rafagas consumiendo muestras que aun no
+    //han llegado estira/comprime los pulsos de cinta y rompe
+    //la sincronia del piloto LD-BYTES. Esperar sincroniza el
+    //tiempo emulado con el reloj de audio, como el cristal.
+    {
+        int espera;
+        for (espera=0;espera<500;espera++) {
+            audiodriver_record_obtain_lock();
+            if (audiorecord_input_fifo_return_size()!=0) break;
+            audiodriver_record_free_lock();
+            struct timespec pausa={0,100000};
+            nanosleep(&pausa,NULL);
         }
+        if (espera>=500) {
+            audiodriver_record_free_lock();
+            return ultimo_valor_leido;
+        }
+    }
+
 
         char valor_leido=audiorecord_input_fifo_buffer[audiorecord_input_fifo_read_position];
         ultimo_valor_leido=valor_leido;
