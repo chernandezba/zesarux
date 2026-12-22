@@ -16488,13 +16488,15 @@ void menu_ext_desktop_settings(MENU_ITEM_PARAMETERS)
                 menu_ext_desktop_cond,"Increase ~~Width");
             menu_add_item_menu_prefijo_format(array_menu_ext_desktop_settings,"    ");
             menu_add_item_menu_shortcut(array_menu_ext_desktop_settings,'w');
-            menu_add_item_menu_tooltip(array_menu_ext_desktop_settings,"Tells the width of the DAVID Desktop space");
+            menu_add_item_menu_tooltip(array_menu_ext_desktop_settings,"Increase the width of the DAVID Desktop space");
             menu_add_item_menu_ayuda(array_menu_ext_desktop_settings,"Final width is this value in pixels X current horizontal zoom");
             menu_add_item_menu_es_avanzado(array_menu_ext_desktop_settings);
 
             menu_add_item_menu_format(array_menu_ext_desktop_settings,MENU_OPCION_NORMAL,menu_ext_desk_settings_custom_width,
                 menu_ext_desktop_cond,"Specify Width");
             menu_add_item_menu_prefijo_format(array_menu_ext_desktop_settings,"    ");
+            menu_add_item_menu_tooltip(array_menu_ext_desktop_settings,"Sets the width of the DAVID Desktop space");
+            menu_add_item_menu_ayuda(array_menu_ext_desktop_settings,"Final width is this value in pixels X current horizontal zoom");
             menu_add_item_menu_es_avanzado(array_menu_ext_desktop_settings);
             menu_add_item_menu_genera_ventana(array_menu_ext_desktop_settings);
             menu_add_item_menu_se_cerrara(array_menu_ext_desktop_settings);
@@ -16503,13 +16505,15 @@ void menu_ext_desktop_settings(MENU_ITEM_PARAMETERS)
                 menu_ext_desktop_cond,"Increase ~~Height");
             menu_add_item_menu_prefijo_format(array_menu_ext_desktop_settings,"    ");
             menu_add_item_menu_shortcut(array_menu_ext_desktop_settings,'h');
-            menu_add_item_menu_tooltip(array_menu_ext_desktop_settings,"Tells the height of the DAVID Desktop space");
+            menu_add_item_menu_tooltip(array_menu_ext_desktop_settings,"Increase the height of the DAVID Desktop space");
             menu_add_item_menu_ayuda(array_menu_ext_desktop_settings,"Final height is this value in pixels X current vertical zoom");
             menu_add_item_menu_es_avanzado(array_menu_ext_desktop_settings);
 
             menu_add_item_menu_format(array_menu_ext_desktop_settings,MENU_OPCION_NORMAL,menu_ext_desk_settings_custom_height,
                 menu_ext_desktop_cond,"Specify Height");
             menu_add_item_menu_prefijo_format(array_menu_ext_desktop_settings,"    ");
+            menu_add_item_menu_tooltip(array_menu_ext_desktop_settings,"Sets the height of the DAVID Desktop space");
+            menu_add_item_menu_ayuda(array_menu_ext_desktop_settings,"Final height is this value in pixels X current vertical zoom");
             menu_add_item_menu_es_avanzado(array_menu_ext_desktop_settings);
             menu_add_item_menu_genera_ventana(array_menu_ext_desktop_settings);
             menu_add_item_menu_se_cerrara(array_menu_ext_desktop_settings);
