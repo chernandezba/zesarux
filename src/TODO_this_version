@@ -1,19 +1,4 @@
 
--Revisar compatibilidad de timestamps posteriores a 2038:
-*stats.c: generate_stats_uuid convierte tv_sec a int. Usar un tipo de 64 bits
-y el formato de printf correspondiente.
-*timer_get_current_seconds devuelve long, que tiene 32 bits en Windows. Devolver
-time_t o z80_64bit.
-*QL RTC: calcular la epoca QL con 64 bits y convertir finalmente al contador
-emulado de 32 bits sin signo. En plataformas con long de 32 bits puede desbordar
-alrededor de 2029.
-*En Linux de 32 bits, comprobar soporte y activar _TIME_BITS=64 ademas de
-_FILE_OFFSET_BITS=64.
-*Corregir get_file_date_from_stat en macOS para pasar
-&buf_stat->st_mtimespec.tv_sec a localtime.
-
-----
-
 
 ***QL***
 *Incluir alguna demo de QL en extras? Pedido permiso del old tower ql https://github.com/nostromo20/OldTower-QL/issues/1

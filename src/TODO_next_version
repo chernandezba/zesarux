@@ -271,3 +271,21 @@ QL-Qsound AY
 
 -extra apps:
 *iconos para cada extra app?
+
+
+-Revisar compatibilidad de timestamps posteriores a 2038:
+*stats.c, generate_stats_uuid: tv_sec se convierte a int y pierde el valor al
+superar el rango de 32 bits con signo. Cambiar el tipo de secs y el formato de
+sprintf.
+*timer.c y timer.h, timer_get_current_seconds: devuelve long, que tiene 32 bits
+en Windows. Cambiar el tipo de retorno en la definicion y la declaracion.
+*machines/ql_zx8302.c, reloj QL: suma 283.996.800 segundos a un long. En
+plataformas con long de 32 bits puede desbordar alrededor de 2029. Calcular con
+64 bits y reducir al contador emulado de 32 bits sin signo al final.
+*configure, Linux de 32 bits: activa _FILE_OFFSET_BITS=64, pero no solicita un
+time_t de 64 bits. Comprobar soporte y activar _TIME_BITS=64 junto con
+_FILE_OFFSET_BITS=64.
+*utils.c, get_file_date_from_stat en macOS: pasa a localtime un puntero al
+timespec completo mediante un cast. Pasar &buf_stat->st_mtimespec.tv_sec con el
+tipo correcto. Es un uso incorrecto del puntero, no necesariamente un fallo
+especifico de 2038.
