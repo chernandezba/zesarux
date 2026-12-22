@@ -6906,12 +6906,12 @@ static void pin28_actualizar(int senal_externa_mv)
         pin28_mv=objetivo;
     }
     else {
-        //Descarga RC: tau=350 estados T (100 us a 3.5 MHz), Euler
+        //Descarga RC: tau=100 estados T (29 us a 3.5 MHz), Euler
         //implicito. Con tau mayor el flanco de bajada de la senal EAR
         //externa se retrasaba ~200 us, la fase baja de los bits de
         //cinta desaparecia y LD-BYTES leia casi todo unos; la senal
         //externa ataca el nodo por el condensador en ambos sentidos
-        pin28_mv=objetivo+(pin28_mv-objetivo)*350/(350+dt);
+        pin28_mv=objetivo+(pin28_mv-objetivo)*100/(100+dt);
     }
 }
 
