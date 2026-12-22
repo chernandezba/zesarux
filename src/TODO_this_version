@@ -23,10 +23,3 @@ _FILE_OFFSET_BITS=64.
 -No valida máximo alto indicado para ZX desktop: puede generar segfault
 
 
--en checklist Test cargar juegos PCW
-
-
--extra apps:
-ok *icono para extra apps info
-ok *que permita cargar extra apps al inicio
-*iconos para cada extra app?

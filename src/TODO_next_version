@@ -267,3 +267,7 @@ QL-Qsound AY
 *hacer resto de funciones de rom traps de qsound no solo write all: dado que no hay juegos, que yo sepa, que las usen, no puedo validarlo
 *opciones de config file: de momento solo qsound enabled, faltan settings traps etc (necesarios?)
 *Qsound opciones para habilitar en archivos .config
+
+
+-extra apps:
+*iconos para cada extra app?
