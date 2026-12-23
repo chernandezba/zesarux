@@ -20186,6 +20186,8 @@ void menu_video_output_alloc_putpixel_cache(int ancho,int alto)
 //Ultima maquina para ajustar tamaño si conviene
 int menu_video_output_last_machine=-1;
 
+int menu_video_output_last_machine_60hz=0;
+
 int menu_video_output_forzar_redibujado_frames=0;
 
 void menu_video_output_overlay(void)
@@ -20215,9 +20217,9 @@ void menu_video_output_overlay(void)
 
             if (setting_emulated_display_win_autoresize.v) {
 
-                if (menu_video_output_last_machine!=current_machine_type) {
-                    //redimensionar ventana al cambiar
-                    //TODO: que esto se pueda desactivar con un setting
+                if (menu_video_output_last_machine!=current_machine_type || menu_video_output_last_machine_60hz!=machine_60hz.v) {
+                    //redimensionar ventana al cambiar de máquina o al cambiar de 50 Hz/60 Hz
+                    //printf("Resizing window on machine change\n");
                     int ancho_caracter=menu_char_width*menu_gui_zoom;
                     int alto_caracter=menu_char_height*menu_gui_zoom;
                     int ancho_necesario=(ancho+ancho_caracter-1)/ancho_caracter;
@@ -20238,6 +20240,7 @@ void menu_video_output_overlay(void)
         }
 
         menu_video_output_last_machine=current_machine_type;
+        menu_video_output_last_machine_60hz=machine_60hz.v;
 
         //Efectos especiales (FX)
         puntero=screen_rainbow_effects(puntero,ancho,alto);
@@ -20467,11 +20470,6 @@ void menu_video_output(MENU_ITEM_PARAMETERS)
 
     ventana_video_output_activa=1;
 
-    /*
-    if (rainbow_enabled.v==0) {
-        enable_rainbow();
-    }
-    */
 
 
     do {
