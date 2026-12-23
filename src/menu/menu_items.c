@@ -31645,6 +31645,8 @@ void menu_machine_selection_common_items(menu_item *m,int *opcion_seleccionada)
             }
         }
 
+        //printf("menu_custom_rom_changed: %d\n",menu_custom_rom_changed);
+
         if (menu_custom_rom_changed) {
             menu_add_item_menu_en_es_ca(m,MENU_OPCION_NORMAL,menu_custom_machine_reset,NULL,
             " Reset machine"," Reset máquina"," Reset màquina");
@@ -32071,7 +32073,7 @@ void menu_machine_selection(MENU_ITEM_PARAMETERS)
         return;
     }
 
-    menu_custom_rom_changed=0;
+
     do {
         menu_machine_selection_cambio_tipo_lista=0;
 
