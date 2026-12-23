@@ -10,8 +10,7 @@ echo "Porcentaje=$PERCCOMPLETADO %"
 )
 
 -probar rendimiento cpu (benchmark*txt). con ao null vo null y ao null vo x11, sin memptr,sin visualmem, sin cpustats
-
--ejecutar automatic_tests.sh
+ok Mac
 
 -ejecutar tests/manual_tests.sh
 
@@ -25,11 +24,7 @@ echo "Porcentaje=$PERCCOMPLETADO %"
 
 -ejecutar tests/automatic_test_cycle_machines.sh
 
--probar cambio idioma menu y ver diferentes menus
-
 -probar diferentes dsk con script python3 tests/dsk_load_check.py pepe.dsk --min-seconds 3 --timeout 10
-
--probar Search menu
 
 -probar 4 combinaciones de logo:
 ./zesarux --disable-xanniversary-logo
@@ -89,8 +84,6 @@ hacer las acciones de:  mover iconos, pulsar iconos (botón izquierdo y derecho)
 3. con alguna ventana abierta y con menu cerrado
 4. con alguna ventana abierta y con menu abierto
 
--iniciar sin archivo de configuracion (borrarlo temporalmente) y ver como se va comportando - asistente de primer inicio, first aid, abrir zx desktop, etc
-
 -probar desactivando xextensions en configure con --disable-xext
 -probar desactivando algun driver de video en compilacion, como x11, y ver que funcionan los otros
 
@@ -147,7 +140,6 @@ Drivers audio:
 -probar chip sonido AY, en spectrum (ay y fuller) y zx81 (quicksilva(asteroids, defenda zx80)  y bi-pak (aydemo, pink panther...))
 -probar turbosound, 3 chips ay
 -probar specdrum, covox
--probar general sound
 -probar opcion ay speech on/off con chase hq por ejemplo
 -probar abc/acb/bac stereo con demos y tests/stereotest.sh
 -probar view ay piano con extras/media/spectrum/tests/testpiano.tap  y demos turbosound
