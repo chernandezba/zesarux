@@ -6935,7 +6935,14 @@ z80_byte get_last_bit_6_feh(void)
     if (leer_cinta_real) senal_externa_mv=get_realtape_last_value()*1000/127;
 
     pin28_actualizar(senal_externa_mv);
-    if (pin28_mv>700) valor=64;
+    //Histeresis de entrada: el umbral unico convertia el ringing
+    //del remuestreo de audio del host (caidas de 1 muestra hasta
+    //el umbral en mitad de un pulso) en flancos falsos de bit 6;
+    //en hardware real la senal MIC es cuadrada y cruza una vez
+    static int pin28_estado=0;
+    if (pin28_mv>750) pin28_estado=1;
+    else if (pin28_mv<650) pin28_estado=0;
+    if (pin28_estado) valor=64;
 
     last_bit_6_feh=valor;
 
