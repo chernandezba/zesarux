@@ -289,3 +289,7 @@ _FILE_OFFSET_BITS=64.
 timespec completo mediante un cast. Pasar &buf_stat->st_mtimespec.tv_sec con el
 tipo correcto. Es un uso incorrecto del puntero, no necesariamente un fallo
 especifico de 2038.
+
+-Cocoa: convertir cocoa_renderizando y cocoa_creando_textura a operaciones atomicas.
+Revisar la coordinacion entre render y createTexture para evitar que ambos usen
+el contexto OpenGL a la vez.

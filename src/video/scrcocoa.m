@@ -1077,6 +1077,8 @@ int scrcocoa_ultimo_estado_realjoystick_present=0;
 
 @implementation ZesaruxCocoaView
 
+int cocoa_renderizando=0;
+int cocoa_creando_textura=0;
 
 
 -(void)prepareOpenGL
@@ -1091,6 +1093,8 @@ int scrcocoa_ultimo_estado_realjoystick_present=0;
 
 -(void)createTexture
 {
+
+    cocoa_creando_textura=1;
 
 
     NSInteger ancho;
@@ -1123,17 +1127,13 @@ int scrcocoa_ultimo_estado_realjoystick_present=0;
 
     //No copiamos nada lo haremos luego (le pasamos null)
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, ancho, alto, 0, GL_BGRA, GL_UNSIGNED_BYTE, NULL);
+    cocoa_creando_textura=0;
 }
-
-int cocoa_renderizando=0;
-
-
 
 - (void)render {
 
-    //Impedir que se llame cuando se esta dentro. Esto puede pasar si se genera un cpu_panic aqui dentro y el propio cpu_panic vuelve a llamar aqui
-    if (cocoa_renderizando) {
-        //printf("###############################No permitir render anidado\n");
+    // Evitar dibujar durante otra llamada a render o mientras se crea una textura.
+    if (cocoa_renderizando || cocoa_creando_textura) {
         return;
     }
 
