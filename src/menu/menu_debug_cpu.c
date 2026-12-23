@@ -459,54 +459,54 @@ void menu_debug_set_memory_zone_mapped(void)
 int menu_change_memory_zone_list_title(char *titulo)
 {
 
-        menu_item *array_menu_memory_zones;
-        menu_item item_seleccionado;
-        int retorno_menu;
-        int menu_change_memory_zone_list_opcion_seleccionada=0;
-        //do {
-
-                char buffer_texto[MACHINE_MAX_MEMORY_ZONE_NAME_LENGHT+1];
+    menu_item *array_menu_memory_zones;
+    menu_item item_seleccionado;
+    int retorno_menu;
+    int menu_change_memory_zone_list_opcion_seleccionada=0;
 
 
-
-                menu_add_item_menu_inicial_format(&array_menu_memory_zones,MENU_OPCION_NORMAL,NULL,NULL,"Mapped memory");
-                menu_add_item_menu_valor_opcion(array_menu_memory_zones,-1);
-
-                int zone=-1;
-                int i=1;
-                do {
-
-                    zone++;
-                    zone=machine_get_next_available_memory_zone(zone);
-                    if (zone>=0) {
-                        machine_get_memory_zone_name(zone,buffer_texto);
-                        menu_add_item_menu_format(array_menu_memory_zones,MENU_OPCION_NORMAL,NULL,NULL,buffer_texto);
-                        menu_add_item_menu_valor_opcion(array_menu_memory_zones,zone);
-
-                        if (menu_debug_memory_zone==zone) menu_change_memory_zone_list_opcion_seleccionada=i;
-
-                    }
-                    i++;
-                } while (zone>=0);
+    char buffer_texto[MACHINE_MAX_MEMORY_ZONE_NAME_LENGHT+1];
 
 
-                menu_add_item_menu_separator(array_menu_memory_zones);
 
-                menu_add_ESC_item(array_menu_memory_zones);
+    menu_add_item_menu_inicial_format(&array_menu_memory_zones,MENU_OPCION_NORMAL,NULL,NULL,"Mapped memory");
+    menu_add_item_menu_valor_opcion(array_menu_memory_zones,-1);
 
-                retorno_menu=menu_dibuja_menu_dialogo_no_title_lang(&menu_change_memory_zone_list_opcion_seleccionada,&item_seleccionado,array_menu_memory_zones,titulo );
+    int zone=-1;
+    int i=1;
+    do {
+
+        zone++;
+        zone=machine_get_next_available_memory_zone(zone);
+        if (zone>=0) {
+            machine_get_memory_zone_name(zone,buffer_texto);
+            menu_add_item_menu_format(array_menu_memory_zones,MENU_OPCION_NORMAL,NULL,NULL,buffer_texto);
+            menu_add_item_menu_valor_opcion(array_menu_memory_zones,zone);
+
+            if (menu_debug_memory_zone==zone) menu_change_memory_zone_list_opcion_seleccionada=i;
+
+        }
+        i++;
+    } while (zone>=0);
 
 
-                //no queremos que al pulsar ESC aqui se cierren todos los menus anteriores
-                salir_todos_menus=0;
+    menu_add_item_menu_separator(array_menu_memory_zones);
+
+    menu_add_ESC_item(array_menu_memory_zones);
+
+    retorno_menu=menu_dibuja_menu_dialogo_no_title_lang(&menu_change_memory_zone_list_opcion_seleccionada,&item_seleccionado,array_menu_memory_zones,titulo );
 
 
-                if ((item_seleccionado.tipo_opcion&MENU_OPCION_ESC)==0 && retorno_menu>=0) {
-                        //Cambiamos la zona
-                        int valor_opcion=item_seleccionado.valor_opcion;
-                        return valor_opcion;
+    //no queremos que al pulsar ESC aqui se cierren todos los menus anteriores
+    salir_todos_menus=0;
 
-                }
+
+    if ((item_seleccionado.tipo_opcion&MENU_OPCION_ESC)==0 && retorno_menu>=0) {
+            //Cambiamos la zona
+            int valor_opcion=item_seleccionado.valor_opcion;
+            return valor_opcion;
+
+    }
 
     return -2;
 
