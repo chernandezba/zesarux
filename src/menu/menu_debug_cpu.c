@@ -459,6 +459,8 @@ void menu_debug_set_memory_zone_mapped(void)
 int menu_change_memory_zone_list_title(char *titulo)
 {
 
+    int antes_salir_todos_menus=salir_todos_menus;
+
     menu_item *array_menu_memory_zones;
     menu_item item_seleccionado;
     int retorno_menu;
@@ -498,13 +500,14 @@ int menu_change_memory_zone_list_title(char *titulo)
 
 
     //no queremos que al pulsar ESC aqui se cierren todos los menus anteriores
-    salir_todos_menus=0;
+    //restaurar estado anterior
+    salir_todos_menus=antes_salir_todos_menus;
 
 
     if ((item_seleccionado.tipo_opcion&MENU_OPCION_ESC)==0 && retorno_menu>=0) {
-            //Cambiamos la zona
-            int valor_opcion=item_seleccionado.valor_opcion;
-            return valor_opcion;
+        //Cambiamos la zona
+        int valor_opcion=item_seleccionado.valor_opcion;
+        return valor_opcion;
 
     }
 
