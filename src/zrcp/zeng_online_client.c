@@ -713,7 +713,7 @@ int zoc_common_open(void)
 
 //Funcion comun para enviar un comando con una conexion abierta. Retorna 0 si error
 //Guarda resultado en buffer
-int zoc_common_send_command_buffer(int indice_socket,char *buffer_enviar,char *command_name_for_info,char *buffer,int max_buffer)
+int zoc_common_send_command_buffer_si_mostrar_error(int indice_socket,char *buffer_enviar,char *command_name_for_info,char *buffer,int max_buffer,int mostrar_error)
 {
 
     //#define ZENG_BUFFER_INITIAL_CONNECT 199
@@ -727,7 +727,7 @@ int zoc_common_send_command_buffer(int indice_socket,char *buffer_enviar,char *c
 
     if (escritos<0) {
         //Solo mostrar ese mensaje cuando aun no se ha declarado desconectado
-        if (zoc_last_snapshot_received_counter) DBG_PRINT_ZENG_ONLINE_CLIENT VERBOSE_ERR,"ZENG Online Client: ERROR. Can't send zeng-online %s: %s",command_name_for_info,z_sock_get_error(escritos));
+        if (zoc_last_snapshot_received_counter && mostrar_error) DBG_PRINT_ZENG_ONLINE_CLIENT VERBOSE_ERR,"ZENG Online Client: ERROR. Can't send zeng-online %s: %s",command_name_for_info,z_sock_get_error(escritos));
         return 0;
     }
 
@@ -739,7 +739,7 @@ int zoc_common_send_command_buffer(int indice_socket,char *buffer_enviar,char *c
     }
 
     if (leidos<0) {
-        DBG_PRINT_ZENG_ONLINE_CLIENT VERBOSE_ERR,"ZENG Online Client: ERROR. Can't receive zeng-online %s: %s",command_name_for_info,z_sock_get_error(leidos));
+        if (mostrar_error) DBG_PRINT_ZENG_ONLINE_CLIENT VERBOSE_ERR,"ZENG Online Client: ERROR. Can't receive zeng-online %s: %s",command_name_for_info,z_sock_get_error(leidos));
         return 0;
     }
 
@@ -751,14 +751,14 @@ int zoc_common_send_command_buffer(int indice_socket,char *buffer_enviar,char *c
         //DBG_PRINT_ZENG_ONLINE_CLIENT VERBOSE_DEBUG,"ZENG Online Client: Received text: %s",buffer);
     }
     else {
-        DBG_PRINT_ZENG_ONLINE_CLIENT VERBOSE_ERR,"ZENG Online Client: Error receiving ZEsarUX zeng-online %s",command_name_for_info);
+        if (mostrar_error) DBG_PRINT_ZENG_ONLINE_CLIENT VERBOSE_ERR,"ZENG Online Client: Error receiving ZEsarUX zeng-online %s",command_name_for_info);
         return 0;
     }
 
     //printf("Retorno %s: [%s]\n",command_name_for_info,buffer);
     //Si hay ERROR
     if (strstr(buffer,"ERROR")!=NULL) {
-        DBG_PRINT_ZENG_ONLINE_CLIENT VERBOSE_ERR,"ZENG Online Client: Error %s room: %s",command_name_for_info,buffer);
+        if (mostrar_error) DBG_PRINT_ZENG_ONLINE_CLIENT VERBOSE_ERR,"ZENG Online Client: Error %s room: %s",command_name_for_info,buffer);
         return 0;
     }
 
@@ -766,6 +766,11 @@ int zoc_common_send_command_buffer(int indice_socket,char *buffer_enviar,char *c
 
     return 1;
 
+}
+
+int zoc_common_send_command_buffer(int indice_socket,char *buffer_enviar,char *command_name_for_info,char *buffer,int max_buffer)
+{
+    return zoc_common_send_command_buffer_si_mostrar_error(indice_socket,buffer_enviar,command_name_for_info,buffer,max_buffer,1);
 }
 
 //Funcion comun para enviar un comando con una conexion abierta. Retorna 0 si error
