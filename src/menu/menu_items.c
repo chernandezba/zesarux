@@ -15535,14 +15535,14 @@ char *menu_stereo_positions[]={
 
 void menu_ay_mixer(MENU_ITEM_PARAMETERS)
 {
-menu_item *array_menu_ay_mixer;
+    menu_item *array_menu_ay_mixer;
     menu_item item_seleccionado;
     int retorno_menu;
 
     char buffer_filtro[33];
 
 
-        do {
+    do {
 
 
         menu_add_item_menu_inicial_format(&array_menu_ay_mixer,MENU_OPCION_NORMAL,menu_audio_envelopes,menu_cond_ay_chip,"[%c] AY ~~Envelopes", (ay_envelopes_enabled.v==1 ? 'X' : ' '));
@@ -15570,83 +15570,81 @@ menu_item *array_menu_ay_mixer;
         //if (MACHINE_IS_SPECTRUM || MACHINE_IS_MSX || MACHINE_IS_SVI || MACHINE_IS_CPC || MACHINE_IS_QL) {
 
 
-            char ay3_stereo_string[16];
-            if (ay3_stereo_mode==1) strcpy(ay3_stereo_string,"ACB");
-            else if (ay3_stereo_mode==2) strcpy(ay3_stereo_string,"ABC");
-            else if (ay3_stereo_mode==3) strcpy(ay3_stereo_string,"BAC");
-            else if (ay3_stereo_mode==4) strcpy(ay3_stereo_string,"CBA");
-            else if (ay3_stereo_mode==5) strcpy(ay3_stereo_string,"Custom");
-            else strcpy(ay3_stereo_string,"Mono");
-            /*
-            CBA Es para Amstrad CPC:
-            Mono and Stereo Output
-            When using the CPC's external stereo jack,
-            channel A is output to the right, channel C is output left,
-            and channel B is output to both left and right,
-            in that case channel B is output through a bigger resistor to prevent that this channel appears loader than the others.
+        char ay3_stereo_string[16];
+        if (ay3_stereo_mode==1) strcpy(ay3_stereo_string,"ACB");
+        else if (ay3_stereo_mode==2) strcpy(ay3_stereo_string,"ABC");
+        else if (ay3_stereo_mode==3) strcpy(ay3_stereo_string,"BAC");
+        else if (ay3_stereo_mode==4) strcpy(ay3_stereo_string,"CBA");
+        else if (ay3_stereo_mode==5) strcpy(ay3_stereo_string,"Custom");
+        else strcpy(ay3_stereo_string,"Mono");
+        /*
+        CBA Es para Amstrad CPC:
+        Mono and Stereo Output
+        When using the CPC's external stereo jack,
+        channel A is output to the right, channel C is output left,
+        and channel B is output to both left and right,
+        in that case channel B is output through a bigger resistor to prevent that this channel appears loader than the others.
 
-            Otherwise (when using the built-in speaker), all three channels are mixed at the same intensity.
-            This signal appears to be also sent to the Tape output line also, so a connected Data Recorder could be used to record CPC music also.
+        Otherwise (when using the built-in speaker), all three channels are mixed at the same intensity.
+        This signal appears to be also sent to the Tape output line also, so a connected Data Recorder could be used to record CPC music also.
 
-            */
+        */
 
-            menu_add_item_menu_format(array_menu_ay_mixer,MENU_OPCION_NORMAL,menu_audio_ay_stereo,menu_cond_ay_chip,"    AY S~~tereo: %s",
-                ay3_stereo_string);
-            menu_add_item_menu_shortcut(array_menu_ay_mixer,'t');
+        menu_add_item_menu_format(array_menu_ay_mixer,MENU_OPCION_NORMAL,menu_audio_ay_stereo,menu_cond_ay_chip,"    AY S~~tereo: %s",
+            ay3_stereo_string);
+        menu_add_item_menu_shortcut(array_menu_ay_mixer,'t');
 
-            if (ay3_stereo_mode==5) {
+        if (ay3_stereo_mode==5) {
 
-                menu_add_item_menu_format(array_menu_ay_mixer,MENU_OPCION_NORMAL,menu_audio_ay_stereo_custom_A,menu_cond_ay_chip,
-                    "    Ch. A: %s",menu_stereo_positions[ay3_custom_stereo_A]);
+            menu_add_item_menu_format(array_menu_ay_mixer,MENU_OPCION_NORMAL,menu_audio_ay_stereo_custom_A,menu_cond_ay_chip,
+                "    Ch. A: %s",menu_stereo_positions[ay3_custom_stereo_A]);
 
-                menu_add_item_menu_format(array_menu_ay_mixer,MENU_OPCION_NORMAL,menu_audio_ay_stereo_custom_B,menu_cond_ay_chip,
-                    "    Ch. B: %s",menu_stereo_positions[ay3_custom_stereo_B]);
+            menu_add_item_menu_format(array_menu_ay_mixer,MENU_OPCION_NORMAL,menu_audio_ay_stereo_custom_B,menu_cond_ay_chip,
+                "    Ch. B: %s",menu_stereo_positions[ay3_custom_stereo_B]);
 
-                menu_add_item_menu_format(array_menu_ay_mixer,MENU_OPCION_NORMAL,menu_audio_ay_stereo_custom_C,menu_cond_ay_chip,
-                    "    Ch. C: %s",menu_stereo_positions[ay3_custom_stereo_C]);
+            menu_add_item_menu_format(array_menu_ay_mixer,MENU_OPCION_NORMAL,menu_audio_ay_stereo_custom_C,menu_cond_ay_chip,
+                "    Ch. C: %s",menu_stereo_positions[ay3_custom_stereo_C]);
 
 
-            }
+        }
 
         //}
 
 
 
-            int chip;
+        int chip;
 
-            for (chip=0;chip<audio_get_total_chips();chip++) {
-                int canal;
-                menu_add_item_menu_format(array_menu_ay_mixer,MENU_OPCION_SEPARADOR,NULL,NULL,"---Chip %d---",chip+1);
+        for (chip=0;chip<audio_get_total_chips();chip++) {
+            int canal;
+            menu_add_item_menu_format(array_menu_ay_mixer,MENU_OPCION_SEPARADOR,NULL,NULL,"---Chip %d---",chip+1);
 
-                for (canal=0;canal<3;canal++) {
-                    menu_ay_mixer_retorna_filtro(chip,canal,buffer_filtro);
-                    menu_add_item_menu_format(array_menu_ay_mixer,MENU_OPCION_NORMAL,menu_ay_mixer_cambia_filtro,NULL,"[%s] Channel %c",buffer_filtro,'A'+canal);
+            for (canal=0;canal<3;canal++) {
+                menu_ay_mixer_retorna_filtro(chip,canal,buffer_filtro);
+                menu_add_item_menu_format(array_menu_ay_mixer,MENU_OPCION_NORMAL,menu_ay_mixer_cambia_filtro,NULL,"[%s] Channel %c",buffer_filtro,'A'+canal);
 
-                    menu_add_item_menu_valor_opcion(array_menu_ay_mixer,chip*3+canal);
+                menu_add_item_menu_valor_opcion(array_menu_ay_mixer,chip*3+canal);
 
-                }
             }
+        }
 
 
 
 
-                menu_add_item_menu_separator(array_menu_ay_mixer);
+        menu_add_item_menu_separator(array_menu_ay_mixer);
 
-
-                //menu_add_item_menu(array_menu_ay_mixer,"ESC Back",MENU_OPCION_NORMAL|MENU_OPCION_ESC,NULL,NULL);
         menu_add_ESC_item(array_menu_ay_mixer);
 
-                retorno_menu=menu_dibuja_menu_no_title_lang(&ay_mixer_opcion_seleccionada,&item_seleccionado,array_menu_ay_mixer,"AY mixer" );
+        retorno_menu=menu_dibuja_menu_no_title_lang(&ay_mixer_opcion_seleccionada,&item_seleccionado,array_menu_ay_mixer,"AY mixer" );
 
 
 
         if ((item_seleccionado.tipo_opcion&MENU_OPCION_ESC)==0 && retorno_menu>=0) {
-                    //llamamos por valor de funcion
-                    if (item_seleccionado.menu_funcion!=NULL) {
-                            //printf ("actuamos por funcion\n");
-                            item_seleccionado.menu_funcion(item_seleccionado.valor_opcion);
+            //llamamos por valor de funcion
+            if (item_seleccionado.menu_funcion!=NULL) {
+                    //printf ("actuamos por funcion\n");
+                    item_seleccionado.menu_funcion(item_seleccionado.valor_opcion);
 
-                    }
+            }
         }
 
     } while ( (item_seleccionado.tipo_opcion&MENU_OPCION_ESC)==0 && retorno_menu!=MENU_RETORNO_ESC && !salir_todos_menus);
