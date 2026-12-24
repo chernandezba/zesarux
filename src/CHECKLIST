@@ -151,7 +151,7 @@ Drivers audio:
 -probar turbosound, 3 chips ay
 -probar specdrum, covox
 -probar general sound
--probar opcion ay speech on/off con chase hq por ejemplo
+-probar opcion ay sampled sounds on/off con chase hq por ejemplo
 -probar abc/acb/bac stereo con demos y tests/stereotest.sh
 -probar view ay piano con extras/media/spectrum/tests/testpiano.tap  y demos turbosound
 -probar menu ay piano, beeper piano. nota: beeper piano con notas largas, como la musica del Zorro
