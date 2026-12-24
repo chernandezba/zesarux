@@ -6873,9 +6873,10 @@ z80_byte last_bit_6_feh=0;
 //bits 3 y 4 del ultimo OUT al puerto FEh (valores medidos en hardware
 //real, issue 2 e issue 3) mas la senal externa del conector EAR acoplada
 //por condensador. El bit 6 leido es 1 si el nodo supera unos 700 mV.
-//La descarga del nodo es lenta (constante RC de unos 360 us, retardo de
-//50 a 800 us al caer de 1 a 0 segun el tiempo en alto); la carga es
-//practicamente inmediata. No hay duplex completo: con el bit 4 a 1 el
+//La descarga del nodo sigue una RC corta (tau=100 estados T, unos
+//29 us): la senal externa EAR mueve el nodo en ambos sentidos y con
+//una tau larga los flancos de bajada de cinta se deformaban; la carga
+//es practicamente inmediata. No hay duplex completo: con el bit 4 a 1 el
 //nodo queda polarizado alto y la senal EAR no puede bajarlo del umbral.
 static z80_byte feh_out_bits=0;
 static int pin28_mv=340;
