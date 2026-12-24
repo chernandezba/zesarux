@@ -838,7 +838,7 @@ void zesarux_cmdline_help_expert(void)
         "--------------\n"
         "\n"
 
-        "--disableayspeech                Disable AY Speech sounds\n"
+        "--disableayspeech                Disable AY Sampled sounds\n"
         "--disableenvelopes               Disable AY Envelopes\n"
         "--disablebeeper                  Disable Beeper\n"
         "--disablerealbeeper              Disable real Beeper sound\n"

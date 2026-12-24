@@ -15550,7 +15550,10 @@ menu_item *array_menu_ay_mixer;
         menu_add_item_menu_tooltip(array_menu_ay_mixer,"Enable or disable volume envelopes for the AY Chip");
         menu_add_item_menu_ayuda(array_menu_ay_mixer,"Enable or disable volume envelopes for the AY Chip");
 
-        menu_add_item_menu_format(array_menu_ay_mixer,MENU_OPCION_NORMAL,menu_audio_speech,menu_cond_ay_chip,"[%c] AY ~~Sampled Sounds", (ay_speech_enabled.v==1 ? 'X' : ' '));
+
+        menu_add_item_menu_en_es_ca(array_menu_ay_mixer,MENU_OPCION_NORMAL,menu_audio_speech,menu_cond_ay_chip,
+            "AY ~~Sampled Sounds", "AY Sonidos ~~Sampleados", "AY Sons ~~Samplejats");
+        menu_add_item_menu_prefijo_format(array_menu_ay_mixer,"[%c] ", (ay_speech_enabled.v ? 'X' : ' '));
         menu_add_item_menu_shortcut(array_menu_ay_mixer,'s');
         menu_add_item_menu_tooltip(array_menu_ay_mixer,"Allow AY channels with tone and noise disabled to produce sound through volume changes");
         menu_add_item_menu_ayuda(array_menu_ay_mixer,"Allow AY channels with tone and noise disabled to produce sound through volume changes "
