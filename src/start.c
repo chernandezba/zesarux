@@ -259,6 +259,9 @@ pthread_t thread_main_loop;
 
 z80_bit test_config_and_exit={0};
 
+//Parche del laboratorio zx-networking: --enable-external-audio
+int enable_external_audio_at_start=0;
+
 z80_bit load_additional_config={0};
 
 char *scrfile;
@@ -847,6 +850,7 @@ void zesarux_cmdline_help_expert(void)
 
 
     printf("\n"
+        "--enable-external-audio          Enable External Audio Source input at start\n"
         "--ay-autoenable                  Enable AY Chip automatically when it is needed\n"
         "--totalaychips  n                Number of ay chips. Default 1\n"
         "--ay-stereo-mode n               Mode of AY stereo emulated: 0=Mono, 1=ACB, 2=ABC, 3=BAC, 4=Custom. Default Mono\n"
@@ -6754,6 +6758,10 @@ int parse_cmdline_options(int desde_commandline)
 
             }
 
+            else if (!strcmp(argv[puntero_parametro],"--enable-external-audio")) {
+                enable_external_audio_at_start=1;
+            }
+
             else if (!strcmp(argv[puntero_parametro],"--enableturbosound")) {
 
                 int valor;
@@ -9219,7 +9227,15 @@ Also, you should keep the following copyright message, beginning with "Begin Cop
 
     main_init_audio();
 
-
+    //Parche del laboratorio zx-networking: activar la entrada de audio externa sin pasar por el menu
+    if (enable_external_audio_at_start) {
+        if (audio_can_record_input!=NULL && audio_can_record_input()) {
+            audiodriver_start_record_input();
+        }
+        else {
+            debug_printf(VERBOSE_ERR,"External Audio Source not available with this audio driver");
+        }
+    }
 
     init_chip_ay();
     init_chip_sn();
