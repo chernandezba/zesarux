@@ -34875,6 +34875,15 @@ void menu_audio(MENU_ITEM_PARAMETERS)
         menu_add_item_menu_se_cerrara(array_menu_audio);
         menu_add_item_menu_genera_ventana(array_menu_audio);
 
+        menu_add_item_menu_format(array_menu_audio,MENU_OPCION_NORMAL,menu_audio_new_ayplayer,NULL,"AY ~~Player");
+        menu_add_item_menu_tooltip(array_menu_audio,"Opens the .ay file player menu");
+        menu_add_item_menu_ayuda(array_menu_audio,"Opens the .ay file player menu");
+        menu_add_item_menu_shortcut(array_menu_audio,'p');
+        menu_add_item_menu_se_cerrara(array_menu_audio);
+        menu_add_item_menu_genera_ventana(array_menu_audio);
+
+        menu_add_item_menu_separator(array_menu_audio);
+
         if (MACHINE_IS_SPECTRUM && gs_enabled.v) {
             menu_add_item_menu_en_es_ca(array_menu_audio,MENU_OPCION_NORMAL,menu_audio_general_sound,NULL,
                 "General Sound Info","General Sound Info","General Sound Info");
@@ -34910,17 +34919,6 @@ void menu_audio(MENU_ITEM_PARAMETERS)
         menu_add_item_menu_shortcut(array_menu_audio,'w');
         menu_add_item_menu_se_cerrara(array_menu_audio);
         menu_add_item_menu_genera_ventana(array_menu_audio);
-
-
-        menu_add_item_menu_format(array_menu_audio,MENU_OPCION_NORMAL,menu_audio_new_ayplayer,NULL,"AY ~~Player");
-        menu_add_item_menu_tooltip(array_menu_audio,"Opens the .ay file player menu");
-        menu_add_item_menu_ayuda(array_menu_audio,"Opens the .ay file player menu");
-        menu_add_item_menu_shortcut(array_menu_audio,'p');
-        menu_add_item_menu_se_cerrara(array_menu_audio);
-        menu_add_item_menu_genera_ventana(array_menu_audio);
-
-
-
 
 
 
