@@ -86,6 +86,7 @@ Mejorado DAVID Desktop (anteriormente llamado ZX Desktop):
 - Permitir cambiar el bitmap de un icono
 - Permitir duplicar un icono
 - Permitir cerrar una ventana abierta pulsando botón derecho en su icono del DAVID Desktop
+- Permitir renderizar pantalla emulada en el DAVID Desktop
 - Comprobar si un item está en una posición inválida al recuperarlo de la Papelera
 
 Mejorado integración de TR-DOS en Pentagon

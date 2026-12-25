@@ -1913,6 +1913,11 @@ extern void lastfilesuser_scrolldown(int posicion_up,int posicion_down);
 
 //extern z80_bit menu_filesel_show_utils;
 
+extern z80_bit zxdesktop_render_emulated_display;
+
+extern void zxvision_timer_render_emulated_display_on_zxdesktop(void);
+
+extern char emulated_display_last_preview_scr_filename[];
 
 extern void menu_draw_last_fps(void);
 extern void menu_draw_cpu_use_last(void);

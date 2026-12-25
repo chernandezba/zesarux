@@ -293,3 +293,8 @@ especifico de 2038.
 -Cocoa: convertir cocoa_renderizando y cocoa_creando_textura a operaciones atomicas.
 Revisar la coordinacion entre render y createTexture para evitar que ambos usen
 el contexto OpenGL a la vez.
+
+
+-Modo de renderizar pantalla emulada en el fondo del DAVID Desktop, seleccionable los FPS, de manera similar a como se
+renderiza un SCR de fondo o al hacer preview de un archivo en el fileselector
+Quiza primero para ZX Spectrum (leyendo SCR de memoria pantalla) y mas adelante que obtenga de rainbow buffer de cualquier máquina

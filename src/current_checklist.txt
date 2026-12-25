@@ -133,11 +133,6 @@ Drivers audio:
 -probar simular pantalla zx81 en spectrum
 -probar desactivar colores pantalla spectrum
 -probar modos hi-res zx81: hrg, chr$128, udg, wrx, otros hi-res. probar xtricator, pacman 
--probar autodetect WRX mode on ZX80/81
--probar chip sonido AY, en spectrum (ay y fuller) y zx81 (quicksilva(asteroids, defenda zx80)  y bi-pak (aydemo, pink panther...))
--probar view ay piano con extras/media/spectrum/tests/testpiano.tap  y demos turbosound
--probar menu ay piano, beeper piano. nota: beeper piano con notas largas, como la musica del Zorro
--probar menu aysheet
 -probar midi output to real device. En Mac se puede usar fluidsynth (brew install fluidsynth) y copiar un soundfont (de aqui por ejemplo http://www.schristiancollins.com/generaluser.php). Se inicia en consola, luego "load /Users/cesarhernandez/Downloads/GeneralUser-GS/GeneralUser-GS.sf2"
 -probar export to .mid
 -probar playmid de zxuno y lo enruta a midi a traves de registros 14 y 15
@@ -159,10 +154,6 @@ Drivers audio:
 *probar carga realtape : spectrum: smp,wav,rwa,tap,tzx (tzx normal y turbo). zx80: smp,wav,rwa,o. zx81: smp,wav,rwa,p
 
 -probar carga desde cinta real
-
--probar watermark
-
--probar filtros FX de video
 
 -probar linea comandos: --tape, --realtape, --snap, --slotcard, --outtape
 -probar fallback de cinta standard a real tape, juegos: dracula tzx, Death Wish 3 (Erbe - Serie Leyenda).tzx  (DeathWish3(IBSA).tzx.zip), mortadelo y filemon II, Rambo. Parece que silent service si se mete como standard tape no detecta como cargador

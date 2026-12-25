@@ -16823,6 +16823,15 @@ void menu_ext_desktop_settings(MENU_ITEM_PARAMETERS)
                 menu_add_item_menu_prefijo_format(array_menu_ext_desktop_settings,"    ");
             }
 
+            menu_add_item_menu_en_es_ca(array_menu_ext_desktop_settings,MENU_OPCION_NORMAL,NULL,NULL,
+                "Render emulated display","Renderizar pantalla emulada","Renderitzar pantalla emulada");
+            menu_add_item_menu_prefijo_format(array_menu_ext_desktop_settings,"[%c] ",(zxdesktop_render_emulated_display.v ? 'X' : ' ' ));
+            menu_add_item_menu_opcion_conmuta(array_menu_ext_desktop_settings,&zxdesktop_render_emulated_display);
+            menu_add_item_menu_es_avanzado(array_menu_ext_desktop_settings);
+
+
+            if (zxdesktop_render_emulated_display.v==0) {
+
 
             char string_back_scr_shown[20];
             menu_tape_settings_trunc_name(zxdesktop_draw_scrfile_name,string_back_scr_shown,20);
@@ -16871,6 +16880,8 @@ void menu_ext_desktop_settings(MENU_ITEM_PARAMETERS)
 
                 }
 
+
+            }
 
             }
 

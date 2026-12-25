@@ -86,6 +86,7 @@ Improved DAVID Desktop (formerly called ZX Desktop):
 - Allow to change bitmap of an icon
 - Allow to duplicate an icon
 - Allow to close a open window by right-click on its DAVID Desktop icon
+- Allow to render emulated display on DAVID Desktop
 - Check if item is on an invalid position when recovering it from Trash
 
 Improved TR-DOS integration on Pentagon
