@@ -5341,6 +5341,7 @@ int util_write_configfile(void)
 
     if (menu_ext_desktop_degraded_inverted.v)	    ADD_STRING_CONFIG,"--zxdesktop-fill-degraded-inverted");
 
+    if (zxdesktop_render_emulated_display.v)        ADD_STRING_CONFIG,"--daviddesktop-render-emulated-display");
 
     if (screen_ext_desktop_place_menu)              ADD_STRING_CONFIG,"--zxdesktop-new-items");
 

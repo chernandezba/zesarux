@@ -1926,6 +1926,7 @@ printf("\n"
         "--zxdesktop-fill-primary-color n               DAVID Desktop primary fill color (0-15)\n"
         "--zxdesktop-fill-secondary-color n             DAVID Desktop secondary fill color (0-15)\n"
         "--zxdesktop-fill-degraded-inverted             DAVID Desktop inverted colours on degraded fill type\n"
+        "--daviddesktop-render-emulated-display         Render emulated display on DAVID Desktop background, only available for ZX Spectrum\n"
         "--zxdesktop-new-items                          Try to place new menu items on the DAVID Desktop space\n"
         "--zxdesktop-disable-upper-buttons              Disable DAVID Desktop direct access upper buttons\n"
         "--zxdesktop-disable-lower-buttons              Disable DAVID Desktop direct access lower buttons\n"
@@ -3688,6 +3689,10 @@ int parse_cmdline_options(int desde_commandline)
 
             else if (!strcmp(argv[puntero_parametro],"--zxdesktop-fill-degraded-inverted")) {
                 menu_ext_desktop_degraded_inverted.v=1;
+            }
+
+            else if (!strcmp(argv[puntero_parametro],"--daviddesktop-render-emulated-display")) {
+                zxdesktop_render_emulated_display.v=1;
             }
 
             else if (!strcmp(argv[puntero_parametro],"--zxdesktop-new-items")) {

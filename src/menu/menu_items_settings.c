@@ -16826,6 +16826,8 @@ void menu_ext_desktop_settings(MENU_ITEM_PARAMETERS)
             menu_add_item_menu_en_es_ca(array_menu_ext_desktop_settings,MENU_OPCION_NORMAL,NULL,NULL,
                 "Render emulated display","Renderizar pantalla emulada","Renderitzar pantalla emulada");
             menu_add_item_menu_prefijo_format(array_menu_ext_desktop_settings,"[%c] ",(zxdesktop_render_emulated_display.v ? 'X' : ' ' ));
+            menu_add_item_menu_tooltip(array_menu_ext_desktop_settings,"Render emulated display on DAVID Desktop background, only available for ZX Spectrum. Uses lots of CPU!");
+            menu_add_item_menu_ayuda(array_menu_ext_desktop_settings,"Render emulated display on DAVID Desktop background, only available for ZX Spectrum. Uses lots of CPU!");
             menu_add_item_menu_opcion_conmuta(array_menu_ext_desktop_settings,&zxdesktop_render_emulated_display);
             menu_add_item_menu_es_avanzado(array_menu_ext_desktop_settings);
 
