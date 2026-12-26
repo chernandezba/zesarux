@@ -6908,6 +6908,16 @@ void zxvision_timer_render_emulated_display_on_zxdesktop(void)
     if (zxdesktop_render_emulated_display.v && MACHINE_IS_SPECTRUM) {
         //printf("load preview on background\n");
 
+
+        //Ver si ventana filesel activa y si está, que no se muestre preview de render emulated display
+        if (menu_filesel_show_previews_on_zxdesktop.v) {
+            if (zxvision_find_window_in_background("filesel")) {
+                //printf("no hacer preview de render emulated display\n");
+                emulated_display_last_preview_scr_filename[0]=0;
+                return;
+            }
+        }
+
         char archivo_info_pantalla[PATH_MAX];
         sprintf(archivo_info_pantalla,"%s/preview_emulated.scr",get_tmpdir_base());
 
