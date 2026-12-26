@@ -298,3 +298,7 @@ el contexto OpenGL a la vez.
 -Modo de renderizar pantalla emulada en el fondo del DAVID Desktop, seleccionable los FPS, de manera similar a como se
 renderiza un SCR de fondo o al hacer preview de un archivo en el fileselector
 Quiza primero para ZX Spectrum (leyendo SCR de memoria pantalla) y mas adelante que obtenga de rainbow buffer de cualquier máquina
+
+
+-z80flags.tap. con memptr y --enable-undoc-scfccf son 6 de 152: fallan bit n,a ; bit n,[r,(hl)], ldi, ldd, ldir, lddr
+Revisar si los cambios para corregir son coherentes o no
