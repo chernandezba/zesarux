@@ -214,7 +214,7 @@ Modo 2 con timex+ulaplus demo slideshow_timex_64.tap, DemoHAM8, DemoHAM8x1.tzx
 Modo 6 512x192 real/simulado a 256x192 con timmy.tap y testtimexmode6.tap y testtimexmode6-ulaplus.tap y alternaterom_sebasic4_rom01.rom(mode 1)
 
 -probar simulacion de carga en spectrum, zx80, zx81
--probar audio filter on rom save
+-probar beeper & mic mode, con grabacion con SAVE
 -probar filtro audio nagravision
 -probar verbose 3, 4, debugregisters
 -probar desactivando border, con y sin realvideo, en spectrum y zx8081
