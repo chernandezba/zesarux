@@ -341,7 +341,7 @@ nota: cacalib, curses  en consola texto (no X) el mouse solo notifica al pulsar 
 -Probar Master System. Juego Terminator, que tiene 8KB de RAM en el cartucho
 
 -Pruebas interfaz menu:
-* habilitar zx desktop. probar botones, iconos
+* habilitar DAVID desktop. probar botones, iconos. Probar SCR en fondo, previews de fileselector, render emulated display en DAVID desktop
 * zx vision: mover ventana, maximizar, restaurar, minimizar, enviar a background, shift+derecha
 * probar top menu
 * sonidos en menu al moverse cursor, etc
