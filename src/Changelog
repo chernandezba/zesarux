@@ -20,7 +20,6 @@ Allow to save any machine screen to SCR file (Spectrum display file)
 Added device icons: esxdos handler, kartusho, iFrom, lec memory, superupgrade
 Added support for triggering F-function actions from joystick (Reset CPU, Open window, NMI, etc). Also, joystick events "Quicksave", "Rewind", "FForward" have been removed and can be triggered now as actions
 Allow to select output file from the External Audio Source window
-Added another toys "Clive" and "Simon" to Procrastinate menu
 Allow preffix $ and 0x for hexadecimal values
 Allow to debug esxdos calls on debug console
 Allow to view and extract Hobeta files (.$C, etc)
@@ -62,10 +61,11 @@ Improved Spectrum Next emulation:
 - Fixed NextZXOS 2.09 boot on Spectrum Next
 - Fixed Next hardware IM 2 ULA interrupt vector
 - Fixed Next Layer 2 clip window right edge in 320x256 and 640x256 modes
+- Fixed ULA+ palette decoding. Thanks Ignacio Monge
 
 Improved ZX Vision:
-- Added Clock window
-- Added Calculator window
+- Renamed menu Procrastinate to Extras
+- Added windows to Extras: Clock, Calculator, Clive and Simon
 - Improved menu organization, wording and consistency across the user interface
 - Improved window movement when moving with mouse
 - Handle function keys while top menu is open
@@ -156,7 +156,6 @@ Fixed downloading ZEsarUX extras from menu Network
 Fixed showing joystick button values on Real Joystick information window when using SDL
 Fixed drawing last line of waveform on window View Waveform
 Fixed pressing redefined top button with extra parameters
-Fixed ULA+ palette decoding on TBBlue. Thanks Ignacio Monge
 Fixed copy-paste and ZRCP commands send-ascii* for Amstrad CPC
 Fixed possible segfault on Spectrum machines when setting more than 128KB of RAM
 Fixed behaviour on nested NMI on Spectrum + DivMMC/DivIDE

@@ -20,7 +20,6 @@ Permitir grabar cualquier pantalla de máquina a archivo SCR (archivo de pantall
 Agregado iconos de dispositivos: esxdos handler, kartusho, iFrom, lec memory, superupgrade
 Agregado soporte para disparar acciones de tipo Tecla-F desde el joystick (Reset CPU, Abrir ventana, NMI, etc). También, los eventos de joystick "Quicksave", "Rewind", "FForward" han sido eliminados y pueden ser disparados ahora como acciones
 Permitir seleccionar archivo de salida desde la ventana de Fuente de sonido Externa
-Agregado otros juguetes "Clive" y "Simón" a menú Procrastinar
 Permitir prefijos $ y 0x para valores hexadecimales
 Permitir hacer debug en consola de llamadas a esxdos
 Permitir visualizar y extraer archivos Hobeta (.$C, etc)
@@ -62,10 +61,11 @@ Mejorada emulación de Spectrum Next:
 - Corregido arranque de Spectrum Next con NextZXOS 2.09
 - Corregido Next hardware IM 2 ULA vector de interrupciones
 - Corregido Layer 2 clip window limite derecho en modos 320x256 y 640x256
+- Corregida decodificación de paleta de ULA+. Gracias Ignacio Monge
 
 Mejorado ZX Vision:
-- Agregada ventana de Reloj
-- Agregada ventana de Calculadora
+- Renombrado menú Procrastinar a Extras
+- Agregadas ventanas a Extras: Reloj, Calculadora, Clive y Simón
 - Mejorada la organización, redacción y coherencia de los menús de la interfaz de usuario
 - Mejorado movimiento de ventana al mover con ratón
 - Procesar teclas de función cuando el top menú está abierto
@@ -156,7 +156,6 @@ Corregida descarga de ZEsarUX extras desde menú Network
 Corregido al mostrar valores de botones de joystick real en ventana de Real Joystick information al usar SDL
 Corregido al dibujar última linea de forma de onda en ventana View Waveform
 Corregido al pulsar un botón superior redefinido con parámetros adicionales
-Corregida decodificación de paleta de ULA+ en TBBlue. Gracias Ignacio Monge
 Corregido copia-pega y comandos ZRCP send-ascii* en Amstrad CPC
 Corregido posible segfault en máquinas Spectrum al definir mas de 128KB de RAM
 Corregido comportamiento de NMI anidada en Spectrum + DivMMC/DivIDE
