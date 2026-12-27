@@ -45448,6 +45448,8 @@ int menu_calculator_decimales=0;
 
 z80_byte menu_calculator_ultima_tecla=0;
 
+z80_byte menu_calculator_ultima_operacion=0;
+
 //para dibujar los botones
 #define MENU_CALCULATOR_SEPARACION_BOTONES 2
 #define MENU_CALCULATOR_INICIO_X_BOTONES 1
@@ -45524,7 +45526,7 @@ void menu_calculator_render(zxvision_window *w)
         }
 
         //indicar tecla ultima pulsada
-        if (caracter==menu_calculator_ultima_tecla) {
+        if (caracter==menu_calculator_ultima_tecla || caracter==menu_calculator_ultima_operacion) {
             tinta=ESTILO_GUI_TINTA_OPCION_MARCADA;
             papel=ESTILO_GUI_PAPEL_OPCION_MARCADA;
         }
@@ -45665,6 +45667,7 @@ void menu_calculator(MENU_ITEM_PARAMETERS)
                 menu_calculator_ultimo_operador=0;
                 menu_calculator_hay_primer_operador=0;
                 menu_calculator_decimales=0;
+                menu_calculator_ultima_operacion=0;
 
             break;
 
@@ -45715,6 +45718,8 @@ void menu_calculator(MENU_ITEM_PARAMETERS)
             case '*':
             case '/':
 
+                menu_calculator_ultima_operacion=tecla;
+
                 menu_calculator_pulsado_decimal_divisor=0;
 
                 // Aún no se ha escrito el segundo operando:
@@ -45747,6 +45752,8 @@ void menu_calculator(MENU_ITEM_PARAMETERS)
 
             case '=':
             case 13:
+
+                menu_calculator_ultima_operacion=0;
 
                 if (menu_calculator_hay_primer_operador) {
                     //Si se pulsa enter que sea como pulsar =
