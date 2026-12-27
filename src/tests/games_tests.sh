@@ -35,6 +35,18 @@ echo "Test ZX81"
 echo "Test TSConf"
 ./zesarux $OPTIONS --machine tsconf --zoom 1 --zxdesktop-width 512 extras/media/spectrum/tsconf/fast.spg
 
+echo "BaseConf"
+./zesarux $OPTIONS --machine baseconf --zoom 1 --zxdesktop-width 512 extras/media/spectrum/baseconf/xnx.scl
+
+echo "Scorpion"
+./zesarux $OPTIONS --machine scorpion --zoom 2 --zxdesktop-width 512 extras/media/spectrum/scorpion/children.scl
+
+echo "Scorpion GMX"
+./zesarux $OPTIONS --machine scorpiongmx --zoom 1 --zxdesktop-width 512 extras/media/spectrum/scorpion/gmx/EGGMX.TRD
+
+echo "ATM 1"
+./zesarux $OPTIONS --machine atm1 --zoom 1 --zxdesktop-width 512 "/Users/cesarhernandez/Documents/soft_retro/spectrum/atm turbo/pnightmare.trd"
+
 echo "Test Inves"
 ./zesarux $OPTIONS --machine inves ../../../soft_retro/spectrum/LEMMIN48.TAP
 
