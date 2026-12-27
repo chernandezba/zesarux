@@ -385,6 +385,7 @@ nota: cacalib, curses  en consola texto (no X) el mouse solo notifica al pulsar 
 -probar generando archivo source y probar a compilar e instalar cambiando prefix
 -probar versiones finales: binario->bajar y ejecutar, instalar. source->bajar, compilar y ejecutar, instalar.
 
+-probar menu extras: calculadora, clive, etc
 -probar extra apps
 
 pruebas Z88:

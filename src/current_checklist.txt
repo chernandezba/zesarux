@@ -16,12 +16,6 @@ ok Mac
 
 -ejecutar tests/machines_test.sh
 
--ejecutar tests/games_tests.sh
-
--ejecutar tests/games_tests_zx80.sh
-
--ejecutar tests/games_tests_zx81.sh
-
 -ejecutar tests/automatic_test_cycle_machines.sh
 
 -probar diferentes dsk con script python3 tests/dsk_load_check.py pepe.dsk --min-seconds 3 --timeout 10
@@ -334,6 +328,9 @@ nota: cacalib, curses  en consola texto (no X) el mouse solo notifica al pulsar 
 -probar generando archivo binario y probar a ejecutar, e instalar. 
 -probar generando archivo source y probar a compilar e instalar cambiando prefix
 -probar versiones finales: binario->bajar y ejecutar, instalar. source->bajar, compilar y ejecutar, instalar.
+
+-probar menu extras: calculadora, clive, etc
+-probar extra apps
 
 pruebas Z88:
 -cambio ram interna
