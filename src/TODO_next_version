@@ -302,3 +302,6 @@ Quiza primero para ZX Spectrum (leyendo SCR de memoria pantalla) y mas adelante 
 
 -z80flags.tap. con memptr y --enable-undoc-scfccf son 6 de 152: fallan bit n,a ; bit n,[r,(hl)], ldi, ldd, ldir, lddr
 Revisar si los cambios para corregir son coherentes o no
+
+-que al pulsar boton raton derecho sobre una ventana no activa, se active. util para process dock
+-que al pulsar boton raton izquierdo o derecho sobre una ventana no activa, se active esa ventana y la pulsacion del raton llegue a la ventana. util para process dock
