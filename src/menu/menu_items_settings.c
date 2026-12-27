@@ -8340,6 +8340,8 @@ void menu_settings_tv(MENU_ITEM_PARAMETERS)
 
 
         if (MACHINE_IS_ZX8081) {
+            menu_add_item_menu_separator(array_menu_common);
+
             menu_add_item_menu_en_es_ca(array_menu_common,MENU_OPCION_NORMAL,menu_settings_tv_max_lines,NULL,
                 "Max Scanlines","Max Scanlines","Max Scanlines");
             menu_add_item_menu_prefijo(array_menu_common,"    ");
