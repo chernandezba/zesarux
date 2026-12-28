@@ -1024,7 +1024,7 @@ void ay_player_set_random_item(void)
 {
     int total_elements=ay_player_playlist_get_total_elements();
 
-    int valor_random=util_get_random();
+    int valor_random=util_get_random_enhanced();
 
     //Por si acaso evitar división por cero
     if (total_elements==0) ay_player_playlist_item_actual=0;

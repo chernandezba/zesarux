@@ -305,3 +305,6 @@ Revisar si los cambios para corregir son coherentes o no
 
 -que al pulsar boton raton derecho sobre una ventana no activa, se active. util para process dock
 -que al pulsar boton raton izquierdo o derecho sobre una ventana no activa, se active esa ventana y la pulsacion del raton llegue a la ventana. util para process dock
+
+-Botón derecho en icono, acción cerrar ventana solo sale si icono es open window.
+Por ejemplo con icono debugcpu no sale. Supongo que habría que hacer similar a como lo hace el process dock
