@@ -1514,42 +1514,42 @@ extern z80_int menu_mouse_frame_counter;
 
 struct s_estilos_gui {
 
-        int require_complete_video_driver;
+    int require_complete_video_driver;
 
-        char nombre_estilo[GUI_STYLE_NAME_MAX_LENGTH];
-        int papel_normal;
-        int tinta_normal;
+    char nombre_estilo[GUI_STYLE_NAME_MAX_LENGTH];
+    int papel_normal;
+    int tinta_normal;
 
-        int muestra_cursor; //si se muestra cursor > en seleccion de opcion
-                                        //Esto es asi en ZXSpectr
-                                        //el cursor entonces se mostrara con los colores indicados a continuacion
+    int muestra_cursor; //si se muestra cursor > en seleccion de opcion
+                                    //Esto es asi en ZXSpectr
+                                    //el cursor entonces se mostrara con los colores indicados a continuacion
 
-        int muestra_recuadro; //si se muestra recuadro en ventana
+    int muestra_recuadro; //si se muestra recuadro en ventana
 
-        int muestra_rainbow;  //si se muestra rainbow (franjas de colores) en titulo
+    int muestra_rainbow;  //si se muestra rainbow (franjas de colores) en titulo
 
-        int solo_mayusculas; //para ZX80/81
+    int solo_mayusculas; //para ZX80/81
 
 
-        int papel_seleccionado; //papel seleccionado y también color del marco de la ventana al redimensionar
-        int tinta_seleccionado;
+    int papel_seleccionado; //papel seleccionado y también color del marco de la ventana al redimensionar
+    int tinta_seleccionado;
 
-        int papel_no_disponible; //Colores cuando una opción no esta disponible
-        int tinta_no_disponible;
+    int papel_no_disponible; //Colores cuando una opción no esta disponible
+    int tinta_no_disponible;
 
-        int papel_seleccionado_no_disponible;    //Colores cuando una opcion esta seleccionada pero no disponible
-        int tinta_seleccionado_no_disponible;
+    int papel_seleccionado_no_disponible;    //Colores cuando una opcion esta seleccionada pero no disponible
+    int tinta_seleccionado_no_disponible;
 
-        int papel_titulo, tinta_titulo;
-        int color_recuadro; //color del recuadro de ventana. Para la mayoria de estilos, es igual que papel_titulo
-        int color_recuadro_inactivo; //color del recuadro de ventana inactiva
-        int papel_titulo_inactiva, tinta_titulo_inactiva; //Colores de titulo con ventana inactiva
+    int papel_titulo, tinta_titulo;
+    int color_recuadro; //color del recuadro de ventana. Para la mayoria de estilos, es igual que papel_titulo
+    int color_recuadro_inactivo; //color del recuadro de ventana inactiva
+    int papel_titulo_inactiva, tinta_titulo_inactiva; //Colores de titulo con ventana inactiva
 
-        int color_waveform_oscuro;  //Color para forma de onda en view waveform, color secundario mas oscuro, usado en convert audio a zx81
-        int color_waveform;  //Color para forma de onda en view waveform
-        int color_unused_visualmem; //Color para zona no usada en visualmem
+    int color_waveform_oscuro;  //Color para forma de onda en view waveform, color secundario mas oscuro, usado en convert audio a zx81
+    int color_waveform;  //Color para forma de onda en view waveform
+    int color_unused_visualmem; //Color para zona no usada en visualmem
 
-        int color_block_visualtape; //Color para el bloque marcado en Visual Real Tape
+    int color_block_visualtape; //Color para el bloque marcado en Visual Real Tape
 
 
     int papel_opcion_marcada; //Color para opcion marcada, de momento solo usado en osd keyboard
