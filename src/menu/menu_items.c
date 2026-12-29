@@ -14849,6 +14849,8 @@ void menu_record_mid(MENU_ITEM_PARAMETERS)
         if (mid_has_been_initialized() && mid_notes_recorded && mid_is_recording.v==0) {
             menu_add_item_menu_en_es_ca(array_menu_record_mid,MENU_OPCION_NORMAL,menu_record_mid_save,menu_cond_ay_or_sn_chip,
                 "Save .MID file","Grabar archivo .MID","Gravar arxiu .MID");
+            menu_add_item_menu_se_cerrara(array_menu_record_mid);
+            menu_add_item_menu_genera_ventana(array_menu_record_mid);
         }
 
 
