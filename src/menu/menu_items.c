@@ -14816,11 +14816,15 @@ void menu_record_mid(MENU_ITEM_PARAMETERS)
                     if (mid_is_recording.v==0) {
                         menu_add_item_menu_en_es_ca(array_menu_record_mid,MENU_OPCION_NORMAL,menu_record_mid_start,menu_cond_ay_or_sn_chip,
                             "Start Recording","Iniciar Grabacion","Iniciar Gravacio");
+                        menu_add_item_menu_se_cerrara(array_menu_record_mid);
+                        menu_add_item_menu_genera_ventana(array_menu_record_mid);
                     }
 
                     else {
                         menu_add_item_menu_en_es_ca(array_menu_record_mid,MENU_OPCION_NORMAL,menu_record_mid_stop,menu_cond_ay_or_sn_chip,
                             "Stop Recording","Detener Grabacion","Aturar Gravacio");
+                        menu_add_item_menu_se_cerrara(array_menu_record_mid);
+                        menu_add_item_menu_genera_ventana(array_menu_record_mid);
                     }
 
 
@@ -14833,11 +14837,13 @@ void menu_record_mid(MENU_ITEM_PARAMETERS)
                         if (mid_is_paused.v==0) {
                             menu_add_item_menu_en_es_ca(array_menu_record_mid,MENU_OPCION_NORMAL,menu_record_mid_pause_unpause,menu_cond_ay_or_sn_chip,
                                 "Pause Recording","Pausar Grabacion","Pausar Gravacio");
+                            menu_add_item_menu_se_cerrara(array_menu_record_mid);
                         }
 
                         else {
                             menu_add_item_menu_en_es_ca(array_menu_record_mid,MENU_OPCION_NORMAL,menu_record_mid_pause_unpause,menu_cond_ay_or_sn_chip,
                                 "Resume Recording","Continuar Grabacion","Continuar Gravacio");
+                            menu_add_item_menu_se_cerrara(array_menu_record_mid);
                         }
 
 

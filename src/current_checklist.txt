@@ -122,13 +122,7 @@ Drivers audio:
 -probar realvideo spectrum
 -probar realvideo zx80/81
 -probar realvideo z88
--probar snoweffect de 48k, 128k, con juegos y con extras/media/spectrum/tests/snow_effect.tap. Las que son de pentagon, hacer hotswap a 128
--probar simular pantalla zx81 en spectrum
--probar desactivar colores pantalla spectrum
 -probar modos hi-res zx81: hrg, chr$128, udg, wrx, otros hi-res. probar xtricator, pacman 
--probar midi output to real device. En Mac se puede usar fluidsynth (brew install fluidsynth) y copiar un soundfont (de aqui por ejemplo http://www.schristiancollins.com/generaluser.php). Se inicia en consola, luego "load /Users/cesarhernandez/Downloads/GeneralUser-GS/GeneralUser-GS.sf2"
--probar export to .mid
--probar playmid de zxuno y lo enruta a midi a traves de registros 14 y 15
 -probar autoactivado de chip ay: en spectrum (ay, fuller), zx8081 (en zx80/81 solo con bi-pak (aydemo, pink panther...) )
 -probar sonido vsync en zx81, con orquesta.p, sound.p, beatles.p. probar vsync sound detection
 -probar snaps de spectrum, zx80, zx81, z88. Cargar y grabar. .zx, .o, .p, .z80, solo carga: .z81, .sna. En grabar, generar los mismos p** que hay en snap_tests/ en una carpeta temporal y luego probar a cargarlos (desde zesarux, fuse y eightyone) - esto se hace con automatic_test_save_all.sh. Probar snaps grabados en otros emuladores: Fuse, Eightyone, etc. 
@@ -282,8 +276,6 @@ nota: cacalib, curses  en consola texto (no X) el mouse solo notifica al pulsar 
 -Probar MSX
 -Probar Spectravideo
 -Probar Colecovision
--Probar SG-1000
--Probar Master System. Juego Terminator, que tiene 8KB de RAM en el cartucho
 
 -Pruebas interfaz menu:
 * habilitar DAVID desktop. probar botones, iconos. Probar SCR en fondo, previews de fileselector, render emulated display en DAVID desktop
