@@ -602,7 +602,7 @@ const int turbovision_colortable_original[TURBOVISION_TOTAL_PALETTE_COLOURS]={
 0xa800a8,
 0x00a8a8,  //6 cyan
 0xa8a8a8,  //7 white
-0x545454,  //8 grey
+0x808080,  //8 grey
 0xfc5454,
 0x54fc54,
 0xfcfc54,

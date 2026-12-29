@@ -2326,7 +2326,7 @@ estilos_gui definiciones_estilos_gui[ESTILOS_GUI]={
 
         TURBOVISION_COLOUR_lightwhite,TURBOVISION_COLOUR_black,        	//Colores para el titulo ventana
         TURBOVISION_COLOUR_lightwhite,TURBOVISION_COLOUR_grey,              //Color recuadro
-        TURBOVISION_COLOUR_white,TURBOVISION_COLOUR_black,        	//Colores para el titulo ventana inactiva
+        TURBOVISION_COLOUR_grey,TURBOVISION_COLOUR_black,        	//Colores para el titulo ventana inactiva
 
         TURBOVISION_COLOUR_blue_dark,TURBOVISION_COLOUR_blue,		//Colores waveform
         TURBOVISION_COLOUR_cyan,		//Color para zona no usada en visualmem
