@@ -43801,6 +43801,11 @@ void menu_storage(MENU_ITEM_PARAMETERS)
 
 
         if (MACHINE_IS_SPECTRUM) {
+            menu_add_item_menu_format(array_menu_storage,MENU_OPCION_NORMAL,menu_fdif,NULL,"Floppy interfaces");
+            menu_add_item_menu_tooltip(array_menu_storage,"Kempston Disc Interface, MGT +D and DISCiPLE, Opus Discovery");
+            menu_add_item_menu_ayuda(array_menu_storage,"Kempston Disc Interface, MGT +D and DISCiPLE, Opus Discovery");
+            menu_add_item_menu_tiene_submenu(array_menu_storage);
+
             menu_add_item_menu_format(array_menu_storage,MENU_OPCION_NORMAL,menu_betadisk,NULL,"~~Betadisk");
             menu_add_item_menu_shortcut(array_menu_storage,'b');
             menu_add_item_menu_tooltip(array_menu_storage,menu_inicio_retorna_tooltip(TOOLTIP_BETADISK));

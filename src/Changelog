@@ -6,6 +6,7 @@ Added machine ZX Evo Baseconf (fixed actually)
 Added machines Scorpion ZS-256, Scorpion ZS-256 Turbo+, Scorpion GMX
 Added machines ATM Turbo 1, ATM Turbo 2, ATM Turbo 2+, ATM Turbo 3
 Added machine Didaktik Gama
+Added floppy disk interfaces for ZX Spectrum: Kempston Disc Interface (A1 and A6 boards), MGT +D, MGT DISCiPLE and Opus Discovery. Support for DSK, EDSK, MGT, IMG and OPD files. ROM files are not included
 Added machines Microdigital TK90X ULA Ferranti (Spanish and Portuguese)
 Added 60 hz support for machines: Master System, SG1000, MSX, Colecovision, Spectravideo, Timex Sinclair 2068
 Added Linux AppImage package

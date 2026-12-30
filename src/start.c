@@ -120,6 +120,7 @@
 #include "kartusho.h"
 #include "ifrom.h"
 #include "betadisk.h"
+#include "fdif.h"
 #include "codetests.h"
 #include "pd765.h"
 #include "core_reduced_spectrum.h"
@@ -329,6 +330,7 @@ z80_bit command_line_superupgrade={0};
 z80_bit command_line_kartusho={0};
 z80_bit command_line_ifrom={0};
 z80_bit command_line_betadisk={0};
+z80_bit command_line_fdif={0};
 z80_bit command_line_trd={0};
 z80_bit command_line_dsk={0};
 z80_bit command_line_hilow={0};
@@ -1542,6 +1544,16 @@ screen_effect_print_names();
         "--ql-rom-c000-file f       Sets additional rom file for C000 address on QL\n"
 
 
+        "\n"
+        "\n"
+        "Storage - Floppy Interfaces Settings: Kempston Disc Interface, MGT +D and DISCiPLE, Opus Discovery\n"
+        "--------------------------------------------------------------------------------------------------\n"
+        "\n"
+        "--floppy-interface b            Enable a floppy interface: kdi-a1, kdi-a6, plusd, disciple or opus\n"
+        "--floppy-board b                Choose the floppy interface without enabling it\n"
+        "--floppy-rom f                  Set its rom file, 8 KB. Use it after the interface has been chosen. Default: kdi_a1.rom, kdi_a6.rom, plusd.rom, disciple.rom, opus.rom\n"
+        "--floppy-disk n f               Insert file f in drive n: DSK, EDSK, MGT, IMG or OPD\n"
+        "--floppy-write-protection n     Write protect drive n\n"
         "\n"
         "\n"
         "Storage - Betadisk Settings\n"
@@ -2888,6 +2900,15 @@ void main_init_audio(void)
 
 
 //desde_commandline: si parsea desde commandline (1) o desde archivo de config (0)
+//Copia la ruta de un archivo; si es relativa, le pone delante el directorio actual
+static void parse_cmdline_absolute_path(char *destination,char *name)
+{
+    char current_directory[PATH_MAX];
+    current_directory[0]=0;
+    if (!si_ruta_absoluta(name)) getcwd(current_directory,PATH_MAX);
+    snprintf(destination,PATH_MAX,"%s%s%s",current_directory,current_directory[0] ? "/" : "",name);
+}
+
 int parse_cmdline_options(int desde_commandline)
 {
 
@@ -6344,6 +6365,43 @@ int parse_cmdline_options(int desde_commandline)
                                 command_line_ifrom.v=1;
                         }
 
+                        else if (!strcmp(argv[puntero_parametro],"--floppy-interface") || !strcmp(argv[puntero_parametro],"--floppy-board")) {
+                                if (!strcmp(argv[puntero_parametro],"--floppy-interface")) command_line_fdif.v=1;
+                                siguiente_parametro_argumento();
+                                int fdif_new_board=fdif_find_board(argv[puntero_parametro]);
+                                if (fdif_new_board<0) {
+                                        printf ("Invalid floppy interface %s\n",argv[puntero_parametro]);
+                                        exit(1);
+                                }
+                                //Una ROM solo funciona con su propia placa
+                                if (fdif_new_board!=fdif_board) fdif_rom_file_name[0]=0;
+                                fdif_board=fdif_new_board;
+                        }
+
+                        else if (!strcmp(argv[puntero_parametro],"--floppy-rom")) {
+                                siguiente_parametro_argumento();
+                                parse_cmdline_absolute_path(fdif_rom_file_name,argv[puntero_parametro]);
+                        }
+
+                        else if (!strcmp(argv[puntero_parametro],"--floppy-disk") || !strcmp(argv[puntero_parametro],"--floppy-write-protection")) {
+                                int fdif_is_disk=strstr(argv[puntero_parametro],"-disk")!=NULL;
+                                siguiente_parametro_argumento();
+                                int fdif_drive_number=atoi(argv[puntero_parametro])-1;
+                                if (fdif_drive_number<0 || fdif_drive_number>=FDIF_TOTAL_DRIVES) {
+                                        printf ("Invalid floppy drive %s\n",argv[puntero_parametro]);
+                                        exit(1);
+                                }
+                                if (fdif_is_disk) {
+                                        siguiente_parametro_argumento();
+                                        char fdif_disk_name[PATH_MAX];
+                                        parse_cmdline_absolute_path(fdif_disk_name,argv[puntero_parametro]);
+                                        //Si no se puede abrir, avisa y la unidad queda vacia: el archivo de configuracion puede
+                                        //nombrar un disco que ya no existe
+                                        fdif_insert(fdif_drive_number,fdif_disk_name);
+                                }
+                                else fdif_set_write_protect(fdif_drive_number,1);
+                        }
+
                          else if (!strcmp(argv[puntero_parametro],"--enable-betadisk")) {
                                 command_line_betadisk.v=1;
                         }
@@ -9470,6 +9528,12 @@ Also, you should keep the following copyright message, beginning with "Begin Cop
         betadisk_reset();
     }
 
+    //La ROM de la interfaz puede arrancar la maquina
+    if (command_line_fdif.v) {
+        fdif_enable();
+        reset_cpu();
+    }
+
     if (command_line_trd.v) trd_enable();
 
     if (command_line_dsk.v) dskplusthree_enable();
@@ -9759,6 +9823,7 @@ void end_emulator_saveornot_config(int saveconfig)
     mmc_flush_flash_to_disk();
     ide_flush_flash_to_disk();
     trd_flush_contents_to_disk();
+    fdif_flush_contents_to_disk();
     microdrive_force_flush_to_disk();
     hilow_raw_flush_contents_to_disk();
     zxmmcplus_flashrom_flush_contents_to_disk();

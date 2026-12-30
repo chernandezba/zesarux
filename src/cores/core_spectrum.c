@@ -56,6 +56,7 @@
 #include "snap_rzx.h"
 #include "superupgrade.h"
 #include "pd765.h"
+#include "fdif.h"
 #include "tsconf.h"
 #include "tbblue.h"
 #include "baseconf.h"
@@ -1043,8 +1044,10 @@ void core_spectrum_ciclo_fetch(void)
     //Modo normal
     if (diviface_enabled.v==0) {
 
+        if (fdif_enabled.v) fdif_pre_opcode_fetch();
                         contend_read( reg_pc, 4 );
         byte_leido_core_spectrum=fetch_opcode();
+        if (fdif_enabled.v) fdif_post_opcode_fetch();
 
 
 

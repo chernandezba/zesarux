@@ -106,6 +106,7 @@
 #include "spritefinder.h"
 #include "snap_spg.h"
 #include "betadisk.h"
+#include "fdif.h"
 #include "tape_tzx.h"
 #include "snap_zsf.h"
 #include "compileoptions.h"
@@ -10816,6 +10817,117 @@ void menu_storage_trd_persistent_writes(MENU_ITEM_PARAMETERS)
     trd_persistent_writes.v ^=1;
 }
 
+
+int fdif_opcion_seleccionada=0;
+
+void menu_fdif_emulation(MENU_ITEM_PARAMETERS)
+{
+    if (fdif_enabled.v) fdif_disable();
+    else fdif_enable();
+    reset_cpu();
+}
+
+void menu_fdif_board(MENU_ITEM_PARAMETERS)
+{
+    fdif_set_board((fdif_board+1)%FDIF_TOTAL_BOARDS);
+    if (fdif_enabled.v) reset_cpu();
+}
+
+void menu_fdif_snapshot(MENU_ITEM_PARAMETERS)
+{
+    fdif_press_snapshot_button();
+    salir_todos_menus=1;
+}
+
+void menu_fdif_rom(MENU_ITEM_PARAMETERS)
+{
+    char *filtros[3]={"rom","bin",NULL};
+    char name[PATH_MAX];
+    char directorio_actual[PATH_MAX];
+
+    strcpy(name,fdif_rom_file_name);
+    getcwd(directorio_actual,PATH_MAX);
+    int ret=menu_filesel("Select interface ROM",filtros,name);
+    zvfs_chdir(directorio_actual);
+    if (ret!=1) return;
+
+    strcpy(fdif_rom_file_name,name);
+    if (fdif_enabled.v) {
+        fdif_disable();
+        fdif_enable();
+        reset_cpu();
+    }
+}
+
+void menu_fdif_disk(MENU_ITEM_PARAMETERS)
+{
+    int drive=valor_opcion;
+    char *filtros[8]={"dsk","edsk","kdi","mgt","img","opd","opu",NULL};
+    char name[PATH_MAX];
+    char directorio_actual[PATH_MAX];
+
+    strcpy(name,fdif_get_file_name(drive));
+    if (name[0]!=0) {
+        fdif_eject(drive);
+        return;
+    }
+    getcwd(directorio_actual,PATH_MAX);
+    int ret=menu_filesel("Select floppy disk",filtros,name);
+    zvfs_chdir(directorio_actual);
+    if (ret==1) fdif_insert(drive,name);
+}
+
+void menu_fdif_protect(MENU_ITEM_PARAMETERS)
+{
+    fdif_set_write_protect(valor_opcion,!fdif_get_write_protect(valor_opcion));
+}
+
+void menu_fdif(MENU_ITEM_PARAMETERS)
+{
+    menu_item *array_menu_fdif;
+    menu_item item_seleccionado;
+    int retorno_menu;
+    int i;
+
+    do {
+        char shown[20];
+
+        menu_add_item_menu_inicial_format(&array_menu_fdif,MENU_OPCION_NORMAL,menu_fdif_emulation,NULL,"[%c] Enabled",(fdif_enabled.v ? 'X' : ' '));
+        menu_add_item_menu_ayuda(array_menu_fdif,"Plugs or unplugs the interface and resets the machine");
+        menu_add_item_menu_format(array_menu_fdif,MENU_OPCION_NORMAL,menu_fdif_board,NULL,"    Board [%s]",fdif_boards[fdif_board].name);
+        menu_add_item_menu_ayuda(array_menu_fdif,"KDI A1: original board, it clashes with the 128K paging port. KDI A6: 128K compatible board");
+        if (fdif_rom_file_name[0]) menu_tape_settings_trunc_name(fdif_rom_file_name,shown,17);
+        else strcpy(shown,"Default");
+        menu_add_item_menu_format(array_menu_fdif,MENU_OPCION_NORMAL,menu_fdif_rom,NULL,"    ROM [%s]",shown);
+        menu_add_item_menu(array_menu_fdif,"",MENU_OPCION_SEPARADOR,NULL,NULL);
+
+        for (i=0;i<fdif_boards[fdif_board].drives;i++) {
+            if (fdif_get_file_name(i)[0]) menu_tape_settings_trunc_name(fdif_get_file_name(i),shown,17);
+            else strcpy(shown,"Empty");
+            menu_add_item_menu_format(array_menu_fdif,MENU_OPCION_NORMAL,menu_fdif_disk,NULL,"    Drive %d [%s]",i+1,shown);
+            menu_add_item_menu_valor_opcion(array_menu_fdif,i);
+            menu_add_item_menu_ayuda(array_menu_fdif,"Inserts a DSK, EDSK, MGT, IMG or OPD file, or ejects the current one. Changes are written when the motor stops");
+            menu_add_item_menu_format(array_menu_fdif,MENU_OPCION_NORMAL,menu_fdif_protect,NULL,"[%c]  Write protect",(fdif_get_write_protect(i) ? 'X' : ' '));
+            menu_add_item_menu_valor_opcion(array_menu_fdif,i);
+        }
+
+        if (fdif_enabled.v && (fdif_board==FDIF_PLUSD || fdif_board==FDIF_DISCIPLE)) {
+            menu_add_item_menu_format(array_menu_fdif,MENU_OPCION_NORMAL,menu_fdif_snapshot,NULL,"    Press snapshot button");
+            menu_add_item_menu_tooltip(array_menu_fdif,"Press the snapshot button of the interface");
+            menu_add_item_menu_ayuda(array_menu_fdif,"Press the snapshot button of the interface. After it, the DOS waits for a key: "
+                "for example 3 saves the screen and 4 saves a 48K snapshot to the disk. "
+                "On the DISCiPLE, CAPS SHIFT is also pressed, as its ROM requires it");
+        }
+
+        menu_add_item_menu(array_menu_fdif,"",MENU_OPCION_SEPARADOR,NULL,NULL);
+        menu_add_ESC_item(array_menu_fdif);
+
+        retorno_menu=menu_dibuja_menu_no_title_lang(&fdif_opcion_seleccionada,&item_seleccionado,array_menu_fdif,"Floppy interfaces");
+        if ((item_seleccionado.tipo_opcion&MENU_OPCION_ESC)==0 && retorno_menu>=0) {
+            if (item_seleccionado.menu_funcion!=NULL) item_seleccionado.menu_funcion(item_seleccionado.valor_opcion);
+        }
+    } while ((item_seleccionado.tipo_opcion&MENU_OPCION_ESC)==0 && retorno_menu!=MENU_RETORNO_ESC && !salir_todos_menus);
+}
 
 void menu_betadisk(MENU_ITEM_PARAMETERS)
 {

@@ -60,6 +60,7 @@ extern void menu_interface1(MENU_ITEM_PARAMETERS);
 extern void menu_visual_microdrive(MENU_ITEM_PARAMETERS);
 extern void menu_microdrive_raw_map(MENU_ITEM_PARAMETERS);
 extern void menu_betadisk(MENU_ITEM_PARAMETERS);
+extern void menu_fdif(MENU_ITEM_PARAMETERS);
 extern void menu_storage_trd_emulation(MENU_ITEM_PARAMETERS);
 extern void menu_storage_trd_file(MENU_ITEM_PARAMETERS);
 extern void menu_storage_dskplusthree_file(MENU_ITEM_PARAMETERS);

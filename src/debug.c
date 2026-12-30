@@ -77,6 +77,7 @@
 #include "ifrom.h"
 #include "diviface.h"
 #include "betadisk.h"
+#include "fdif.h"
 
 #include "tsconf.h"
 
@@ -7303,6 +7304,13 @@ void debug_registers_get_mem_page_extended(z80_byte segmento,char *texto_pagina,
         if (segmento==0 && ifrom_enabled.v==1) {
                 sprintf (texto_pagina_short,"IB%d",ifrom_active_bank);
                 sprintf (texto_pagina,"iFrom Block %d",ifrom_active_bank);
+                return;
+        }
+
+        //Si es una interfaz de disco
+        if (segmento==0 && fdif_enabled.v && fdif_active.v) {
+                sprintf (texto_pagina_short,"DISK");
+                sprintf (texto_pagina,"%s",fdif_boards[fdif_board].page_name);
                 return;
         }
 
