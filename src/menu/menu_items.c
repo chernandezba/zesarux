@@ -18482,8 +18482,8 @@ void menu_display_window_list_info(zxvision_window *w)
         "Position: %d,%d\n"
         "Visible size: %dX%d\n"
 
-        "Position before max/min ize: %d,%d\n"
-        "Visible size before max/min ize: %dX%d\n"
+        "Position before max/min-imize: %d,%d\n"
+        "Visible size before max/min-imize: %dX%d\n"
 
         "Total size: %dX%d (%d KiB)\n"
         "Scroll %d,%d\n"
