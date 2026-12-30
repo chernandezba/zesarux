@@ -137,6 +137,7 @@
 
 * Emulates ZX Microdrive on ZX Spectrum and QL: on ZX Spectrum supports MDR (standard file system format) and raw format (extension RMD), including tape gaps, sync bytes and bad sectors. On QL is simulated by rom traps, accessing files from your computer and also from MDV (QLAY format)
 
+* Emulates floppy disk interfaces Kempston Disc Interface, MGT +D, MGT DISCiPLE and Opus Discovery (ROM files not included). Direct support for .dsk, .mgt, .img and .opd files
 * Emulates Betadisk/TR-DOS. Direct support for .trd files. scl files can be smartloaded or converted from file selector pressing space
 
 * Emulates ZX Spectrum MMC Interfaces: ZXMMC, ZXMMC+, DivMMC

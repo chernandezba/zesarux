@@ -39,6 +39,7 @@
 #include "utils.h"
 #include "network.h"
 #include "remote.h"
+#include "fdif.h"
 #include "compileoptions.h"
 #include "ql.h"
 #include "disassemble.h"
@@ -877,6 +878,10 @@ struct s_items_ayuda items_ayuda[]={
     {"set-text-brightness",NULL,"brightness","Change text render brightness value (0-100)"},
     {"set-verbose-level",NULL,NULL,"Sets verbose level for console output"},
     {"set-window-zoom",NULL,"zoom","Sets window zoom"},
+  {"floppy-status",NULL,NULL,"Shows the state of the floppy interface and its FDC"},
+  {"floppy-insert",NULL,"drive file","Inserts a DSK, EDSK, MGT, IMG or OPD file in a drive of the floppy interface"},
+  {"floppy-eject",NULL,"drive","Writes pending changes and ejects the disk of a drive of the floppy interface"},
+  {"floppy-flush",NULL,NULL,"Writes the pending changes of all the disks of the floppy interface"},
   {"smartload","|sl","file","Smart-loads a file. If the cpu is not in cpu-step mode, it will change to cpu-step before loading, and exit cpu-step mode after loading; if it was already on cpu-step mode, it will be on cpu-step mode after loading. Use with care, may produce unexpected behaviour when emulator is doing a machine reset for example"},
   {"snapshot-load",NULL,"file","Loads a snapshot. If the cpu is not in cpu-step mode, it will change to cpu-step before loading, and exit cpu-step mode after loading; if it was already on cpu-step mode, it will be on cpu-step mode after loading"},
   {"snapshot-save",NULL,"file","Saves a snapshot"},
@@ -5692,6 +5697,31 @@ else if (!strcmp(comando_sin_parametros,"set-memory-zone") || !strcmp(comando_si
 
     }
 
+
+else if (!strcmp(comando_sin_parametros,"floppy-status")) {
+    char fdif_buffer[512];
+    if (fdif_enabled.v==0) escribir_socket(misocket,"ERROR. No floppy interface is enabled");
+    else {
+        fdif_get_status(fdif_buffer);
+        escribir_socket(misocket,fdif_buffer);
+    }
+}
+
+else if (!strcmp(comando_sin_parametros,"floppy-flush")) {
+    fdif_flush_contents_to_disk();
+}
+
+else if (!strcmp(comando_sin_parametros,"floppy-insert") || !strcmp(comando_sin_parametros,"floppy-eject")) {
+    int fdif_is_insert=!strcmp(comando_sin_parametros,"floppy-insert");
+    remote_parse_commands_argvc(parametros,&remote_command_argc,remote_command_argv);
+    int fdif_drive_number=remote_command_argc ? atoi(remote_command_argv[0])-1 : -1;
+    if (remote_command_argc<1+fdif_is_insert || fdif_drive_number<0 || fdif_drive_number>=FDIF_TOTAL_DRIVES) {
+        escribir_socket(misocket,"ERROR. Drive (1-4) or file not set");
+        return;
+    }
+    if (!fdif_is_insert) fdif_eject(fdif_drive_number);
+    else if (fdif_insert(fdif_drive_number,remote_command_argv[1])) escribir_socket(misocket,"ERROR. Can not insert disk");
+}
 
 else if (!strcmp(comando_sin_parametros,"smartload") || !strcmp(comando_sin_parametros,"sl")) {
 

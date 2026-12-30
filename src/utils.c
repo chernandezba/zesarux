@@ -116,6 +116,7 @@
 #include "ifrom.h"
 #include "mdvtool.h"
 #include "betadisk.h"
+#include "fdif.h"
 #include "multiface.h"
 #include "pd765.h"
 #include "baseconf.h"
@@ -5904,6 +5905,15 @@ int util_write_configfile(void)
 
     if (ifrom_rom_file_name[0]!=0)                  ADD_STRING_CONFIG,"--ifrom-rom \"%s\"",ifrom_rom_file_name);
     if (ifrom_enabled.v)                            ADD_STRING_CONFIG,"--enable-ifrom");
+
+    if (fdif_board!=FDIF_KDI_A1)                    ADD_STRING_CONFIG,"--floppy-board %s",fdif_boards[fdif_board].id);
+    if (fdif_rom_file_name[0]!=0)                    ADD_STRING_CONFIG,"--floppy-rom \"%s\"",fdif_rom_file_name);
+    int fdif_i;
+    for (fdif_i=0;fdif_i<FDIF_TOTAL_DRIVES;fdif_i++) {
+        if (fdif_get_file_name(fdif_i)[0]!=0)         ADD_STRING_CONFIG,"--floppy-disk %d \"%s\"",fdif_i+1,fdif_get_file_name(fdif_i));
+        if (fdif_get_write_protect(fdif_i))           ADD_STRING_CONFIG,"--floppy-write-protection %d",fdif_i+1);
+    }
+    if (fdif_enabled.v)                              ADD_STRING_CONFIG,"--floppy-interface %s",fdif_boards[fdif_board].id);
 
     if (betadisk_enabled.v)                         ADD_STRING_CONFIG,"--enable-betadisk");
 

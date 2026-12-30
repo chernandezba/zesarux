@@ -31,6 +31,7 @@
 
 
 #include "tape.h"
+#include "fdif.h"
 #include "tape_tap.h"
 #include "tape_tzx.h"
 #include "tape_pzx.h"
@@ -1392,6 +1393,9 @@ int tap_load_detect(void)
 
 
 
+    //Si esta mapeada la rom de una interfaz de disco, no detectar carga
+    if (fdif_enabled.v && fdif_active.v) return 0;
+
     //Si esta multiface y esta mapeada su rom, no detectar carga
     if (multiface_enabled.v && multiface_switched_on.v) return 0;
 
@@ -1636,6 +1640,9 @@ int tap_save_detect(void)
     if (tape_out_file==0) return 0;
         //if (tape_save_inserted.v==0) return 0;
         if ( (tape_loadsave_inserted & TAPE_SAVE_INSERTED)==0) return 0;
+
+    //Si esta mapeada la rom de una interfaz de disco, no detectar grabacion
+    if (fdif_enabled.v && fdif_active.v) return 0;
 
     //Si esta multiface y esta mapeada su rom, no detectar grabacion
     if (multiface_enabled.v && multiface_switched_on.v) return 0;

@@ -27,6 +27,7 @@
 #include "ay38912.h"
 #include "mem128.h"
 #include "betadisk.h"
+#include "fdif.h"
 #include "zx8081.h"
 #include "zxvision.h"
 #include "screen.h"
@@ -7029,6 +7030,12 @@ z80_byte lee_puerto_spectrum_no_time(z80_byte puerto_h,z80_byte puerto_l)
 {
 
 	debug_fired_in=1;
+
+    if (fdif_enabled.v) {
+        z80_byte fdif_value;
+        if (fdif_in_port(puerto_l,&fdif_value)) return fdif_value;
+    }
+
 	//extern z80_byte in_port_ay(z80_int puerto);
 	//65533 o 49149
 	//FFFDh (65533), BFFDh (49149)
@@ -9161,6 +9168,9 @@ void out_port_spectrum_no_time(z80_int puerto,z80_byte value)
         //uno despues de otro
 	z80_byte puerto_l=puerto&255;
 	z80_byte puerto_h=(puerto>>8)&0xFF;
+
+        //Sin return: en un 128K los puertos de la placa A1 tambien alcanzan 7FFD
+        if (fdif_enabled.v) fdif_out_port(puerto_l,value);
 
         if (ide_smuc_write(puerto,value)) return;
         if (scorpion_gmx_zcontroller_write(puerto,value)) return;

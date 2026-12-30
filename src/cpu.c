@@ -111,6 +111,7 @@
 #include "kartusho.h"
 #include "ifrom.h"
 #include "betadisk.h"
+#include "fdif.h"
 #include "pd765.h"
 #include "core_reduced_spectrum.h"
 #include "baseconf.h"
@@ -657,6 +658,9 @@ void cpu_set_turbo_speed(void)
     z80_bit antes_betadisk_enabled;
     antes_betadisk_enabled.v=betadisk_enabled.v;
 
+    z80_bit antes_fdif_enabled;
+    antes_fdif_enabled.v=fdif_enabled.v;
+
     z80_bit antes_mutiface_enabled;
     antes_mutiface_enabled.v=multiface_enabled.v;
 
@@ -738,6 +742,8 @@ void cpu_set_turbo_speed(void)
     }
 
     if (antes_betadisk_enabled.v) betadisk_enable();
+
+    if (antes_fdif_enabled.v) fdif_restore_functions();
 
     if (antes_mutiface_enabled.v) multiface_enable();
 
@@ -1325,6 +1331,8 @@ util_stats_init();
     }
 
     if (MACHINE_IS_SPECTRUM && betadisk_enabled.v) betadisk_reset();
+
+    if (MACHINE_IS_SPECTRUM && fdif_enabled.v) fdif_reset();
     if (MACHINE_IS_PENTAGON) pentagon_trdos_reset();
 
     if (MACHINE_IS_QL) {
@@ -2004,6 +2012,7 @@ void set_machine_params(void)
     kartusho_enabled.v=0;
     ifrom_enabled.v=0;
     betadisk_enabled.v=0;
+    fdif_enabled.v=0;
     hilow_enabled.v=0;
     zxmmcplus_enabled.v=0;
     samram_enabled.v=0;
