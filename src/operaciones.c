@@ -6868,6 +6868,54 @@ z80_byte get_kempston_value(void)
 //Ultimo valor de dicho bit
 z80_byte last_bit_6_feh=0;
 
+//Modelo fiel del pin 28 de la ULA: EAR, MIC y altavoz comparten el mismo
+//nodo analogico. La tension del nodo (mV) es la polarizacion segun los
+//bits 3 y 4 del ultimo OUT al puerto FEh (valores medidos en hardware
+//real, issue 2 e issue 3) mas la senal externa del conector EAR acoplada
+//por condensador. El bit 6 leido es 1 si el nodo supera unos 700 mV.
+//La descarga del nodo sigue una RC corta (tau=100 estados T, unos
+//29 us): la senal externa EAR mueve el nodo en ambos sentidos y con
+//una tau larga los flancos de bajada de cinta se deformaban; la carga
+//es practicamente inmediata. No hay duplex completo: con el bit 4 a 1 el
+//nodo queda polarizado alto y la senal EAR no puede bajarlo del umbral.
+static z80_byte feh_out_bits=0;
+static int pin28_mv=340;
+static int pin28_ultimo_t_estados=0;
+
+static int pin28_polarizacion_mv(void)
+{
+    //Indice: bit4*2+bit3. Tensiones medidas sin senal EAR.
+    static const int issue3_mv[4]={340,660,3560,3700};
+    static const int issue2_mv[4]={390,730,3660,3790};
+    int indice=((feh_out_bits>>4)&1)*2+((feh_out_bits>>3)&1);
+    return keyboard_issue2.v ? issue2_mv[indice] : issue3_mv[indice];
+}
+
+static void pin28_actualizar(int senal_externa_mv)
+{
+    int objetivo=pin28_polarizacion_mv()+senal_externa_mv;
+    int total=screen_testados_total;
+    int dt=t_estados-pin28_ultimo_t_estados;
+    if (total>0) {
+        dt%=total;
+        if (dt<0) dt+=total;
+    }
+    else if (dt<0) dt=0;
+    pin28_ultimo_t_estados=t_estados;
+
+    if (objetivo>=pin28_mv) {
+        pin28_mv=objetivo;
+    }
+    else {
+        //Descarga RC: tau=100 estados T (29 us a 3.5 MHz), Euler
+        //implicito. Con tau mayor el flanco de bajada de la senal EAR
+        //externa se retrasaba ~200 us, la fase baja de los bits de
+        //cinta desaparecia y LD-BYTES leia casi todo unos; la senal
+        //externa ataca el nodo por el condensador en ambos sentidos
+        pin28_mv=objetivo+(pin28_mv-objetivo)*100/(100+dt);
+    }
+}
+
 z80_byte get_last_bit_6_feh(void)
 {
 
@@ -6883,22 +6931,19 @@ z80_byte get_last_bit_6_feh(void)
         }
     }
 
+    //Senal externa a plena escala (muestra 127) = 1000 mV en el pin 28
+    int senal_externa_mv=0;
+    if (leer_cinta_real) senal_externa_mv=get_realtape_last_value()*1000/127;
 
-    if (leer_cinta_real) {
-        if (realtape_get_current_bit_playing()) {
-                valor=64;
-                //printf ("1 ");
-        }
-        else {
-                valor=0;
-                //printf ("0 ");
-        }
-    }
-
-    else {
-        //devolver ultimo valor
-        valor=last_bit_6_feh;
-    }
+    pin28_actualizar(senal_externa_mv);
+    //Histeresis de entrada: el umbral unico convertia el ringing
+    //del remuestreo de audio del host (caidas de 1 muestra hasta
+    //el umbral en mitad de un pulso) en flancos falsos de bit 6;
+    //en hardware real la senal MIC es cuadrada y cruza una vez
+    static int pin28_estado=0;
+    if (pin28_mv>750) pin28_estado=1;
+    else if (pin28_mv<650) pin28_estado=0;
+    if (pin28_estado) valor=64;
 
     last_bit_6_feh=valor;
 
@@ -8978,22 +9023,12 @@ if (MACHINE_IS_ZXUNO && zxuno_is_prism_mode_enabled() ) {
 	return color_border;
 }
 
-//Alterar el bit 6 de lectura segun los bits 3 y 4 en escritura
-//TODO: realmente ese cambio de 1 a 0 va retrasado entre 50 microsegundos y 800 microsegundos,
-//pero nosotros estamos haciendo el cambio al momento
+//Registrar los bits 3 y 4 en escritura: polarizan el pin 28 de la ULA
+//y por tanto afectan al bit 6 leido (ver pin28_actualizar)
 void out_port_spectrum_fe_issue(z80_byte value)
 {
-    //Issue 2
-    if (keyboard_issue2.v) {
-        if ((value&(8+16))==0) last_bit_6_feh=0;
-        else last_bit_6_feh=64;
-    }
-
-    //Issue 3
-    else {
-        if ((value&(16))==0) last_bit_6_feh=0;
-        else last_bit_6_feh=64;
-    }
+    feh_out_bits=value;
+    pin28_actualizar(0);
 }
 
 

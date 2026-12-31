@@ -610,11 +610,18 @@ void core_spectrum_fin_scanline(void)
             realtape_get_byte();
             if (realtape_loading_sound.v) {
                 reset_silence_detection_counter();
+                //En modo Only MIC la salida es el conector MIC real:
+                //solo el bit 3, sin eco del sonido de carga EAR.
+                //Mezclarlo cancelaba el nivel alto MIC con el nivel
+                //bajo en reposo del otro extremo (hardware real no
+                //realimenta EAR hacia MIC salvo el nodo pin 28)
+                if (beeper_mic_mixer_current_mode!=BEEPER_MIC_MIXER_ONLY_MIC) {
                 audio_valor_enviar_sonido_izquierdo /=2;
                 audio_valor_enviar_sonido_izquierdo += get_realtape_last_value()/2;
 
                 audio_valor_enviar_sonido_derecho /=2;
                 audio_valor_enviar_sonido_derecho += get_realtape_last_value()/2;
+                }
 
                 //Sonido alterado cuando top speed
                 if (timer_condicion_top_speed() ) {
